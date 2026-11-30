@@ -1,5 +1,5 @@
 /** POST /api/demo/data-request - answer a customer's request for their data ({ customerId }), via DEMO_DATA_REQUEST (12g). */
-import { dataRequest } from "@/lib/demo"
+import { dataRequest } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 

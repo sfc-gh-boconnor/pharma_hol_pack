@@ -39,15 +39,38 @@ export const CHECKS: Record<string, Check[]> = {
       hint: "Ask the facilitator: setup/02_publish_iceberg.sql has not been run in this account.",
     },
   ],
-  EX1: [
+  GOV1: [
     {
-      id: "ex1_example",
-      label: "Example check: a table exists in RAW_DATA",
-      sql: `SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' tables' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'RAW_DATA'`,
-      hint: "Run setup first.",
+      id: "gov1_sources",
+      label: "Research Iceberg sources are available",
+      sql: `SELECT COUNT(*) >= 2 AS OK, COUNT(*) || ' research tables' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'RAW_DATA' AND IS_ICEBERG = 'YES'`,
+      hint: "Ask the facilitator to run the research data setup.",
     },
   ],
-  // MODULE_CODE: [{ id: "module_what", label: "...", sql: exists("ANALYTICS", "MY_TABLE"), hint: "..." }],
+  GOV2: [
+    {
+      id: "gov2_partner_surface",
+      label: "The curated partner surface has no subject identifiers",
+      sql: `SELECT COUNT(*) = 6 AS OK, COUNT(*) || ' columns' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'RAW_DATA' AND TABLE_NAME = 'PARTNER_STUDY'`,
+      hint: "The partner surface is created during the research-sharing setup.",
+    },
+  ],
+  DE1: [
+    {
+      id: "de1_spark_query",
+      label: "The shared research tables return a grouped result",
+      sql: `SELECT COUNT(*) >= 6 AS OK, COUNT(*) || ' study-arm rows' AS DETAIL FROM (SELECT STUDY_ID, ARM FROM PHARMA_HOL.RAW_DATA.DM GROUP BY STUDY_ID, ARM)`,
+      hint: "Run the Spark query from the DE1 prompt, then check the result.",
+    },
+  ],
+  DA1: [
+    {
+      id: "da1_research_answer",
+      label: "The research question has laboratory and safety results",
+      sql: `SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' ALT result groups' AS DETAIL FROM (SELECT d.ARM, l.VISIT FROM PHARMA_HOL.RAW_DATA.LB l JOIN PHARMA_HOL.RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISIT)`,
+      hint: "Run the ALT and adverse-event queries from the DA1 prompt.",
+    },
+  ],
 }
 
 export const ALL_CHECK_IDS = Object.values(CHECKS).flat().map((c) => c.id)

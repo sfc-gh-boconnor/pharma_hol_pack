@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "research-sharing",
+    "title": "Share governed research data with partners",
+    "business": "Research",
+    "question": "How can a drug company share useful research data without giving every partner a Snowflake account or exposing participant data?",
+    "outcome": "A governed Iceberg data product that partners can query with familiar open engines.",
+    "roles": ["Research Data Steward", "Platform Engineer", "Partner Data Scientist"],
+    "steps": [
+      { "code": "GOV1", "why": "Protect participant data before sharing." },
+      { "code": "GOV2", "why": "Create a least-privilege partner boundary." },
+      { "code": "DE1", "why": "Prove an external engine can query the data." },
+      { "code": "DA1", "why": "Answer a research question from the shared product." }
+    ],
+    "demo": { "tour": "research", "stop": "privacy" },
+    "addedOn": "2026-11-30"
+  }
+]

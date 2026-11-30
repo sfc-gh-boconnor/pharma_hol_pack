@@ -1,5 +1,5 @@
 /** GET /api/demo/inbox/<id> - one demo email's HTML body, shown in a sandboxed frame. */
-import { inboxMessage } from "@/lib/demo"
+import { inboxMessage } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 

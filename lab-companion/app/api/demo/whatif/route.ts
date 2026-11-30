@@ -1,5 +1,5 @@
 /** POST /api/demo/whatif - outside-SLA payments today vs a scenario ({ speedup, fixFailures, limits }). */
-import { whatIf } from "@/lib/demo"
+import { whatIf } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 

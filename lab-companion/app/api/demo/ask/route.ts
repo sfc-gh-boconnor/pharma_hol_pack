@@ -1,5 +1,5 @@
 /** POST /api/demo/ask { question } - one answer from DEMO_EXEC_ASSISTANT (semantic views and search). */
-import { askAssistant } from "@/lib/demo"
+import { askAssistant } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 120

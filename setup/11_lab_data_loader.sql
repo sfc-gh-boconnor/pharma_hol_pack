@@ -103,6 +103,8 @@ BEGIN
         -- Data files: ARRAY_CONSTRUCT('<name>', 'ALL,PROVISION', 'COPY FILES INTO @PHARMA_HOL.SEED.<STAGE> FROM ' || repo || 'data/<dir>/'),
         ARRAY_CONSTRUCT('Industry source data',           'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/01_seed_synthetic_data.sql'),
         ARRAY_CONSTRUCT('Publish sources as Iceberg',     'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/02_publish_iceberg.sql'),
+        ARRAY_CONSTRUCT('Configure research sharing',      'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03_research_sharing.sql'),
+        ARRAY_CONSTRUCT('Executive research-sharing demo', 'DEMO,DEMO_PROVISION,ALL,PROVISION', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/12a_demo_research_sharing.sql'),
         -- Optional dbt project object: add a dbt/ folder, then a step running setup/13_lab_objects.sql
         -- Facilitator reset: drop what attendees built, keep the data and app
         ARRAY_CONSTRUCT('Remove attendee work',           'RESET',           'CALL PHARMA_HOL.LAB.RESET_ATTENDEE_WORK()'),

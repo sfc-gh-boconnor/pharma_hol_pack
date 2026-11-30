@@ -4,7 +4,7 @@
  *   { kind: "cases", query }             fraud cases, SARs and calls like a description
  * User text only ever reaches Snowflake as bind values.
  */
-import { caseSearch, nameLookup } from "@/lib/demo"
+import { caseSearch, nameLookup } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 

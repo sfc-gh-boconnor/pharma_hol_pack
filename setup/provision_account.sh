@@ -135,11 +135,7 @@ if (( WAIT_ALL )); then
   echo "  Lab setup READY: lab, executive demo and reference models"
 fi
 if (( REFERENCE_BUILD )); then
-  step "Reference build (catch-up scripts, DA2, OPS1)"
-  bash setup/tools/render_catchup.sh setup/catchup/core_analytics.sql > /tmp/hol_core_analytics.sql
-  run_sql /tmp/hol_core_analytics.sql
-  run_sql vignettes/da2_semantic_view_analyst/da2.sql
-  run_sql vignettes/ops1_payments_360_agent/ops1.sql
+  echo "Reference build requested, but no reference build is defined for this Pharma pack."
 fi
 
 printf '\nDone. Lab Companion: %s\n' "$URL"

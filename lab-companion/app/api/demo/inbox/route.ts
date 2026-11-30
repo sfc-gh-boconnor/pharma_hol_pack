@@ -1,5 +1,5 @@
 /** GET /api/demo/inbox - the demo relationship manager's mailbox (PHARMA_DEMO.EXEC.DEMO_INBOX), newest first, without bodies. */
-import { inboxList } from "@/lib/demo"
+import { inboxList } from "@/lib/demo-compat"
 
 export const dynamic = "force-dynamic"
 

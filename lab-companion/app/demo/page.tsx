@@ -10,8 +10,8 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
     <main className="mx-auto w-full max-w-[1920px] space-y-6 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <PageHeader
         eyebrow="Executive demo"
-        title="Banking on one governed data platform"
-        description="A click-through tour of what the lab builds, ready made: profitability and branch catchments on a map, customers about to leave, fraud rings, fuzzy name matching, case search and an assistant you can ask anything."
+        title="Share governed research data beyond Snowflake"
+        description="A research data-sharing tour: one governed Iceberg estate, familiar partner engines, privacy controls and a practical path to external collaboration."
       />
       <DemoGate><Tour initialTour={tour} initialStop={stop} /></DemoGate>
     </main>
