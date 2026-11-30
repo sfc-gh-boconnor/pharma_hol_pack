@@ -76,6 +76,7 @@ else: print('WAIT|lab '+str(r.get('STEPS_DONE'))+' of '+str(r.get('STEP_TOTAL'))
 
 step "1/5 Roles, database, warehouse, compute pools, Marketplace knowledge extension"
 run_sql setup/00_admin_provision.sql
+run_sql setup/03a_research_sharing_admin.sql
 
 step "2/5 Connect the lab Git repository (the in-account setup reads it)"
 run_sql setup/git_repo.sql

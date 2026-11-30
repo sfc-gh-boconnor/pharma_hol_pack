@@ -1,0 +1,7 @@
+-- ADMIN STEP: roles and account-level grants for the research data-sharing lab.
+-- Run as ACCOUNTADMIN by provision_account.sh, before the in-account setup (which runs as HOL_ADMIN).
+USE ROLE ACCOUNTADMIN;
+CREATE ROLE IF NOT EXISTS PARTNER_READER COMMENT = 'Read-only partner role for Horizon IRC research sharing';
+GRANT ROLE PARTNER_READER TO ROLE HOL_ADMIN;
+GRANT APPLY MASKING POLICY ON ACCOUNT TO ROLE HOL_ADMIN;
+GRANT APPLY ROW ACCESS POLICY ON ACCOUNT TO ROLE HOL_ADMIN;
