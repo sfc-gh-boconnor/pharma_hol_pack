@@ -13,6 +13,7 @@ const SECTIONS = [
   { href: "/", label: "Labs", match: (p: string) => p === "/" || p.startsWith("/module") || p.startsWith("/usecase") },
   { href: "/architecture", label: "Architecture", match: (p: string) => p.startsWith("/architecture") },
   { href: "/data", label: "Data map", match: (p: string) => p.startsWith("/data") },
+  { href: "/playground", label: "Playground", match: (p: string) => p.startsWith("/playground") },
   ...(DEMO_ENABLED ? [{ href: "/demo", label: "Executive demo", match: (p: string) => p.startsWith("/demo") }] : []),
 ]
 

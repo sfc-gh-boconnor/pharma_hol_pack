@@ -43,6 +43,7 @@ catalog = RestCatalog(
 print(catalog.load_table("RAW_DATA.DM").scan().to_arrow().num_rows)
 ```
 Expect: 600, with the birth date masked for the partner's role.
+**Tip:** the **Playground** tab in the top bar makes these same REST calls, with the token hidden.
 
 ### Record the answer the partner's Spark job must match
 Where: the **CoCo** tab, same session

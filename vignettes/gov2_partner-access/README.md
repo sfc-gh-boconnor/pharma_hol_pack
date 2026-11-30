@@ -37,6 +37,14 @@ namespace:    RAW_DATA            (tables: DM, AE, LB, BIOSAMPLE, ...)
 auth:         Bearer token (PAT) for PARTNER_SVC, role PARTNER_READER
 ```
 
+### Call the endpoints in the research playground
+Where: the **Playground** tab in the top bar
+1. Press **Call** on **1. Check the catalogue**.
+2. Press **Call** on **2. List namespaces**, then on **3. List tables in RAW_DATA**.
+3. Press **Call** on **4. Read DM metadata**, and find the masking policy.
+**Tip:** the token is never shown. You see the request with the token as dots, and the catalogue's response.
+Expect: the research tables listed under `RAW_DATA`, and a token that is valid until a set date.
+
 ### Build a summary a partner can safely receive
 Where: the **CoCo** tab, same session
 A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.

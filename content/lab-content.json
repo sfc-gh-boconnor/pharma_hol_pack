@@ -92,7 +92,7 @@
     },
     {
      "title": "See what an external engine will read",
-     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.\nThe partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:\n```python\nfrom pyiceberg.catalog.rest import RestCatalog\ncatalog = RestCatalog(\n\"horizon\",\nuri=\"https://<account>.snowflakecomputing.com/polaris/api/catalog\",\nwarehouse=\"PHARMA_HOL\",\ncredential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token\n)\nprint(catalog.load_table(\"RAW_DATA.DM\").scan().to_arrow().num_rows)\n```",
+     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.\nThe partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:\n```python\nfrom pyiceberg.catalog.rest import RestCatalog\ncatalog = RestCatalog(\n\"horizon\",\nuri=\"https://<account>.snowflakecomputing.com/polaris/api/catalog\",\nwarehouse=\"PHARMA_HOL\",\ncredential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token\n)\nprint(catalog.load_table(\"RAW_DATA.DM\").scan().to_arrow().num_rows)\n```\n**Tip:** the **Playground** tab in the top bar makes these same REST calls, with the token hidden.",
      "where": "the **CoCo** tab, same session",
      "prompt": "For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg table metadata location and list every masking or row access policy attached to each. Explain in two sentences what an external engine reading these tables would see. Do not ask source-selection questions.",
      "sql": "",
@@ -238,6 +238,16 @@
      "prompt": "Work out the Horizon Iceberg REST catalogue endpoint for this account: https://<hostname>/polaris/api/catalog, where <hostname> is the account's public Snowflake hostname in lower case with underscores replaced by hyphens. List the namespaces and Iceberg tables that PHARMA_HOL exposes through it. Explain in three bullets how a partner authenticates: the service user, its read-only role and a programmatic access token that expires. Do not ask source-selection questions.",
      "sql": "",
      "expect": "the endpoint, the namespace `RAW_DATA` with the research tables, the warehouse name `PHARMA_HOL`, and the service user with its role and token.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Call the endpoints in the research playground",
+     "body": "1. Press **Call** on **1. Check the catalogue**.\n2. Press **Call** on **2. List namespaces**, then on **3. List tables in RAW_DATA**.\n3. Press **Call** on **4. Read DM metadata**, and find the masking policy.\n**Tip:** the token is never shown. You see the request with the token as dots, and the catalogue's response.",
+     "where": "the **Playground** tab in the top bar",
+     "prompt": "",
+     "sql": "",
+     "expect": "the research tables listed under `RAW_DATA`, and a token that is valid until a set date.",
      "checkId": "",
      "pasteInto": ""
     },

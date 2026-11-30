@@ -316,8 +316,6 @@ label: Research Data Sharing Lab Companion
 description: Guided pathways for the research data sharing hands-on lab (governed Iceberg tables, participant privacy, partner access and open engines), with live Check my work validation and facilitator progress.
 icon: public/brand/snowflake-bug-color-rgb.svg
 """
-# the exec demo's basemap tiles; trial accounts have no external access, so the map shows without tiles
-BASEMAP_EAI = "external_access_integrations:\n- BASEMAP_ACCESS_INTEGRATION\n"
 BUILD_TIMEOUT_S = 25 * 60
 URL_TIMEOUT_S = 10 * 60
 
@@ -379,7 +377,15 @@ def run(session):
             raise Exception(f"Lab Companion build {status or 'not found'} ({job}): {build_logs(session, job)}")
         time.sleep(10)
 
-    spec = SPEC + (BASEMAP_EAI if session.sql("SHOW INTEGRATIONS LIKE 'BASEMAP_ACCESS_INTEGRATION'").collect() else "")
+    # one external_access_integrations list: the exec demo's basemap, and the research playground's catalogue calls
+    eais = [i for i in ("BASEMAP_ACCESS_INTEGRATION", "COMPANION_HORIZON_EAI")
+            if session.sql(f"SHOW INTEGRATIONS LIKE '{i}'").collect()]
+    spec = SPEC + ("external_access_integrations:\n" + "".join(f"- {i}\n" for i in eais) if eais else "")
+    # the playground's PAT (share-demo/rotate_partner_pat.sh) and this account's public host for its catalogue calls
+    if session.sql("SHOW SECRETS LIKE 'PARTNER_PAT' IN SCHEMA PHARMA_HOL.SHARE_APPS").collect():
+        host = session.sql("SELECT LOWER(REPLACE(CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME(), '_', '-')) || '.snowflakecomputing.com'").collect()[0][0]
+        spec += ("secrets:\n- snowflakeSecret: PHARMA_HOL.SHARE_APPS.PARTNER_PAT\n  secretKeyRef: password\n  envVarName: PARTNER_PAT\n"
+                 f"env:\n  HORIZON_HOST: {host}\n")
     # a multi-user lab runs more instances (LAB.APPLY_CAPACITY saves them): a redeploy keeps them
     try:
         saved = session.sql(f"SELECT MAX(VALUE) FROM {SCHEMA}.SETUP_CONFIG WHERE KEY = 'APP_INSTANCES'").collect()[0][0]
