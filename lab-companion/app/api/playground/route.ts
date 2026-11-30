@@ -62,7 +62,7 @@ export async function GET(req: Request) {
     return Response.json({
       step: { method: "GET", url, headers: headersShown() } satisfies Step,
       status: 401,
-      body: "The partner token has expired or was revoked. The facilitator issues a new one with share-demo/rotate_partner_pat.sh.",
+      body: "The catalogue refused the partner token from this service. PARTNER_SVC's network policy only accepts connections from the partner compute pool (PARTNER_POOL_INGRESS), so calls from the Lab Companion are rejected until that policy changes. If the token has expired, the facilitator issues a new one with share-demo/rotate_partner_pat.sh.",
     })
   }
   return Response.json({ step: { method: "GET", url, headers: headersShown() } satisfies Step, ...result })
