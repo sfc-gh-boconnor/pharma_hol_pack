@@ -1,6 +1,6 @@
 <div style="font-family:Lato,Arial,sans-serif;background:#11567F;color:#FFFFFF;border-radius:14px;padding:28px 32px;margin:0 0 28px 0;">
   <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#71D3DC;font-weight:700;">Hands-on lab</div>
-  <div style="font-size:28px;font-weight:700;line-height:1.25;margin-top:6px;">Welcome. Today you'll build banking data products end to end in Snowflake.</div>
+  <div style="font-size:28px;font-weight:700;line-height:1.25;margin-top:6px;">Welcome. Today you'll share pharma research data products end to end in Snowflake.</div>
   <div style="font-size:16px;line-height:1.6;margin-top:12px;color:#E6F4FA;">Your own Snowflake account is ready, with the lab data and your guide set up for you. Everything you need is on this page.</div>
 </div>
 
