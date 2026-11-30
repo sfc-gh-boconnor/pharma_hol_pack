@@ -56,6 +56,7 @@ The partner console is the partner's own workbench. It reads the same tables as 
 5. Pick **Biosamples: only externally consented rows**, then press **Run**.
 6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.
 7. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.
+8. Open the **Architecture** tab to see a diagram of what the console just did.
 **Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.
 Expect: `BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg preview is refused on tables that carry policies, so Spark is the engine that enforces them.
 

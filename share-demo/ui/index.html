@@ -45,6 +45,20 @@
   .card span { font-size:16px; color:var(--navy); font-weight:700; }
   .hide { display:none; }
   .note { font-size:13px; color:var(--mute); }
+  svg.arch { width:100%; height:auto; max-height:640px; }
+  svg.arch text { font-family:Lato, Arial, sans-serif; fill:var(--ink); }
+  svg.arch .region { fill:#F5FBFE; stroke:#29B5E8; stroke-width:1.5; }
+  svg.arch .region.out { fill:#fff; stroke:#9AA7B0; stroke-dasharray:6 4; }
+  svg.arch .box { fill:#fff; stroke:#11567F; stroke-width:1.5; }
+  svg.arch .box.dash { stroke-dasharray:6 4; stroke:#5B5B5B; }
+  svg.arch .inner { fill:#EAF8FB; stroke:#29B5E8; stroke-width:1; }
+  svg.arch .t { font-size:13px; font-weight:700; fill:#11567F; }
+  svg.arch .s { font-size:11px; fill:#5B5B5B; }
+  svg.arch .r { font-size:12px; font-weight:700; fill:#11567F; }
+  svg.arch .n { fill:#11567F; } svg.arch .nt { fill:#fff; font-size:11px; font-weight:700; text-anchor:middle; }
+  svg.arch .a { stroke:#11567F; stroke-width:1.8; fill:none; marker-end:url(#ah); }
+  svg.arch .a.d { stroke:#5B5B5B; stroke-dasharray:6 4; marker-end:url(#ahg); }
+  ol.steps { margin:10px 0 0; padding-left:20px; font-size:13px; line-height:1.55; }
 </style>
 </head>
 <body>
@@ -55,6 +69,7 @@
 <nav>
   <button id="tabQuery" class="on" onclick="show('query')">Query</button>
   <button id="tabAdmin" onclick="show('admin')">Spark admin</button>
+  <button id="tabArch" onclick="show('arch')">Architecture</button>
 </nav>
 
 <main id="queryView">
@@ -99,6 +114,55 @@
   </section>
 </main>
 
+<main id="archView" class="admin hide">
+  <section>
+    <h2>What is going on behind this console</h2>
+    <p class="note">The console never holds a Snowflake login for the partner's tools. The engine behind it does what any outside engine does: it swaps its token for an access token, asks the catalogue for the tables, and reads the files the catalogue allows.</p>
+    <svg class="arch" viewBox="0 0 1000 500" role="img" aria-label="Architecture of the partner console and a partner's own cluster reading Snowflake Iceberg tables through the Horizon catalogue">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#11567F"/></marker>
+        <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5B5B5B"/></marker>
+      </defs>
+      <rect class="region out" x="10" y="30" width="230" height="440" rx="12"/><text class="r" x="26" y="52">Partner side</text>
+      <rect class="region" x="270" y="30" width="290" height="440" rx="12"/><text class="r" x="286" y="52">Snowflake container services: partner compute pool</text>
+      <rect class="region" x="590" y="30" width="400" height="440" rx="12"/><text class="r" x="606" y="52">Snowflake: Horizon catalogue and storage</text>
+
+      <rect class="box" x="30" y="70" width="190" height="64" rx="8"/><text class="t" x="125" y="98" text-anchor="middle">Partner's browser</text><text class="s" x="125" y="117" text-anchor="middle">this console</text>
+      <rect class="box dash" x="30" y="390" width="190" height="64" rx="8"/><text class="t" x="125" y="418" text-anchor="middle">Partner's own Spark</text><text class="s" x="125" y="437" text-anchor="middle">their cluster (module DE2)</text>
+
+      <rect class="box" x="290" y="70" width="250" height="64" rx="8"/><text class="t" x="415" y="98" text-anchor="middle">Console service</text><text class="s" x="415" y="117" text-anchor="middle">partner-ui: Query, Spark admin, this page</text>
+      <rect class="box" x="290" y="170" width="250" height="260" rx="8"/><text class="t" x="415" y="194" text-anchor="middle">Partner engine</text>
+      <rect class="inner" x="310" y="208" width="210" height="48" rx="6"/><text class="t" x="415" y="228" text-anchor="middle">Spark SQL</text><text id="svgSpark" class="s" x="415" y="245" text-anchor="middle">local[2], one node</text>
+      <rect class="inner" x="310" y="266" width="210" height="48" rx="6"/><text class="t" x="415" y="286" text-anchor="middle">PyIceberg preview</text><text class="s" x="415" y="303" text-anchor="middle">refused on protected tables</text>
+      <rect class="inner" x="310" y="324" width="210" height="48" rx="6"/><text class="t" x="415" y="344" text-anchor="middle">Partner token (PAT)</text><text class="s" x="415" y="361" text-anchor="middle">service user PARTNER_SVC</text>
+      <text class="s" x="415" y="400" text-anchor="middle">read only: SELECT, WITH, SHOW,</text><text class="s" x="415" y="415" text-anchor="middle">DESCRIBE and EXPLAIN</text>
+
+      <rect class="box" x="610" y="70" width="360" height="56" rx="8"/><text class="t" x="790" y="94" text-anchor="middle">Token exchange: POST /v1/oauth/tokens</text><text class="s" x="790" y="112" text-anchor="middle">PAT for an access token, role PARTNER_READER</text>
+      <rect class="box" x="610" y="156" width="360" height="86" rx="8"/><text class="t" x="790" y="180" text-anchor="middle">Iceberg REST catalogue</text><text class="s" x="790" y="198" text-anchor="middle">/polaris/api/catalog: lists namespaces and tables</text>
+      <text class="s" x="790" y="218" text-anchor="middle">applies masking on DM.BIRTH_DATE</text><text class="s" x="790" y="232" text-anchor="middle">and the consent row filter on BIOSAMPLE</text>
+      <rect class="box" x="610" y="276" width="360" height="86" rx="8"/><text class="t" x="790" y="300" text-anchor="middle">Iceberg tables in RAW_DATA</text><text class="s" x="790" y="318" text-anchor="middle">DM, EX, AE, LB, BIOSAMPLE, SITE, STUDY</text><text class="s" x="790" y="336" text-anchor="middle">open Iceberg and Parquet files in cloud storage</text>
+      <text class="s" x="790" y="396" text-anchor="middle">PARTNER_READER: SELECT on the research tables only</text><text class="s" x="790" y="412" text-anchor="middle">the token's lifetime is chosen when it is issued</text>
+
+      <path class="a" d="M125 134 L125 150 L360 150 L360 148 L360 134" style="display:none"/>
+      <path class="a" d="M220 102 L290 102"/><circle class="n" cx="255" cy="92" r="9"/><text class="nt" x="255" y="96">1</text>
+      <path class="a" d="M415 134 L415 170"/><circle class="n" cx="430" cy="152" r="9"/><text class="nt" x="430" y="156">2</text>
+      <path class="a" d="M540 200 L580 200 L580 98 L610 98"/><circle class="n" cx="580" cy="150" r="9"/><text class="nt" x="580" y="154">3</text>
+      <path class="a" d="M540 232 L610 232"/><circle class="n" cx="575" cy="222" r="9"/><text class="nt" x="575" y="226">4</text>
+      <path class="a" d="M790 242 L790 276"/><circle class="n" cx="806" cy="259" r="9"/><text class="nt" x="806" y="263">5</text>
+      <path class="a d" d="M610 340 L575 340 L575 330 L540 330"/><circle class="n" cx="575" cy="302" r="9"/><text class="nt" x="575" y="306">6</text>
+      <path class="a d" d="M220 422 L250 422 L250 458 L610 458"/><text class="s" x="430" y="451" text-anchor="middle">same exchange, same catalogue, same policies</text>
+    </svg>
+    <ol class="steps">
+      <li>The partner opens the console in a browser. It asks for a Snowflake sign-in only to reach the service.</li>
+      <li>The console service passes the query to the partner engine.</li>
+      <li>The engine swaps its token for a short-lived access token for the role PARTNER_READER.</li>
+      <li>It asks the Iceberg REST catalogue for the tables, and the catalogue applies the masking and consent policies for that role.</li>
+      <li>The catalogue points at the Iceberg tables in open storage.</li>
+      <li>The engine reads the files with the credentials the catalogue hands out. The dotted arrow on the left is a partner's own Spark cluster doing the same thing without the console.</li>
+    </ol>
+  </section>
+</main>
+
 <script>
 const EXAMPLES = [
   ["Explore the catalogue", "List the namespaces", "SHOW NAMESPACES", "spark.sql(\"SHOW NAMESPACES\").show()"],
@@ -130,8 +194,8 @@ $("preset").onchange = pick;
 pick();
 
 function show(tab) {
-  $("queryView").classList.toggle("hide", tab !== "query"); $("adminView").classList.toggle("hide", tab !== "admin");
-  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAdmin").classList.toggle("on", tab === "admin");
+  $("queryView").classList.toggle("hide", tab !== "query"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
+  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAdmin").classList.toggle("on", tab === "admin"); $("tabArch").classList.toggle("on", tab === "arch");
   if (tab === "admin") refresh();
 }
 async function api(path, body) {
@@ -149,6 +213,7 @@ async function refresh() {
     const s = await api("spark/status");
     $("chip").className = "chip " + (s.state === "running" ? "running" : s.state === "starting" ? "starting" : "");
     $("chip").textContent = `Spark ${s.spark_version}, ${s.mode.split(" ")[0]}, session ${s.state}`;
+    $("svgSpark").textContent = `${s.mode.split(" ")[0]}, one node, session ${s.state}`;
     $("cards").innerHTML = [
       card("Session", s.state), card("Spark", s.spark_version), card("Mode", s.mode), card("Driver memory", s.driver_memory),
       card("Iceberg runtime", s.iceberg_runtime), card("Uptime", s.uptime_s != null ? secs(s.uptime_s) : "-"),
