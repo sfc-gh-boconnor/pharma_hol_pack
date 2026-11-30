@@ -22,6 +22,21 @@ Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED and list its column name
 ```
 Expect: 600 rows and six columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX, AGE_BAND.
 
+### Show the endpoints a partner connects to
+Where: the **CoCo** tab, same session
+A partner needs one address, one warehouse name and one credential. Nothing else.
+```prompt
+Work out the Horizon Iceberg REST catalogue endpoint for this account: https://<hostname>/polaris/api/catalog, where <hostname> is the account's public Snowflake hostname in lower case with underscores replaced by hyphens. List the namespaces and Iceberg tables that PHARMA_HOL exposes through it. Explain in three bullets how a partner authenticates: the service user, its read-only role and a programmatic access token that expires. Do not ask source-selection questions.
+```
+Expect: the endpoint, the namespace `RAW_DATA` with the research tables, the warehouse name `PHARMA_HOL`, and the service user with its role and token.
+
+```text
+catalog URL:  https://<account>.snowflakecomputing.com/polaris/api/catalog
+warehouse:    PHARMA_HOL          (the database the catalogue serves)
+namespace:    RAW_DATA            (tables: DM, AE, LB, BIOSAMPLE, ...)
+auth:         Bearer token (PAT) for PARTNER_SVC, role PARTNER_READER
+```
+
 ### Build a summary a partner can safely receive
 Where: the **CoCo** tab, same session
 A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.

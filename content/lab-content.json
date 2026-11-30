@@ -92,11 +92,11 @@
     },
     {
      "title": "See what an external engine will read",
-     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.",
+     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.\nThe partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:\n```python\nfrom pyiceberg.catalog.rest import RestCatalog\ncatalog = RestCatalog(\n\"horizon\",\nuri=\"https://<account>.snowflakecomputing.com/polaris/api/catalog\",\nwarehouse=\"PHARMA_HOL\",\ncredential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token\n)\nprint(catalog.load_table(\"RAW_DATA.DM\").scan().to_arrow().num_rows)\n```",
      "where": "the **CoCo** tab, same session",
      "prompt": "For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg table metadata location and list every masking or row access policy attached to each. Explain in two sentences what an external engine reading these tables would see. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "two metadata locations, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.",
+     "expect": "600, with the birth date masked for the partner's role.",
      "checkId": "",
      "pasteInto": ""
     },
@@ -232,6 +232,16 @@
      "pasteInto": ""
     },
     {
+     "title": "Show the endpoints a partner connects to",
+     "body": "A partner needs one address, one warehouse name and one credential. Nothing else.\n```text\ncatalog URL:  https://<account>.snowflakecomputing.com/polaris/api/catalog\nwarehouse:    PHARMA_HOL          (the database the catalogue serves)\nnamespace:    RAW_DATA            (tables: DM, AE, LB, BIOSAMPLE, ...)\nauth:         Bearer token (PAT) for PARTNER_SVC, role PARTNER_READER\n```",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Work out the Horizon Iceberg REST catalogue endpoint for this account: https://<hostname>/polaris/api/catalog, where <hostname> is the account's public Snowflake hostname in lower case with underscores replaced by hyphens. List the namespaces and Iceberg tables that PHARMA_HOL exposes through it. Explain in three bullets how a partner authenticates: the service user, its read-only role and a programmatic access token that expires. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "the endpoint, the namespace `RAW_DATA` with the research tables, the warehouse name `PHARMA_HOL`, and the service user with its role and token.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
      "title": "Build a summary a partner can safely receive",
      "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.",
      "where": "the **CoCo** tab, same session",
@@ -363,11 +373,18 @@
       ]
      },
      {
-      "name": "Iceberg REST catalogue",
-      "detail": "one governed endpoint for open engines",
+      "name": "Iceberg REST endpoint",
+      "detail": "/polaris/api/catalog, one governed address",
       "modules": [
        "GOV2",
        "DE1"
+      ]
+     },
+     {
+      "name": "Partner identity",
+      "detail": "service user, read-only role, expiring token",
+      "modules": [
+       "GOV2"
       ]
      }
     ]
@@ -415,7 +432,7 @@
    },
    {
     "title": "Share with least privilege",
-    "body": "A read-only partner role and an expiring token; partner summaries hold back small groups."
+    "body": "Partners connect to one Iceberg REST endpoint, `/polaris/api/catalog`, as a service user with a read-only role and an expiring token; partner summaries hold back small groups."
    },
    {
     "title": "Answer in the partner's tools",

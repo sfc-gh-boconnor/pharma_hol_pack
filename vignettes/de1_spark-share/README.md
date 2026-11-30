@@ -30,6 +30,20 @@ For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg t
 ```
 Expect: two metadata locations, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.
 
+The partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:
+```python
+from pyiceberg.catalog.rest import RestCatalog
+
+catalog = RestCatalog(
+    "horizon",
+    uri="https://<account>.snowflakecomputing.com/polaris/api/catalog",
+    warehouse="PHARMA_HOL",
+    credential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token
+)
+print(catalog.load_table("RAW_DATA.DM").scan().to_arrow().num_rows)
+```
+Expect: 600, with the birth date masked for the partner's role.
+
 ### Record the answer the partner's Spark job must match
 Where: the **CoCo** tab, same session
 Agreeing the expected answer first turns a vague "it works" into a test you can run.

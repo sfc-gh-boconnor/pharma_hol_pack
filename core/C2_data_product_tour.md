@@ -26,7 +26,8 @@ flowchart LR
     direction TB
     L4_1["<b>Partner role</b><br/>GOV2"]
     L4_2["<b>Partner summary</b><br/>GOV2"]
-    L4_3["<b>Iceberg REST catalogue</b><br/>GOV2, DE1"]
+    L4_3["<b>Iceberg REST endpoint</b><br/>GOV2, DE1"]
+    L4_4["<b>Partner identity</b><br/>GOV2"]
   end
   subgraph L5["5. Consume"]
     direction TB
@@ -50,6 +51,6 @@ flowchart LR
 ## Talking points
 1. **Publish once, in open storage.** Research tables are Snowflake-managed Iceberg, so a partner's Spark or Python job reads the same data without a Snowflake seat.
 2. **Protect the data, not each extract.** Birth dates are masked and only externally consented biosamples are visible, whichever engine asks.
-3. **Share with least privilege.** A read-only partner role and an expiring token; partner summaries hold back small groups.
+3. **Share with least privilege.** Partners connect to one Iceberg REST endpoint, `/polaris/api/catalog`, as a service user with a read-only role and an expiring token; partner summaries hold back small groups.
 4. **Answer in the partner's tools.** The research answer is reproducible in Spark or Python, and the expected result is recorded before the partner starts.
 5. **Replace the copy, not the conversation.** This is data sharing without the gaps: the partner gets governed access rather than another extract to reconcile.

@@ -19,7 +19,8 @@
       "items": [
         { "name": "Partner role", "detail": "read-only, no Snowflake seat", "modules": ["GOV2"] },
         { "name": "Partner summary", "detail": "counts with small groups held back", "modules": ["GOV2"] },
-        { "name": "Iceberg REST catalogue", "detail": "one governed endpoint for open engines", "modules": ["GOV2", "DE1"] } ] },
+        { "name": "Iceberg REST endpoint", "detail": "/polaris/api/catalog, one governed address", "modules": ["GOV2", "DE1"] },
+        { "name": "Partner identity", "detail": "service user, read-only role, expiring token", "modules": ["GOV2"] } ] },
     { "lane": "Consume", "icon": "Sparkles", "summary": "Partners answer research questions with their own tools",
       "items": [
         { "name": "Spark", "detail": "reads the same tables, policies enforced", "modules": ["DE1"] },
