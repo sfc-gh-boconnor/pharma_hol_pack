@@ -15,7 +15,8 @@ export async function GET(req: Request) {
     const rows = await querySnowflake(
       "SELECT TOKEN_NAME, DAYS, ISSUED_AT::VARCHAR AS ISSUED_AT, EXPIRES_AT::VARCHAR AS EXPIRES_AT, EXPIRES_AT < CURRENT_TIMESTAMP() AS EXPIRED FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS ORDER BY ISSUED_AT DESC LIMIT 1",
     )
-    return Response.json({ token: rows[0] ?? null })
+    const link = await querySnowflake("SELECT MAX(VALUE) AS URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL'")
+    return Response.json({ token: rows[0] ?? null, consoleUrl: (Object.values(link[0] ?? {})[0] as string | null) ?? null })
   }
 
   if (!OPS.has(op)) return Response.json({ error: "Unknown operation." }, { status: 400 })

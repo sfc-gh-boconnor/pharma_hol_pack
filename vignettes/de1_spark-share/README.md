@@ -45,6 +45,18 @@ print(catalog.load_table("RAW_DATA.DM").scan().to_arrow().num_rows)
 Expect: 600, with the birth date masked for the partner's role.
 **Tip:** the **Playground** tab in the top bar makes these same REST calls, with the token hidden.
 
+### Open the partner console and query as the partner
+Where: the **Playground** tab in the top bar
+The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.
+1. Press **Open the partner console**. It opens in a new tab.
+2. Sign in with your lab login if asked.
+3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.
+4. Pick the example **Birth date is masked for partners**, then press **Run**.
+5. Pick **Biosamples: only externally consented rows**, then press **Run**.
+6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.
+**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.
+Expect: `BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg preview is refused on tables that carry policies, so Spark is the engine that enforces them.
+
 ### Record the answer the partner's Spark job must match
 Where: the **CoCo** tab, same session
 Agreeing the expected answer first turns a vague "it works" into a test you can run.

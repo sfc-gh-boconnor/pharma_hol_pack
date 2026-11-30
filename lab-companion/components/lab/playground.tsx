@@ -4,7 +4,7 @@ import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-type Status = { token: { TOKEN_NAME: string; DAYS: number; ISSUED_AT: string; EXPIRES_AT: string; EXPIRED: boolean } | null; host: string }
+type Status = { consoleUrl?: string | null; token: { TOKEN_NAME: string; DAYS: number; ISSUED_AT: string; EXPIRES_AT: string; EXPIRED: boolean } | null; host: string }
 type Step = { method: string; url: string; headers?: Record<string, string>; form?: Record<string, string> }
 type Result = { auth?: { step: Step; status: number; body: unknown }; step?: Step; status?: number; body?: unknown; error?: string }
 
@@ -60,6 +60,22 @@ export function Playground() {
               token.EXPIRED ? `expired on ${token.EXPIRES_AT}: the facilitator issues a new one` :
               `valid until ${token.EXPIRES_AT} (${token.DAYS} days from ${token.ISSUED_AT})`}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>The partner console</CardTitle>
+          <CardDescription>
+            The partner's own workbench: it lists the shared catalogue and runs Spark or PyIceberg against the same tables, using the partner's role and token, not yours.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {status?.consoleUrl ? (
+            <Button asChild size="sm"><a href={status.consoleUrl} target="_blank" rel="noreferrer">Open the partner console</a></Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">{status ? "The partner console isn't running in this account." : "checking…"}</p>
+          )}
         </CardContent>
       </Card>
 

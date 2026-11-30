@@ -101,6 +101,16 @@
      "pasteInto": ""
     },
     {
+     "title": "Open the partner console and query as the partner",
+     "body": "The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.\n1. Press **Open the partner console**. It opens in a new tab.\n2. Sign in with your lab login if asked.\n3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.\n4. Pick the example **Birth date is masked for partners**, then press **Run**.\n5. Pick **Biosamples: only externally consented rows**, then press **Run**.\n6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.\n**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.",
+     "where": "the **Playground** tab in the top bar",
+     "prompt": "",
+     "sql": "",
+     "expect": "`BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg preview is refused on tables that carry policies, so Spark is the engine that enforces them.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
      "title": "Record the answer the partner's Spark job must match",
      "body": "Agreeing the expected answer first turns a vague \"it works\" into a test you can run.",
      "where": "the **CoCo** tab, same session",
