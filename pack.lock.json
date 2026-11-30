@@ -1,0 +1,14 @@
+{
+  "industry": "Pharma & Life Sciences",
+  "slug": "pharma",
+  "pack_db": "PHARMA_HOL",
+  "setup_db": "PHARMA_HOL_SETUP",
+  "warehouse": "PHARMA_WH",
+  "setup_warehouse": "PHARMA_SETUP_WH",
+  "demo_db": "PHARMA_DEMO",
+  "dbt_project": "PHARMA_DBT",
+  "git_integration": "PHARMA_HOL_GITHUB",
+  "workspace": "pharma-hol-pack",
+  "repo_name": "pharma_hol_pack",
+  "github_org": "sfc-gh-boconnor"
+}
