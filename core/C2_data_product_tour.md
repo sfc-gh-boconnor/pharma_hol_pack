@@ -5,25 +5,51 @@ A guided look at the end state everyone will be building towards, so each pathwa
 <!-- architecture:start (generated from core/architecture.json by guide/build_guide.py: edit that, not this) -->
 ```mermaid
 flowchart LR
-  subgraph L1["1. Sources"]
+  subgraph L1["1. Research sources"]
     direction TB
-    L1_1["<b>Source data</b><br/>C0"]
+    L1_1["<b>Studies and sites</b><br/>C0"]
+    L1_2["<b>Participants</b><br/>C0"]
+    L1_3["<b>Labs and safety</b><br/>C0"]
+    L1_4["<b>Biosamples</b><br/>C0"]
   end
   subgraph L2["2. Open storage"]
     direction TB
     L2_1["<b>Iceberg in RAW_DATA</b><br/>C0, C1"]
   end
-  L1 --> L2
-  GOV["<b>Govern, across every step</b><br/>"]
+  subgraph L3["3. Protect"]
+    direction TB
+    L3_1["<b>Masking</b><br/>GOV1"]
+    L3_2["<b>Consent filter</b><br/>GOV1"]
+    L3_3["<b>De-identified view</b><br/>GOV1"]
+  end
+  subgraph L4["4. Share"]
+    direction TB
+    L4_1["<b>Partner role</b><br/>GOV2"]
+    L4_2["<b>Partner summary</b><br/>GOV2"]
+    L4_3["<b>Iceberg REST catalogue</b><br/>GOV2, DE1"]
+  end
+  subgraph L5["5. Consume"]
+    direction TB
+    L5_1["<b>Spark</b><br/>DE1"]
+    L5_2["<b>Research answers</b><br/>DA1"]
+  end
+  L1 --> L2 --> L3 --> L4 --> L5
+  GOV["<b>Govern, across every step</b><br/>GOV1, GOV2"]
   GOV -.- L1
   GOV -.- L2
+  GOV -.- L3
+  GOV -.- L4
+  GOV -.- L5
   classDef lane fill:#F4F8FA,stroke:#29B5E8,color:#11567F
   classDef gov fill:#11567F,stroke:#11567F,color:#FFFFFF
-  class L1,L2 lane
+  class L1,L2,L3,L4,L5 lane
   class GOV gov
 ```
 <!-- architecture:end -->
 
 ## Talking points
-1. **Start from governed sources.** Open Iceberg tables, read-only for attendees.
-2. **Build where you work.** Everything attendees create lands in their own schemas.
+1. **Publish once, in open storage.** Research tables are Snowflake-managed Iceberg, so a partner's Spark or Python job reads the same data without a Snowflake seat.
+2. **Protect the data, not each extract.** Birth dates are masked and only externally consented biosamples are visible, whichever engine asks.
+3. **Share with least privilege.** A read-only partner role and an expiring token; partner summaries hold back small groups.
+4. **Answer in the partner's tools.** The research answer is reproducible in Spark or Python, and the expected result is recorded before the partner starts.
+5. **Replace the copy, not the conversation.** This is data sharing without the gaps: the partner gets governed access rather than another extract to reconcile.

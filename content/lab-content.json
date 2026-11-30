@@ -70,67 +70,104 @@
   },
   {
    "code": "DE1",
-   "title": "Read the shared tables from Spark",
+   "title": "Prepare the shared tables for Spark",
    "persona": "Partner Data Scientist",
    "minutes": 25,
-   "prerequisites": "GOV2",
+   "prerequisites": "GOV1, or press **Fast-forward** to run `gov1_deidentified.sql`",
    "optional": "",
-   "question": "I need to query the same research data from Spark that a partner would use outside Snowflake.",
+   "question": "Before a partner's Spark job reads our tables, I need to know exactly what it will see and the answer it should get.",
    "build": [
-    "`PHARMA_HOL.RAW_DATA.DM`: Iceberg subject data queried through Horizon IRC.",
-    "`PHARMA_HOL.RAW_DATA.LB`: Iceberg laboratory results.",
-    "`PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE`: Spark-compatible partner engine."
+    "`PHARMA_HOL.ANALYTICS.ARM_COUNTS`: subjects per study and treatment arm, the baseline a partner's Spark query must match."
    ],
    "steps": [
     {
-     "title": "Query the partner engine",
-     "body": "The partner uses an open engine and an Iceberg REST catalog, not a Snowflake worksheet.",
-     "where": "the Cortex Code sidebar",
-     "prompt": "Use the PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE query service to run Spark SQL: SELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY STUDY_ID, ARM ORDER BY STUDY_ID, ARM. Return the result columns and row grain. Do not ask source-selection questions.",
+     "title": "Check the de-identified subject view is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "where": "the **CoCo** tab, in a **New session**",
+     "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "a grouped result from the Spark path with one row per study and treatment arm.",
-     "checkId": "de1_spark_query",
+     "expect": "600 rows.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "See what an external engine will read",
+     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg table metadata location and list every masking or row access policy attached to each. Explain in two sentences what an external engine reading these tables would see. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "two metadata locations, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Record the answer the partner's Spark job must match",
+     "body": "Agreeing the expected answer first turns a vague \"it works\" into a test you can run.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Create the table PHARMA_HOL.ANALYTICS.ARM_COUNTS from PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with STUDY_ID, ARM and COUNT(*) AS SUBJECTS, one row per study and arm, ordered by STUDY_ID and ARM. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a table with nine rows, three studies by three arms.",
+     "checkId": "de1_arm_counts",
      "pasteInto": ""
     }
    ],
-   "check": "The partner engine can browse the Iceberg catalogue and return a deterministic grouped research result.",
+   "check": "You know what an external engine can read, and you hold the baseline answer. Your facilitator can then run the same query from the Spark partner engine and compare it with `ARM_COUNTS`.",
    "note": "",
    "kind": "vignette",
    "track": "Data Engineer",
    "sqlPath": "vignettes/de1_spark-share/de1.sql",
-   "sql": "-- DE1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\nSELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS\nFROM PHARMA_HOL.RAW_DATA.DM\nGROUP BY STUDY_ID, ARM\nORDER BY STUDY_ID, ARM;\n"
+   "sql": "-- DE1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- See what an external engine will read\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.DM') AS DM_METADATA;\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.BIOSAMPLE') AS BIOSAMPLE_METADATA;\n\n-- Record the answer the partner's Spark job must match\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ARM_COUNTS AS\nSELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS\nFROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\nGROUP BY STUDY_ID, ARM\nORDER BY STUDY_ID, ARM;\n"
   },
   {
    "code": "DA1",
    "title": "Answer the partner's research question",
    "persona": "Partner Data Scientist",
    "minutes": 25,
-   "prerequisites": "DE1",
+   "prerequisites": "GOV1, or press **Fast-forward** to run `gov1_deidentified.sql`",
    "optional": "",
-   "question": "I need a research answer that a partner can reproduce outside Snowflake: where is the liver signal, and what safety events accompany it?",
+   "question": "I need a research answer a partner can reproduce outside Snowflake: is there a liver signal, and what safety events go with it?",
    "build": [
-    "ALT results from `PHARMA_HOL.RAW_DATA.LB` by treatment arm and visit.",
-    "Adverse events from `PHARMA_HOL.RAW_DATA.AE` by severity.",
-    "A reproducible research question answered through the shared Iceberg surface."
+    "`PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT`: mean alanine aminotransferase (ALT) by treatment arm and visit.",
+    "`PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY`: adverse events by severity."
    ],
    "steps": [
     {
-     "title": "Compare the treatment signal",
-     "body": "A partner needs an answer at the clinical question's grain, not a file dump.",
-     "where": "the Cortex Code sidebar",
-     "prompt": "Query PHARMA_HOL.RAW_DATA.LB joined to PHARMA_HOL.RAW_DATA.DM on USUBJID. For LBTESTCD = 'ALT', calculate ROUND(AVG(LBSTRESN), 1) by ARM and VISIT, ordered by ARM and VISITNUM. Then query PHARMA_HOL.RAW_DATA.AE for COUNT(*) by AESEV. State the row grain and the two result sets. Do not ask source-selection questions.",
+     "title": "Check the de-identified subject view is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "where": "the **CoCo** tab, in a **New session**",
+     "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "ALT means by treatment arm and visit, followed by adverse-event counts by severity.",
-     "checkId": "da1_research_answer",
+     "expect": "600 rows.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Compare the liver signal across treatment arms",
+     "body": "Raised ALT in the higher-dose arm is a classic early liver signal, so it is the first thing a safety reviewer looks for.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Create the table PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT from PHARMA_HOL.RAW_DATA.LB joined to PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED on USUBJID. For LBTESTCD = 'ALT', return ARM, VISIT, VISITNUM and ROUND(AVG(LBSTRESN), 1) AS MEAN_ALT, one row per arm and visit, ordered by ARM and VISITNUM. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a table with 12 rows, three arms by four visits.",
+     "checkId": "da1_alt_signal",
+     "pasteInto": ""
+    },
+    {
+     "title": "Set the safety events beside it",
+     "body": "A signal means more alongside what patients actually experienced.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Create the table PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY from PHARMA_HOL.RAW_DATA.AE with AESEV and COUNT(*) AS EVENTS, one row per severity. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a table with three rows: MILD, MODERATE and SEVERE.",
+     "checkId": "da1_ae_severity",
      "pasteInto": ""
     }
    ],
-   "check": "The partner can reproduce a clinically meaningful answer from shared research tables without receiving raw participant identifiers.",
+   "check": "You have reproducible results a partner can recompute from the shared tables. The high-dose arm's mean ALT should rise across visits.",
    "note": "",
    "kind": "vignette",
    "track": "Data Analyst",
    "sqlPath": "vignettes/da1_research-question/da1.sql",
-   "sql": "-- DA1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\nSELECT d.ARM, l.VISIT, ROUND(AVG(l.LBSTRESN), 1) AS MEAN_ALT\nFROM PHARMA_HOL.RAW_DATA.LB l\nJOIN PHARMA_HOL.RAW_DATA.DM d ON d.USUBJID = l.USUBJID\nWHERE l.LBTESTCD = 'ALT'\nGROUP BY d.ARM, l.VISITNUM, l.VISIT\nORDER BY d.ARM, l.VISITNUM;\nSELECT AESEV, COUNT(*) AS EVENTS FROM PHARMA_HOL.RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC;\n"
+   "sql": "-- DA1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Compare the liver signal across treatment arms\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT AS\nSELECT d.ARM, l.VISIT, l.VISITNUM, ROUND(AVG(l.LBSTRESN), 1) AS MEAN_ALT\nFROM PHARMA_HOL.RAW_DATA.LB l\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = l.USUBJID\nWHERE l.LBTESTCD = 'ALT'\nGROUP BY d.ARM, l.VISIT, l.VISITNUM\nORDER BY d.ARM, l.VISITNUM;\n\n-- Set the safety events beside it\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY AS\nSELECT AESEV, COUNT(*) AS EVENTS FROM PHARMA_HOL.RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC;\n"
   },
   {
    "code": "GOV1",
@@ -141,73 +178,122 @@
    "optional": "",
    "question": "I need to prove that participant privacy controls still apply when research data is shared with an external partner.",
    "build": [
-    "`PHARMA_HOL.RAW_DATA.DM`: synthetic subject demographics with a masked birth date.",
-    "`PHARMA_HOL.RAW_DATA.BIOSAMPLE`: synthetic sample metadata filtered by external-sharing consent.",
-    "`PHARMA_HOL.POLICIES.MASK_BIRTH_DATE`: column policy for participant birth dates."
+    "`PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`: one row per subject, with an age band instead of a birth date, safe to hand to a partner."
    ],
    "steps": [
     {
-     "title": "Confirm the governed research surface",
-     "body": "The partner needs a stable Iceberg surface, not a copy of every source system.",
-     "where": "the Cortex Code sidebar",
-     "prompt": "Use PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE. Confirm that DM has 600 synthetic subject rows and BIOSAMPLE has 1,800 synthetic sample rows. Report the row grain and the join key USUBJID. Do not ask source-selection questions.",
+     "title": "Confirm the governed research tables",
+     "body": "You can only protect what you have identified, so start with the two tables that hold participant-level data.",
+     "where": "the **CoCo** tab, in a **New session**",
+     "prompt": "Use PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE. Confirm that DM has 600 synthetic subject rows and BIOSAMPLE has 1,800 synthetic sample rows. Report the row grain of each and the join key USUBJID. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "the two Iceberg tables and their grains are identified.",
+     "expect": "DM is one row per pseudonymised subject, BIOSAMPLE is one row per collected sample, and both join on USUBJID.",
      "checkId": "gov1_sources",
+     "pasteInto": ""
+    },
+    {
+     "title": "Hand the partner an age band, not a birth date",
+     "body": "A partner rarely needs an exact birth date. An age band answers the research question and keeps the person harder to identify.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Create the view PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED from PHARMA_HOL.RAW_DATA.DM with exactly these columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX and AGE_BAND. AGE_BAND is the subject's age in whole years at RFSTDTC, rounded down to the decade and written like '40s'. Do not include BIRTH_DATE or RFSTDTC. One row per subject. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a view with 600 rows and six columns, and no birth date.",
+     "checkId": "gov1_deidentified_view",
      "pasteInto": ""
     }
    ],
-   "check": "The research tables are published as Iceberg and the protection policies are attached to the sensitive columns and consent-controlled rows.",
+   "check": "The research tables are identified and you have built a de-identified subject view. The platform has already attached a masking policy to `DM.BIRTH_DATE` and a consent filter to `BIOSAMPLE`; later modules show them working for a partner.",
    "note": "",
    "kind": "vignette",
    "track": "Governance",
    "sqlPath": "vignettes/gov1_protect-participant-data/gov1.sql",
-   "sql": "-- GOV1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\nSELECT 'DM' AS TABLE_NAME, COUNT(*) AS ROWS, 'one row per pseudonymised subject' AS GRAIN FROM PHARMA_HOL.RAW_DATA.DM\nUNION ALL\nSELECT 'BIOSAMPLE', COUNT(*), 'one row per collected biosample' FROM PHARMA_HOL.RAW_DATA.BIOSAMPLE;\n"
+   "sql": "-- GOV1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Confirm the governed research tables\nSELECT 'DM' AS TABLE_NAME, COUNT(*) AS ROWS, 'one row per pseudonymised subject' AS GRAIN FROM PHARMA_HOL.RAW_DATA.DM\nUNION ALL\nSELECT 'BIOSAMPLE', COUNT(*), 'one row per collected biosample' FROM PHARMA_HOL.RAW_DATA.BIOSAMPLE;\n\n-- Hand the partner an age band, not a birth date\nCREATE OR REPLACE VIEW PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED AS\nSELECT USUBJID, STUDY_ID, SITE_ID, ARM, SEX,\n       (FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10)::VARCHAR || 's' AS AGE_BAND\nFROM PHARMA_HOL.RAW_DATA.DM;\n"
   },
   {
    "code": "GOV2",
    "title": "Give a partner access without a Snowflake login",
    "persona": "Platform Engineer",
    "minutes": 25,
-   "prerequisites": "GOV1",
+   "prerequisites": "GOV1, or press **Fast-forward** to run `gov1_deidentified.sql`",
    "optional": "",
-   "question": "I need a partner identity with least-privilege access to research Iceberg tables, without giving the partner a Snowflake UI seat.",
+   "question": "I need to give a partner least-privilege access to research results, without a Snowflake seat and without exposing individual participants.",
    "build": [
-    "`PARTNER_READER`: read-only role for the shared Iceberg surface.",
-    "`PHARMA_HOL.SHARE_APPS.PARTNER_PAT`: partner credential stored as a Snowflake secret.",
-    "`PHARMA_HOL.RAW_DATA.PARTNER_STUDY`: curated table surface for engines without policy scan-plan support."
+    "`PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY`: adverse events by study, arm and severity, with small groups held back so no individual can be picked out."
    ],
    "steps": [
     {
-     "title": "Inspect the partner boundary",
-     "body": "A partner should receive only the objects and credential path required for the research question.",
-     "where": "the Cortex Code sidebar",
-     "prompt": "Inspect PHARMA_HOL.RAW_DATA.PARTNER_STUDY and PHARMA_HOL.RAW_DATA.STUDY. Confirm that PARTNER_STUDY exposes only STUDY_ID, STUDY_TITLE, THERAPEUTIC_AREA, INVESTIGATIONAL_PRODUCT, PHASE and STATUS. Do not reveal or request any PAT value.",
+     "title": "Check the de-identified subject view is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "where": "the **CoCo** tab, in a **New session**",
+     "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED and list its column names. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "the curated partner surface has six columns and no participant-level identifiers.",
-     "checkId": "gov2_partner_surface",
+     "expect": "600 rows and six columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX, AGE_BAND.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Build a summary a partner can safely receive",
+     "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Create the view PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY from PHARMA_HOL.RAW_DATA.AE joined to PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED on USUBJID. Return STUDY_ID, ARM, AESEV, COUNT(*) AS EVENTS and COUNT(DISTINCT USUBJID) AS SUBJECTS_AFFECTED, grouped by STUDY_ID, ARM and AESEV. Keep only groups with at least 5 distinct subjects. Do not return USUBJID. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a summary view with five columns and no subject identifier.",
+     "checkId": "gov2_partner_summary",
      "pasteInto": ""
     }
    ],
-   "check": "The partner surface is curated and the partner role is read-only. The PAT itself is never pasted into the lab prompt or committed to the repository.",
+   "check": "You have a partner-ready summary that exposes no participant identifiers. Your facilitator can show the partner side: a read-only partner role and an expiring token that read the same Iceberg tables from Spark, with the birth date masked and only externally consented biosamples visible.",
    "note": "",
    "kind": "vignette",
    "track": "Governance",
    "sqlPath": "vignettes/gov2_partner-access/gov2.sql",
-   "sql": "-- GOV2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\nSELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE\nFROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS\nWHERE TABLE_SCHEMA = 'RAW_DATA' AND TABLE_NAME = 'PARTNER_STUDY'\nORDER BY ORDINAL_POSITION;\n"
+   "sql": "-- GOV2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Build a summary a partner can safely receive\nCREATE OR REPLACE VIEW PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY AS\nSELECT d.STUDY_ID, d.ARM, a.AESEV,\n       COUNT(*) AS EVENTS,\n       COUNT(DISTINCT a.USUBJID) AS SUBJECTS_AFFECTED\nFROM PHARMA_HOL.RAW_DATA.AE a\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = a.USUBJID\nGROUP BY d.STUDY_ID, d.ARM, a.AESEV\nHAVING COUNT(DISTINCT a.USUBJID) >= 5;\n"
   }
  ],
- "catchups": [],
+ "catchups": [
+  {
+   "name": "gov1 deidentified",
+   "sqlPath": "setup/catchup/gov1_deidentified.sql",
+   "sql": "-- gov1_deidentified: what GOV1 leaves behind. A de-identified subject view with an age band instead of a birth date.\nUSE ROLE {{ LAB_ROLE }};\nUSE WAREHOUSE PHARMA_WH;\n\nCALL PHARMA_HOL.LAB.CATCHUP_STEP(1, 1, 'Building the de-identified subject view');\nCREATE OR REPLACE VIEW {{ LAB_DB }}.GOVERNANCE.DM_DEIDENTIFIED AS\nSELECT\n    USUBJID,\n    STUDY_ID,\n    SITE_ID,\n    ARM,\n    SEX,\n    (FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10)::VARCHAR || 's' AS AGE_BAND\nFROM PHARMA_HOL.RAW_DATA.DM;\n",
+   "id": "gov1_deidentified",
+   "label": "De-identified subject view",
+   "detail": "Builds the de-identified subject view (an age band instead of a birth date) that GOV1 leaves behind. About 10 seconds.",
+   "modules": [
+    "GOV1"
+   ]
+  }
+ ],
  "architecture": {
   "lanes": [
    {
-    "lane": "Sources",
+    "lane": "Research sources",
     "icon": "Download",
-    "summary": "The organisation's systems of record and outside data",
+    "summary": "Synthetic clinical research data, as a sponsor would hold it",
     "items": [
      {
-      "name": "Source data",
-      "detail": "synthetic industry data",
+      "name": "Studies and sites",
+      "detail": "three programmes, twelve sites",
+      "modules": [
+       "C0"
+      ]
+     },
+     {
+      "name": "Participants",
+      "detail": "pseudonymised demographics and exposure",
+      "modules": [
+       "C0"
+      ]
+     },
+     {
+      "name": "Labs and safety",
+      "detail": "ALT, AST, creatinine, haemoglobin and adverse events",
+      "modules": [
+       "C0"
+      ]
+     },
+     {
+      "name": "Biosamples",
+      "detail": "sample metadata with consent flags",
       "modules": [
        "C0"
       ]
@@ -217,7 +303,7 @@
    {
     "lane": "Open storage",
     "icon": "Layers",
-    "summary": "Published once as open Iceberg tables, read-only",
+    "summary": "Published once as open Iceberg tables",
     "items": [
      {
       "name": "Iceberg in RAW_DATA",
@@ -228,39 +314,134 @@
       ]
      }
     ]
+   },
+   {
+    "lane": "Protect",
+    "icon": "ShieldCheck",
+    "summary": "Privacy controls attached to the data, not to each extract",
+    "items": [
+     {
+      "name": "Masking",
+      "detail": "birth date hidden from partners",
+      "modules": [
+       "GOV1"
+      ]
+     },
+     {
+      "name": "Consent filter",
+      "detail": "only externally consented biosamples",
+      "modules": [
+       "GOV1"
+      ]
+     },
+     {
+      "name": "De-identified view",
+      "detail": "age band instead of birth date",
+      "modules": [
+       "GOV1"
+      ]
+     }
+    ]
+   },
+   {
+    "lane": "Share",
+    "icon": "Share2",
+    "summary": "Least-privilege access for people outside Snowflake",
+    "items": [
+     {
+      "name": "Partner role",
+      "detail": "read-only, no Snowflake seat",
+      "modules": [
+       "GOV2"
+      ]
+     },
+     {
+      "name": "Partner summary",
+      "detail": "counts with small groups held back",
+      "modules": [
+       "GOV2"
+      ]
+     },
+     {
+      "name": "Iceberg REST catalogue",
+      "detail": "one governed endpoint for open engines",
+      "modules": [
+       "GOV2",
+       "DE1"
+      ]
+     }
+    ]
+   },
+   {
+    "lane": "Consume",
+    "icon": "Sparkles",
+    "summary": "Partners answer research questions with their own tools",
+    "items": [
+     {
+      "name": "Spark",
+      "detail": "reads the same tables, policies enforced",
+      "modules": [
+       "DE1"
+      ]
+     },
+     {
+      "name": "Research answers",
+      "detail": "liver signal and safety events",
+      "modules": [
+       "DA1"
+      ]
+     }
+    ]
    }
   ],
   "governance": {
    "name": "Govern",
    "icon": "ShieldCheck",
-   "detail": "roles and read-only sources, masking and tags, lineage and access history",
-   "modules": []
+   "detail": "roles and read-only sources, masking and consent filters, least-privilege partner access and an audit trail of what partners read",
+   "modules": [
+    "GOV1",
+    "GOV2"
+   ]
   },
   "intro": "A guided look at the end state everyone will be building towards, so each pathway knows where its work fits.",
   "points": [
    {
-    "title": "Start from governed sources",
-    "body": "Open Iceberg tables, read-only for attendees."
+    "title": "Publish once, in open storage",
+    "body": "Research tables are Snowflake-managed Iceberg, so a partner's Spark or Python job reads the same data without a Snowflake seat."
    },
    {
-    "title": "Build where you work",
-    "body": "Everything attendees create lands in their own schemas."
+    "title": "Protect the data, not each extract",
+    "body": "Birth dates are masked and only externally consented biosamples are visible, whichever engine asks."
+   },
+   {
+    "title": "Share with least privilege",
+    "body": "A read-only partner role and an expiring token; partner summaries hold back small groups."
+   },
+   {
+    "title": "Answer in the partner's tools",
+    "body": "The research answer is reproducible in Spark or Python, and the expected result is recorded before the partner starts."
+   },
+   {
+    "title": "Replace the copy, not the conversation",
+    "body": "This is data sharing without the gaps: the partner gets governed access rather than another extract to reconcile."
    }
   ]
  },
  "pathways": {
   "Research Data Steward": {
-   "blurb": "Protect participant privacy while making trusted research data reusable across teams and partners.",
+   "blurb": "Protect participant privacy while making trusted research data reusable by teams and partners.",
    "modules": [
     "C0",
+    "C1",
     "GOV1",
     "GOV2"
    ]
   },
   "Platform Engineer": {
-   "blurb": "Expose a governed Iceberg data product to external engines with least-privilege access.",
+   "blurb": "Give partners least-privilege access to a governed Iceberg data product, and know what their engines will read.",
    "modules": [
     "C0",
+    "C1",
     "GOV1",
     "GOV2",
     "DE1"
@@ -270,7 +451,7 @@
    "blurb": "Use familiar open tools to answer research questions from a shared clinical data product.",
    "modules": [
     "C0",
-    "GOV2",
+    "C1",
     "DE1",
     "DA1"
    ]
@@ -328,30 +509,42 @@
     "label": "Research Iceberg sources are available",
     "sql": "SELECT COUNT(*) >= 2 AS OK, COUNT(*) || ' research tables' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'RAW_DATA' AND IS_ICEBERG = 'YES'",
     "hint": "Ask the facilitator to run the research data setup."
+   },
+   {
+    "id": "gov1_deidentified_view",
+    "label": "A de-identified subject view has an age band and no birth date",
+    "sql": "SELECT COUNT_IF(COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0 AS OK, COUNT(*) || ' columns' AS DETAIL\n            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'",
+    "hint": "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with an AGE_BAND column and no BIRTH_DATE or RFSTDTC."
    }
   ],
   "GOV2": [
    {
-    "id": "gov2_partner_surface",
-    "label": "The curated partner surface has no subject identifiers",
-    "sql": "SELECT COUNT(*) = 6 AS OK, COUNT(*) || ' columns' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'RAW_DATA' AND TABLE_NAME = 'PARTNER_STUDY'",
-    "hint": "The partner surface is created during the research-sharing setup."
+    "id": "gov2_partner_summary",
+    "label": "The partner summary has no subject identifier",
+    "sql": "SELECT COUNT(*) >= 5 AND COUNT_IF(COLUMN_NAME = 'USUBJID') = 0 AS OK, COUNT(*) || ' columns' AS DETAIL\n            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'PARTNER_AE_SUMMARY'",
+    "hint": "Create PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY with study, arm, severity, events and subjects affected, and without USUBJID."
    }
   ],
   "DE1": [
    {
-    "id": "de1_spark_query",
-    "label": "The shared research tables return a grouped result",
-    "sql": "SELECT COUNT(*) >= 6 AS OK, COUNT(*) || ' study-arm rows' AS DETAIL FROM (SELECT STUDY_ID, ARM FROM PHARMA_HOL.RAW_DATA.DM GROUP BY STUDY_ID, ARM)",
-    "hint": "Run the Spark query from the DE1 prompt, then check the result."
+    "id": "de1_arm_counts",
+    "label": "The expected subject counts are recorded by study and arm",
+    "sql": "SELECT COUNT(*) = 9 AND SUM(SUBJECTS) = 600 AS OK, COUNT(*) || ' study-arm rows, ' || COALESCE(SUM(SUBJECTS), 0) || ' subjects' AS DETAIL FROM PHARMA_HOL.ANALYTICS.ARM_COUNTS",
+    "hint": "Create PHARMA_HOL.ANALYTICS.ARM_COUNTS with one row per study and arm and a SUBJECTS column."
    }
   ],
   "DA1": [
    {
-    "id": "da1_research_answer",
-    "label": "The research question has laboratory and safety results",
-    "sql": "SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' ALT result groups' AS DETAIL FROM (SELECT d.ARM, l.VISIT FROM PHARMA_HOL.RAW_DATA.LB l JOIN PHARMA_HOL.RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISIT)",
-    "hint": "Run the ALT and adverse-event queries from the DA1 prompt."
+    "id": "da1_alt_signal",
+    "label": "Mean ALT is compared by treatment arm and visit",
+    "sql": "SELECT COUNT(*) = 12 AS OK, COUNT(*) || ' arm-visit rows' AS DETAIL FROM PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT",
+    "hint": "Create PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT with one row per arm and visit."
+   },
+   {
+    "id": "da1_ae_severity",
+    "label": "Adverse events are counted by severity",
+    "sql": "SELECT COUNT(*) = 3 AS OK, COUNT(*) || ' severities' AS DETAIL FROM PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY",
+    "hint": "Create PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY with one row per severity."
    }
   ]
  },
@@ -362,6 +555,30 @@
     "label": "The source tables are published as Iceberg",
     "sql": "SELECT COUNT_IF(IS_ICEBERG = 'YES') >= 1 AS OK, COUNT_IF(IS_ICEBERG = 'YES') || ' Iceberg tables' AS DETAIL\n            FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'RAW_DATA'",
     "hint": "Ask the facilitator: setup/02_publish_iceberg.sql has not been run in this account."
+   }
+  ],
+  "GOV2": [
+   {
+    "id": "gov2_prerequisite",
+    "label": "The de-identified subject view is ready",
+    "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
+   }
+  ],
+  "DE1": [
+   {
+    "id": "de1_prerequisite",
+    "label": "The de-identified subject view is ready",
+    "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
+   }
+  ],
+  "DA1": [
+   {
+    "id": "da1_prerequisite",
+    "label": "The de-identified subject view is ready",
+    "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
    }
   ]
  }

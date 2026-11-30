@@ -46,29 +46,43 @@ export const CHECKS: Record<string, Check[]> = {
       sql: `SELECT COUNT(*) >= 2 AS OK, COUNT(*) || ' research tables' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'RAW_DATA' AND IS_ICEBERG = 'YES'`,
       hint: "Ask the facilitator to run the research data setup.",
     },
+    {
+      id: "gov1_deidentified_view",
+      label: "A de-identified subject view has an age band and no birth date",
+      sql: `SELECT COUNT_IF(COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0 AS OK, COUNT(*) || ' columns' AS DETAIL
+            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'`,
+      hint: "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with an AGE_BAND column and no BIRTH_DATE or RFSTDTC.",
+    },
   ],
   GOV2: [
     {
-      id: "gov2_partner_surface",
-      label: "The curated partner surface has no subject identifiers",
-      sql: `SELECT COUNT(*) = 6 AS OK, COUNT(*) || ' columns' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'RAW_DATA' AND TABLE_NAME = 'PARTNER_STUDY'`,
-      hint: "The partner surface is created during the research-sharing setup.",
+      id: "gov2_partner_summary",
+      label: "The partner summary has no subject identifier",
+      sql: `SELECT COUNT(*) >= 5 AND COUNT_IF(COLUMN_NAME = 'USUBJID') = 0 AS OK, COUNT(*) || ' columns' AS DETAIL
+            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'PARTNER_AE_SUMMARY'`,
+      hint: "Create PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY with study, arm, severity, events and subjects affected, and without USUBJID.",
     },
   ],
   DE1: [
     {
-      id: "de1_spark_query",
-      label: "The shared research tables return a grouped result",
-      sql: `SELECT COUNT(*) >= 6 AS OK, COUNT(*) || ' study-arm rows' AS DETAIL FROM (SELECT STUDY_ID, ARM FROM PHARMA_HOL.RAW_DATA.DM GROUP BY STUDY_ID, ARM)`,
-      hint: "Run the Spark query from the DE1 prompt, then check the result.",
+      id: "de1_arm_counts",
+      label: "The expected subject counts are recorded by study and arm",
+      sql: `SELECT COUNT(*) = 9 AND SUM(SUBJECTS) = 600 AS OK, COUNT(*) || ' study-arm rows, ' || COALESCE(SUM(SUBJECTS), 0) || ' subjects' AS DETAIL FROM PHARMA_HOL.ANALYTICS.ARM_COUNTS`,
+      hint: "Create PHARMA_HOL.ANALYTICS.ARM_COUNTS with one row per study and arm and a SUBJECTS column.",
     },
   ],
   DA1: [
     {
-      id: "da1_research_answer",
-      label: "The research question has laboratory and safety results",
-      sql: `SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' ALT result groups' AS DETAIL FROM (SELECT d.ARM, l.VISIT FROM PHARMA_HOL.RAW_DATA.LB l JOIN PHARMA_HOL.RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISIT)`,
-      hint: "Run the ALT and adverse-event queries from the DA1 prompt.",
+      id: "da1_alt_signal",
+      label: "Mean ALT is compared by treatment arm and visit",
+      sql: `SELECT COUNT(*) = 12 AS OK, COUNT(*) || ' arm-visit rows' AS DETAIL FROM PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT`,
+      hint: "Create PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT with one row per arm and visit.",
+    },
+    {
+      id: "da1_ae_severity",
+      label: "Adverse events are counted by severity",
+      sql: `SELECT COUNT(*) = 3 AS OK, COUNT(*) || ' severities' AS DETAIL FROM PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY`,
+      hint: "Create PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY with one row per severity.",
     },
   ],
 }
@@ -77,6 +91,16 @@ export const ALL_CHECK_IDS = Object.values(CHECKS).flat().map((c) => c.id)
 
 // A module that builds on an earlier one lists the checks that prove the earlier output exists.
 // Each needs a Fast-forward catch-up (setup/catchup/, skill hol-catchup).
+const deidentifiedReady = (id: string): Check => ({
+  id,
+  label: "The de-identified subject view is ready",
+  sql: `SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`,
+  hint: "Press **Fast-forward** on this page to build the de-identified subject view, then check again.",
+})
+
 export const PREREQS: Record<string, Check[]> = {
   C1: [CHECKS.C0[0]],
+  GOV2: [deidentifiedReady("gov2_prerequisite")],
+  DE1: [deidentifiedReady("de1_prerequisite")],
+  DA1: [deidentifiedReady("da1_prerequisite")],
 }

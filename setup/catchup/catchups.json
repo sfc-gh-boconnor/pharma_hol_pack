@@ -1,1 +1,7 @@
-{}
+{
+  "gov1_deidentified": {
+    "label": "De-identified subject view",
+    "detail": "Builds the de-identified subject view (an age band instead of a birth date) that GOV1 leaves behind. About 10 seconds.",
+    "modules": ["GOV1"]
+  }
+}

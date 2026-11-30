@@ -4,28 +4,35 @@
 |---|---|
 | **Persona** | Platform Engineer |
 | **Time** | ~25 min |
-| **Prerequisites** | GOV1 |
+| **Prerequisites** | GOV1, or press **Fast-forward** to run `gov1_deidentified.sql` |
 
 ## Business question
-> I need a partner identity with least-privilege access to research Iceberg tables, without giving the partner a Snowflake UI seat.
+> I need to give a partner least-privilege access to research results, without a Snowflake seat and without exposing individual participants.
 
 ## What you'll build
-- `PARTNER_READER`: read-only role for the shared Iceberg surface.
-- `PHARMA_HOL.SHARE_APPS.PARTNER_PAT`: partner credential stored as a Snowflake secret.
-- `PHARMA_HOL.RAW_DATA.PARTNER_STUDY`: curated table surface for engines without policy scan-plan support.
+- `PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY`: adverse events by study, arm and severity, with small groups held back so no individual can be picked out.
 
 ## Steps
-### Inspect the partner boundary
-Where: the Cortex Code sidebar
-A partner should receive only the objects and credential path required for the research question.
+### Check the de-identified subject view is ready
+Where: the **CoCo** tab, in a **New session**
+1. Paste the prompt below.
+2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.
 ```prompt
-Inspect PHARMA_HOL.RAW_DATA.PARTNER_STUDY and PHARMA_HOL.RAW_DATA.STUDY. Confirm that PARTNER_STUDY exposes only STUDY_ID, STUDY_TITLE, THERAPEUTIC_AREA, INVESTIGATIONAL_PRODUCT, PHASE and STATUS. Do not reveal or request any PAT value.
+Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED and list its column names. Do not ask source-selection questions.
 ```
-Expect: the curated partner surface has six columns and no participant-level identifiers.
-Check: gov2_partner_surface
+Expect: 600 rows and six columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX, AGE_BAND.
+
+### Build a summary a partner can safely receive
+Where: the **CoCo** tab, same session
+A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.
+```prompt
+Create the view PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY from PHARMA_HOL.RAW_DATA.AE joined to PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED on USUBJID. Return STUDY_ID, ARM, AESEV, COUNT(*) AS EVENTS and COUNT(DISTINCT USUBJID) AS SUBJECTS_AFFECTED, grouped by STUDY_ID, ARM and AESEV. Keep only groups with at least 5 distinct subjects. Do not return USUBJID. Do not ask source-selection questions.
+```
+Expect: a summary view with five columns and no subject identifier.
+Check: gov2_partner_summary
 
 ## Check your work
-The partner surface is curated and the partner role is read-only. The PAT itself is never pasted into the lab prompt or committed to the repository.
+You have a partner-ready summary that exposes no participant identifiers. Your facilitator can show the partner side: a read-only partner role and an expiring token that read the same Iceberg tables from Spark, with the birth date masked and only externally consented biosamples visible.
 
 ## In your organisation
-This is the boundary between Novara's governed research estate and a partner's external engine. In production, identity issuance and expiry would be owned by the platform security team.
+This is the boundary between a governed research estate and a partner's own engine. In production, the platform security team owns who gets a role, how long a token lasts and which tables are in scope.
