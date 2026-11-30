@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Partner research workbench</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --blue:#29B5E8; --navy:#11567F; --ink:#1E252B; --mute:#5B5B5B; --line:#D9EEF7; --bg:#F5FBFE; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Lato, Arial, sans-serif; color:var(--ink); background:#fff; }
+  header { background:var(--navy); color:#fff; padding:18px 28px; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:6px 0 0; font-size:14px; color:#E6F4FA; }
+  .badge { display:inline-block; background:#71D3DC; color:var(--navy); font-weight:700; font-size:12px; padding:3px 10px; border-radius:12px; margin-right:8px; }
+  main { display:grid; grid-template-columns:260px 1fr; gap:20px; padding:20px 28px; }
+  aside, section { border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:14px 16px; }
+  h2 { margin:0 0 10px; font-size:15px; color:var(--navy); }
+  ul { list-style:none; padding:0; margin:0; font-size:14px; }
+  li { padding:4px 0; cursor:pointer; color:var(--navy); }
+  li.ns { font-weight:700; color:var(--mute); cursor:default; margin-top:8px; }
+  textarea { width:100%; height:110px; font-family:Menlo, Consolas, monospace; font-size:13px; padding:8px; border:1px solid var(--line); border-radius:6px; }
+  select, button { font-size:14px; padding:7px 12px; border-radius:6px; border:1px solid var(--navy); }
+  button { background:var(--navy); color:#fff; cursor:pointer; }
+  button.alt { background:#fff; color:var(--navy); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; }
+  th { background:#EAF8FB; color:var(--navy); }
+  td.null { color:#B00020; font-style:italic; }
+  #msg { font-size:13px; color:var(--mute); margin-top:8px; }
+  #msg.err { color:#B00020; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Partner research workbench</h1>
+  <p><span class="badge">No Snowflake login</span><span id="who">Connecting...</span></p>
+</header>
+<main>
+  <aside><h2>Shared catalogue</h2><ul id="tree"><li>Loading...</li></ul></aside>
+  <section>
+    <h2>Query the shared Iceberg tables</h2>
+    <div class="row">
+      <label>Engine
+        <select id="engine"><option value="spark">Spark SQL</option><option value="pyiceberg">PyIceberg preview</option></select>
+      </label>
+      <label>Example
+        <select id="preset"></select>
+      </label>
+      <button onclick="run()">Run</button>
+    </div>
+    <textarea id="sql"></textarea>
+    <div id="msg"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+const PRESETS = [
+  ["Subjects per study and arm", "SELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY STUDY_ID, ARM ORDER BY STUDY_ID, ARM"],
+  ["Birth date is masked for partners", "SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5"],
+  ["Biosamples: only externally consented rows", "SELECT COUNT(*) AS VISIBLE_SAMPLES, SUM(CASE WHEN CONSENT_EXTERNAL_SHARING THEN 1 ELSE 0 END) AS CONSENTED FROM RAW_DATA.BIOSAMPLE"],
+  ["Adverse events by severity", "SELECT AESEV, COUNT(*) AS EVENTS FROM RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC"],
+  ["Liver signal: mean ALT by arm and visit", "SELECT d.ARM, l.VISIT, ROUND(AVG(l.LBSTRESN),1) AS MEAN_ALT FROM RAW_DATA.LB l JOIN RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISITNUM, l.VISIT ORDER BY d.ARM, l.VISITNUM"]
+];
+const $ = id => document.getElementById(id);
+PRESETS.forEach((p, i) => $("preset").add(new Option(p[0], i)));
+$("preset").onchange = () => { $("sql").value = PRESETS[$("preset").value][1]; };
+$("sql").value = PRESETS[0][1];
+
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail || JSON.stringify(j));
+  return j;
+}
+async function init() {
+  try {
+    const w = await api("whoami");
+    $("who").textContent = `Connected as ${w.user} with role ${w.role} to catalogue ${w.catalog} via ${w.auth}`;
+  } catch (e) { $("who").textContent = "Engine not reachable"; }
+  try {
+    const t = await api("tables");
+    $("tree").innerHTML = "";
+    Object.entries(t).forEach(([ns, tabs]) => {
+      $("tree").insertAdjacentHTML("beforeend", `<li class="ns">${ns}</li>`);
+      tabs.forEach(n => {
+        const li = document.createElement("li"); li.textContent = n;
+        li.onclick = () => { $("sql").value = `SELECT * FROM ${ns}.${n} LIMIT 20`; };
+        $("tree").appendChild(li);
+      });
+    });
+  } catch (e) { $("tree").innerHTML = `<li>${e.message}</li>`; }
+}
+async function run() {
+  $("msg").className = ""; $("msg").textContent = "Running..."; $("out").innerHTML = "";
+  const engine = $("engine").value;
+  const sql = $("sql").value;
+  const table = (sql.match(/FROM\s+([A-Za-z_.]+)/i) || [])[1];
+  try {
+    const t0 = performance.now();
+    const r = await api("query", {engine, sql, table});
+    const head = "<tr>" + r.columns.map(c => `<th>${c}</th>`).join("") + "</tr>";
+    const body = r.rows.map(row => "<tr>" + row.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${v}</td>`).join("") + "</tr>").join("");
+    $("out").innerHTML = `<table>${head}${body}</table>`;
+    $("msg").textContent = `${r.rows.length} rows via ${r.engine} in ${((performance.now() - t0) / 1000).toFixed(1)}s`;
+  } catch (e) { $("msg").className = "err"; $("msg").textContent = e.message; }
+}
+init();
+</script>
+</body>
+</html>
