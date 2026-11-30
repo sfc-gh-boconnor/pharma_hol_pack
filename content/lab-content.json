@@ -131,6 +131,66 @@
    "sql": "-- DE1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- See what an external engine will read\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.DM') AS DM_METADATA;\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.BIOSAMPLE') AS BIOSAMPLE_METADATA;\n\n-- Record the answer the partner's Spark job must match\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ARM_COUNTS AS\nSELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS\nFROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\nGROUP BY STUDY_ID, ARM\nORDER BY STUDY_ID, ARM;\n"
   },
   {
+   "code": "DE2",
+   "title": "Connect your own Spark cluster",
+   "persona": "Partner Data Scientist",
+   "minutes": 30,
+   "prerequisites": "C0",
+   "optional": "",
+   "question": "A partner has their own Spark cluster. What exactly do they need to read our governed tables, and what will they see?",
+   "build": [
+    "`PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET`: the settings a partner copies into their own Spark session."
+   ],
+   "steps": [
+    {
+     "title": "Write the connection sheet for the partner",
+     "body": "A partner needs a handful of settings. Writing them down once gives every partner the same instructions.",
+     "where": "the **CoCo** tab, in a **New session**",
+     "prompt": "Create the table PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET with columns SETTING and VALUE and one row for each of these settings. catalog_uri: https://<account hostname>/polaris/api/catalog, where the hostname is this account's public Snowflake hostname in lower case with underscores replaced by hyphens. warehouse: PHARMA_HOL. namespace: RAW_DATA. role_scope: session:role:PARTNER_READER. token_endpoint: the catalog_uri followed by /v1/oauth/tokens. iceberg_runtime: org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.11.0. aws_bundle: org.apache.iceberg:iceberg-aws-bundle:1.11.0. credential_delegation: vended-credentials. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "a table with eight rows, one per setting.",
+     "checkId": "de2_connection_sheet",
+     "pasteInto": ""
+    },
+    {
+     "title": "Start Spark with the Iceberg packages",
+     "body": "The partner uses their own cluster, not a Snowflake one. They need Spark 3.5 and the two Iceberg packages from the sheet.\n1. Start the session with the settings below, replacing the placeholders with the values from your sheet.\n2. Keep the token in the cluster's secret store, not in the notebook.\n```python\nfrom pyspark.sql import SparkSession as Sp\nspark = (\nSp.builder.appName(\"PartnerResearch\")\n.config(\"spark.jars.packages\",\n\"org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.11.0,org.apache.iceberg:iceberg-aws-bundle:1.11.0\")\n.config(\"spark.sql.extensions\", \"org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions\")\n.config(\"spark.sql.defaultCatalog\", \"research\")\n.config(\"spark.sql.catalog.research\", \"org.apache.iceberg.spark.SparkCatalog\")\n.config(\"spark.sql.catalog.research.type\", \"rest\")\n.config(\"spark.sql.catalog.research.uri\", \"<catalog_uri>\")\n.config(\"spark.sql.catalog.research.warehouse\", \"PHARMA_HOL\")\n.config(\"spark.sql.catalog.research.credential\", PARTNER_TOKEN)\n.config(\"spark.sql.catalog.research.scope\", \"session:role:PARTNER_READER\")\n.config(\"spark.sql.catalog.research.header.X-Iceberg-Access-Delegation\", \"vended-credentials\")\n.getOrCreate()\n)\n```\n**Tip:** `PARTNER_TOKEN` is the partner's programmatic access token. Spark exchanges it for a short-lived access token at the token endpoint, so the partner never handles the second token.",
+     "where": "the partner's own Spark cluster, in a notebook or a terminal",
+     "prompt": "",
+     "sql": "",
+     "expect": "a Spark session with a catalogue named `research`.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Read the shared tables and see the policies work",
+     "body": "The same query returns different values for the partner than for you, because the policies follow the role.\n1. List the tables with `spark.sql(\"SHOW TABLES IN RAW_DATA\").show()`.\n2. Run `spark.sql(\"SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5\").show()`.\n3. Run `spark.sql(\"SELECT COUNT(*) FROM RAW_DATA.BIOSAMPLE\").show()`.\n**Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as the PyIceberg preview, are refused on protected tables.",
+     "where": "the partner's own Spark cluster, same session",
+     "prompt": "",
+     "sql": "",
+     "expect": "seven tables, an empty `BIRTH_DATE`, and fewer biosamples than the 1,800 you see as a lab user.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Check the partner role is ready",
+     "body": "Before a partner connects, confirm the role they use can read the tables and that the policies are attached.",
+     "where": "the **CoCo** tab, same session as the sheet",
+     "prompt": "In PHARMA_HOL, list the privileges granted to the role PARTNER_READER on the RAW_DATA schema, and every masking or row access policy attached to the tables DM and BIOSAMPLE. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "SELECT on the research tables, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.",
+     "checkId": "de2_partner_ready",
+     "pasteInto": ""
+    }
+   ],
+   "check": "You have a connection sheet any partner can use and you know what their Spark session will and will not see.",
+   "note": "",
+   "kind": "vignette",
+   "track": "Data Engineer",
+   "sqlPath": "vignettes/de2_own-spark-cluster/de2.sql",
+   "sql": "-- DE2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Write the connection sheet for the partner\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET AS\nWITH host AS (\n    SELECT 'https://' || LOWER(REPLACE(CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME(), '_', '-'))\n           || '.snowflakecomputing.com/polaris/api/catalog' AS catalog_uri\n)\nSELECT 'catalog_uri' AS SETTING, catalog_uri AS VALUE FROM host\nUNION ALL SELECT 'warehouse', 'PHARMA_HOL'\nUNION ALL SELECT 'namespace', 'RAW_DATA'\nUNION ALL SELECT 'role_scope', 'session:role:PARTNER_READER'\nUNION ALL SELECT 'token_endpoint', catalog_uri || '/v1/oauth/tokens' FROM host\nUNION ALL SELECT 'iceberg_runtime', 'org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.11.0'\nUNION ALL SELECT 'aws_bundle', 'org.apache.iceberg:iceberg-aws-bundle:1.11.0'\nUNION ALL SELECT 'credential_delegation', 'vended-credentials';\n\n-- Check the partner role is ready\nSELECT GRANTEE, TABLE_NAME, PRIVILEGE_TYPE\nFROM PHARMA_HOL.INFORMATION_SCHEMA.TABLE_PRIVILEGES\nWHERE GRANTEE = 'PARTNER_READER' AND TABLE_SCHEMA = 'RAW_DATA';\n"
+  },
+  {
    "code": "DA1",
    "title": "Answer the partner's research question",
    "persona": "Partner Data Scientist",
@@ -483,7 +543,8 @@
     "C1",
     "GOV1",
     "GOV2",
-    "DE1"
+    "DE1",
+    "DE2"
    ]
   },
   "Partner Data Scientist": {
@@ -492,6 +553,7 @@
     "C0",
     "C1",
     "DE1",
+    "DE2",
     "DA1"
    ]
   }
@@ -570,6 +632,20 @@
     "label": "The expected subject counts are recorded by study and arm",
     "sql": "SELECT COUNT(*) = 9 AND SUM(SUBJECTS) = 600 AS OK, COUNT(*) || ' study-arm rows, ' || COALESCE(SUM(SUBJECTS), 0) || ' subjects' AS DETAIL FROM PHARMA_HOL.ANALYTICS.ARM_COUNTS",
     "hint": "Create PHARMA_HOL.ANALYTICS.ARM_COUNTS with one row per study and arm and a SUBJECTS column."
+   }
+  ],
+  "DE2": [
+   {
+    "id": "de2_connection_sheet",
+    "label": "The Spark connection sheet lists the partner's settings",
+    "sql": "SELECT COUNT(*) = 8 AND COUNT_IF(VALUE LIKE '%/polaris/api/catalog%') >= 2 AS OK, COUNT(*) || ' settings' AS DETAIL FROM PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET",
+    "hint": "Create PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET with eight settings, including the catalogue address and the token endpoint."
+   },
+   {
+    "id": "de2_partner_ready",
+    "label": "The partner role can read the research tables",
+    "sql": "SELECT COUNT(*) >= 7 AS OK, COUNT(*) || ' tables readable by PARTNER_READER' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE GRANTEE = 'PARTNER_READER' AND PRIVILEGE_TYPE = 'SELECT' AND TABLE_SCHEMA = 'RAW_DATA'",
+    "hint": "Ask the facilitator to run the research data setup, which grants the partner role read access."
    }
   ],
   "DA1": [

@@ -71,6 +71,20 @@ export const CHECKS: Record<string, Check[]> = {
       hint: "Create PHARMA_HOL.ANALYTICS.ARM_COUNTS with one row per study and arm and a SUBJECTS column.",
     },
   ],
+  DE2: [
+    {
+      id: "de2_connection_sheet",
+      label: "The Spark connection sheet lists the partner's settings",
+      sql: `SELECT COUNT(*) = 8 AND COUNT_IF(VALUE LIKE '%/polaris/api/catalog%') >= 2 AS OK, COUNT(*) || ' settings' AS DETAIL FROM PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET`,
+      hint: "Create PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET with eight settings, including the catalogue address and the token endpoint.",
+    },
+    {
+      id: "de2_partner_ready",
+      label: "The partner role can read the research tables",
+      sql: `SELECT COUNT(*) >= 7 AS OK, COUNT(*) || ' tables readable by PARTNER_READER' AS DETAIL FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE GRANTEE = 'PARTNER_READER' AND PRIVILEGE_TYPE = 'SELECT' AND TABLE_SCHEMA = 'RAW_DATA'`,
+      hint: "Ask the facilitator to run the research data setup, which grants the partner role read access.",
+    },
+  ],
   DA1: [
     {
       id: "da1_alt_signal",

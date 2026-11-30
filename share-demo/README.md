@@ -22,6 +22,6 @@ Simulates a research partner reading governed Iceberg tables without a Snowflake
 ## Caveats
 - Inside SPCS, the internal Snowflake host rejects a PAT (OAuth required); the engine uses the public account host through an external access integration.
 - The UI service's public endpoint redirects to a Snowflake login, so it cannot be opened by someone with no Snowflake identity.
-- The `PARTNER_SVC` network policy allows only the partner compute pool. Calls with the PAT from a laptop or from the Lab Companion get HTTP 401 with an empty body; calls from `PARTNER_ENGINE` succeed. The research playground therefore makes its calls through `PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG`.
+- Use the OAuth token exchange, not the PAT as a bearer token: `POST /v1/oauth/tokens` with `grant_type=client_credentials`, `client_secret=<PAT>` and `scope=session:role:PARTNER_READER`, then call the catalogue with the access token. Sending the PAT directly returns 401 with an empty body. With the exchange, a laptop outside the partner pool gets 200 (tested 2026-11-30), so the `PARTNER_SVC` network policy, which lists only the partner pool, is not blocking that path; verify it before relying on it. The research playground still makes its calls through `PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG`, so they come from the partner side.
 - The engine reads the PAT when its container starts. `rotate_partner_pat.sh <days>` issues a new token with the chosen lifetime and restarts the engine.
 - Spark runs single node (`local[2]`), not a cluster.
