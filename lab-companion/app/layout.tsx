@@ -16,7 +16,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||((!
 
 export const metadata: Metadata = {
   title: APP_TITLE,
-  description: "Guided pathways and live Check my work validation for the Banking HOL pack hands-on labs",
+  description: "Guided pathways and live Check my work validation hands-on labs for sharing research data beyond Snowflake",
   icons: { icon: LOGO_SRC },
 }
 

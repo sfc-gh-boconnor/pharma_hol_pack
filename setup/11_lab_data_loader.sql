@@ -312,8 +312,8 @@ SERVICE = f"{SCHEMA}.LAB_COMPANION"
 SOURCE = "@PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/lab-companion/"
 SPEC = """
 query_warehouse: PHARMA_WH
-label: Banking Data Products Lab Companion
-description: Guided pathways for the Banking Data Products hands-on lab (payments, client 360, customer voice and branch network), with live Check my work validation and facilitator progress.
+label: Research Data Sharing Lab Companion
+description: Guided pathways for the research data sharing hands-on lab (governed Iceberg tables, participant privacy, partner access and open engines), with live Check my work validation and facilitator progress.
 icon: public/brand/snowflake-bug-color-rgb.svg
 """
 # the exec demo's basemap tiles; trial accounts have no external access, so the map shows without tiles

@@ -3,14 +3,14 @@
 
 export type WelcomeDetails = { firstName?: string; username: string; password: string; snowsight: string; app: string }
 
-export const WELCOME_SUBJECT = "Your sign-in for the Snowflake banking lab"
+export const WELCOME_SUBJECT = "Your sign-in for the Snowflake research data sharing lab"
 
 /** Plain text, so it reads the same in every mail client. Placeholders in {{double braces}} for mail merge. */
 export function welcomeBody(d: WelcomeDetails): string {
   return [
     `Hi ${d.firstName || "there"},`,
     "",
-    "Here is your sign-in for the Snowflake banking lab.",
+    "Here is your sign-in for the Snowflake research data sharing lab.",
     "",
     `User name: ${d.username}`,
     `One-time password: ${d.password}`,

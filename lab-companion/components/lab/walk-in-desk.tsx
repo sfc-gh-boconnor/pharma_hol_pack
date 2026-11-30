@@ -188,7 +188,7 @@ export function SpareSeats({ existing, onAdded }: { existing: string[]; onAdded:
               <div key={c.username} className="spare-card flex gap-4 rounded-lg border border-dashed p-4">
                 {target && <div className="shrink-0 rounded bg-white p-2"><QRCodeSVG value={target} size={120} marginSize={1} /></div>}
                 <div className="min-w-0 space-y-1 text-sm">
-                  <div className="font-semibold">Banking lab: your seat</div>
+                  <div className="font-semibold">Research data sharing lab: your seat</div>
                   <div><span className="text-xs text-muted-foreground">User name </span><span className="font-mono">{c.username}</span></div>
                   <div><span className="text-xs text-muted-foreground">Password </span><span className="font-mono">{c.password}</span></div>
                   <p className="text-xs text-muted-foreground">Sign in on the laptop you&apos;ll use for the lab (scan the code with the laptop camera, or type the link). Choose a new password, and for MFA pick <b>Authenticator app</b>: its 6-digit codes work on any device. Then tell the lab your name.</p>

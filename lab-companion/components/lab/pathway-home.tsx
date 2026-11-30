@@ -198,10 +198,10 @@ function LeaderCard() {
       <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
         <div className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-primary">For C-level and line-of-business leaders</p>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">See the finished data products in 15 minutes, no hands-on needed</h2>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">See the finished research-sharing story in minutes, no hands-on needed</h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            A click-through tour of retail and corporate banking: profit and branch catchments on a map, who is about to leave,
-            mule rings, an APP scam case worked by AI, fuzzy name matching, and an assistant you can ask anything. It runs on its own
+            A click-through tour of sharing governed research data beyond Snowflake: the research estate, one copy served to several engines,
+            privacy that holds outside Snowflake, partner onboarding and next steps. It runs on its own
             copy of the data, so you can't break anything, and every stop links to the lab module that builds it.
           </p>
         </div>

@@ -15,8 +15,8 @@ export default async function Home() {
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <PageHeader
         eyebrow="Hands-on lab"
-        title="Banking Data Products with Cortex Code"
-        description="Payments, client 360, customer voice and branch network data products on Snowflake, from Iceberg sources to governed AI agents."
+        title="Research Data Sharing with Cortex Code"
+        description="Share governed clinical research data with partners who don't use Snowflake: Iceberg tables, privacy controls, least-privilege access and open engines."
       />
       <MyLabAccount />
       <Welcome />

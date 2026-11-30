@@ -163,7 +163,7 @@ export default async function ModulePage({ params }: { params: Promise<{ code: s
             <CardContent className="text-sm"><InlineMd text={m.check} /></CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>In your bank</CardTitle></CardHeader>
+            <CardHeader><CardTitle>In your organisation</CardTitle></CardHeader>
             <CardContent className="text-sm text-muted-foreground"><InlineMd text={m.note} /></CardContent>
           </Card>
           {next && (

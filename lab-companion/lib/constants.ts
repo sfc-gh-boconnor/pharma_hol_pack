@@ -1,5 +1,5 @@
 /** App title — displayed in the nav header and browser tab */
-export const APP_TITLE = "Banking Data Products Lab Companion"
+export const APP_TITLE = "Research Data Sharing Lab Companion"
 
 /** Path to the logo in /public (used in the header and as favicon) */
 export const LOGO_SRC = "/brand/snowflake-bug-color-rgb.svg"
