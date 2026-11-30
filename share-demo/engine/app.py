@@ -3,7 +3,9 @@ import json
 import os
 import re
 import threading
+import time
 import traceback
+from collections import deque
 from urllib.parse import quote
 
 import requests
@@ -17,21 +19,30 @@ ROLE = os.environ.get("CATALOG_ROLE", "PARTNER_READER")
 PAT = os.environ["CUSTOM_PAT"]
 USER = os.environ.get("CUSTOM_USER", "")
 MAX_ROWS = 200
+ICEBERG_VERSION = "1.11.0"
+SPARK_MASTER = "local[2]"
+DRIVER_MEMORY = "4g"
+READ_ONLY = re.compile(r"^\s*(SELECT|WITH|SHOW|DESCRIBE|DESC|EXPLAIN)\b", re.IGNORECASE)
 
 app = FastAPI(title="Partner engine")
 _spark = None
+_starting = False
+_started_at = 0.0
 _lock = threading.Lock()
+_stats = {"run": 0, "failed": 0}
+_history = deque(maxlen=20)
 
 
 def spark():
-    global _spark
+    global _spark, _starting, _started_at
     with _lock:
         if _spark is None:
+            _starting = True
             from pyspark.sql import SparkSession as Sp
             cat = "pharma"
             _spark = (
-                Sp.builder.appName("PartnerEngine").master("local[2]")
-                .config("spark.driver.memory", "4g")
+                Sp.builder.appName("PartnerEngine").master(SPARK_MASTER)
+                .config("spark.driver.memory", DRIVER_MEMORY)
                 .config("spark.jars", "/opt/jars/iceberg-spark-runtime-3.5_2.12-1.11.0.jar,/opt/jars/iceberg-aws-bundle-1.11.0.jar")
                 .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
                 .config("spark.sql.defaultCatalog", cat)
@@ -45,7 +56,49 @@ def spark():
                 .config("spark.sql.iceberg.vectorization.enabled", "false")
                 .getOrCreate()
             )
+            _started_at = time.time()
+            _starting = False
         return _spark
+
+
+def stop_spark() -> bool:
+    global _spark, _started_at
+    with _lock:
+        if _spark is None:
+            return False
+        _spark.stop()
+        _spark = None
+        _started_at = 0.0
+        return True
+
+
+def spark_status() -> dict:
+    import pyspark
+    info = {
+        "state": "running" if _spark is not None else ("starting" if _starting and _lock.locked() else "not started"),
+        "mode": f"{SPARK_MASTER} (single node, one process)",
+        "driver_memory": DRIVER_MEMORY,
+        "spark_version": pyspark.__version__,
+        "iceberg_runtime": ICEBERG_VERSION,
+        "catalog": {"uri": CATALOG_URI, "warehouse": DB, "role_scope": f"session:role:{ROLE}",
+                    "auth": "programmatic access token, exchanged for an access token (hidden)"},
+        "queries": dict(_stats),
+        "history": list(_history)[::-1],
+    }
+    if _spark is not None:
+        sc = _spark.sparkContext
+        tracker = sc.statusTracker()
+        hidden = ("credential", "secret", "token", "password")
+        info.update({
+            "app_id": sc.applicationId,
+            "uptime_s": int(time.time() - _started_at),
+            "default_parallelism": sc.defaultParallelism,
+            "active_jobs": len(tracker.getActiveJobsIds()),
+            "active_stages": len(tracker.getActiveStageIds()),
+            "settings": {k: v for k, v in sorted(sc.getConf().getAll()) if not any(h in k.lower() for h in hidden)
+                         and PAT not in str(v)},
+        })
+    return info
 
 
 def rest_catalog():
@@ -88,18 +141,55 @@ def tables():
 
 @app.post("/api/query")
 def query(q: Query):
+    t0 = time.time()
+    label = (q.sql or q.table or "")[:200]
     try:
         if q.engine == "pyiceberg":
             cat = rest_catalog()
             df = cat.load_table(q.table).scan(limit=MAX_ROWS).to_pandas()
         else:
+            if not q.sql or not READ_ONLY.match(q.sql):
+                raise PermissionError("Only SELECT, WITH, SHOW, DESCRIBE and EXPLAIN statements run here: the partner role is read only.")
             df = spark().sql(q.sql).limit(MAX_ROWS).toPandas()
         df = df.astype(object).where(df.notna(), None)
-        return {"columns": list(df.columns),
-                "rows": [[str(v) if v is not None else None for v in r] for r in df.values.tolist()],
-                "engine": q.engine}
+        result = {"columns": list(df.columns),
+                  "rows": [[str(v) if v is not None else None for v in r] for r in df.values.tolist()],
+                  "engine": q.engine}
+        _stats["run"] += 1
+        _history.append({"at": time.strftime("%H:%M:%S"), "engine": q.engine, "sql": label, "rows": len(result["rows"]),
+                         "seconds": round(time.time() - t0, 1), "error": None})
+        return result
+    except Exception as e:
+        _stats["run"] += 1
+        _stats["failed"] += 1
+        _history.append({"at": time.strftime("%H:%M:%S"), "engine": q.engine, "sql": label, "rows": None,
+                         "seconds": round(time.time() - t0, 1), "error": f"{type(e).__name__}: {str(e)[:200]}"})
+        raise HTTPException(400 if isinstance(e, PermissionError) else 500, f"{type(e).__name__}: {str(e)[:1500]}")
+
+
+@app.get("/api/spark/status")
+def spark_status_endpoint():
+    return spark_status()
+
+
+@app.post("/api/spark/start")
+def spark_start(body: dict | None = None):
+    try:
+        spark()
+        return spark_status()
     except Exception as e:
         raise HTTPException(500, f"{type(e).__name__}: {str(e)[:1500]}")
+
+
+@app.post("/api/spark/stop")
+def spark_stop(body: dict | None = None):
+    stopped = stop_spark()
+    return {**spark_status(), "stopped": stopped}
+
+
+@app.post("/udf/spark_status")
+def udf_spark_status(body: dict):
+    return {"data": [[row[0], spark_status()] for row in body["data"]]}
 
 
 @app.get("/api/selftest")

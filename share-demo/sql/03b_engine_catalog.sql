@@ -6,7 +6,7 @@ ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE
 spec:
   containers:
   - name: engine
-    image: /pharma_hol/share_apps/partner_images/partner-engine:v5
+    image: /pharma_hol/share_apps/partner_images/partner-engine:v6
     env:
       HORIZON_HOST: sfsehol-test-pharma-iceberg-share-wmdlgi.snowflakecomputing.com
     secrets:
@@ -32,3 +32,24 @@ $$;
 CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG(op VARCHAR, name VARCHAR) RETURNS VARIANT
   SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/catalog';
 GRANT USAGE ON FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG(VARCHAR, VARCHAR) TO ROLE HOL_ADMIN;
+
+-- Spark admin: status for the partner console's Spark admin tab, and for checking the engine from SQL.
+CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_STATUS() RETURNS VARIANT
+  SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/spark_status';
+GRANT USAGE ON FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_STATUS() TO ROLE HOL_ADMIN;
+
+-- Console v2: Query and Spark admin tabs. ADMIN_USERS (comma list of sign-in names) limits Start and Stop; empty means anyone who can open the console.
+ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI
+  FROM SPECIFICATION $$
+spec:
+  containers:
+  - name: ui
+    image: /pharma_hol/share_apps/partner_images/partner-ui:v2
+    env:
+      ENGINE_URL: http://partner-engine:8000
+    readinessProbe: {port: 8080, path: /}
+  endpoints:
+  - name: ui
+    port: 8080
+    public: true
+$$;

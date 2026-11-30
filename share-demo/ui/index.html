@@ -5,16 +5,23 @@
 <title>Partner research workbench</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --blue:#29B5E8; --navy:#11567F; --ink:#1E252B; --mute:#5B5B5B; --line:#D9EEF7; --bg:#F5FBFE; }
+  :root { --blue:#29B5E8; --navy:#11567F; --ink:#1E252B; --mute:#5B5B5B; --line:#D9EEF7; --bg:#F5FBFE; --ok:#1B7F4B; --warn:#B26A00; --bad:#B00020; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:Lato, Arial, sans-serif; color:var(--ink); background:#fff; }
   header { background:var(--navy); color:#fff; padding:18px 28px; }
   header h1 { margin:0; font-size:22px; }
   header p { margin:6px 0 0; font-size:14px; color:#E6F4FA; }
   .badge { display:inline-block; background:#71D3DC; color:var(--navy); font-weight:700; font-size:12px; padding:3px 10px; border-radius:12px; margin-right:8px; }
+  .chip { display:inline-block; background:#fff; color:var(--navy); font-weight:700; font-size:12px; padding:3px 10px; border-radius:12px; margin-left:8px; }
+  .chip.running { color:var(--ok); } .chip.starting { color:var(--warn); }
+  nav { display:flex; gap:4px; padding:12px 28px 0; border-bottom:1px solid var(--line); }
+  nav button { background:#fff; color:var(--navy); border:1px solid var(--line); border-bottom:none; border-radius:8px 8px 0 0; padding:8px 16px; font-weight:700; }
+  nav button.on { background:var(--bg); border-color:var(--navy); }
   main { display:grid; grid-template-columns:260px 1fr; gap:20px; padding:20px 28px; }
-  aside, section { border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:14px 16px; }
+  main.admin { grid-template-columns:1fr; }
+  aside, section { border:1px solid var(--line); border-radius:10px; background:var(--bg); padding:14px 16px; min-width:0; }
   h2 { margin:0 0 10px; font-size:15px; color:var(--navy); }
+  h3 { margin:16px 0 6px; font-size:13px; color:var(--navy); }
   ul { list-style:none; padding:0; margin:0; font-size:14px; }
   li { padding:4px 0; cursor:pointer; color:var(--navy); }
   li.ns { font-weight:700; color:var(--mute); cursor:default; margin-top:8px; }
@@ -22,21 +29,35 @@
   select, button { font-size:14px; padding:7px 12px; border-radius:6px; border:1px solid var(--navy); }
   button { background:var(--navy); color:#fff; cursor:pointer; }
   button.alt { background:#fff; color:var(--navy); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
   table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
-  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; }
+  th, td { border:1px solid var(--line); padding:5px 8px; text-align:left; overflow-wrap:anywhere; vertical-align:top; }
   th { background:#EAF8FB; color:var(--navy); }
-  td.null { color:#B00020; font-style:italic; }
-  #msg { font-size:13px; color:var(--mute); margin-top:8px; }
-  #msg.err { color:#B00020; white-space:pre-wrap; }
+  td.null { color:var(--bad); font-style:italic; }
+  pre { background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; font-size:12px; overflow-x:auto; margin:6px 0; }
+  details { margin-top:8px; font-size:13px; }
+  #msg, #adminMsg { font-size:13px; color:var(--mute); margin-top:8px; }
+  #msg.err, #adminMsg.err { color:var(--bad); white-space:pre-wrap; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; }
+  .card { background:#fff; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:8px; padding:10px 12px; min-width:0; overflow-wrap:anywhere; }
+  .card b { display:block; font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; }
+  .card span { font-size:16px; color:var(--navy); font-weight:700; }
+  .hide { display:none; }
+  .note { font-size:13px; color:var(--mute); }
 </style>
 </head>
 <body>
 <header>
   <h1>Partner research workbench</h1>
-  <p><span class="badge">No Snowflake login</span><span id="who">Connecting...</span></p>
+  <p><span class="badge">No Snowflake login</span><span id="who">Connecting...</span><span id="chip" class="chip">Spark: checking</span></p>
 </header>
-<main>
+<nav>
+  <button id="tabQuery" class="on" onclick="show('query')">Query</button>
+  <button id="tabAdmin" onclick="show('admin')">Spark admin</button>
+</nav>
+
+<main id="queryView">
   <aside><h2>Shared catalogue</h2><ul id="tree"><li>Loading...</li></ul></aside>
   <section>
     <h2>Query the shared Iceberg tables</h2>
@@ -50,30 +71,113 @@
       <button onclick="run()">Run</button>
     </div>
     <textarea id="sql"></textarea>
+    <details id="dfBox"><summary>The same query as a Spark DataFrame</summary><pre id="df"></pre></details>
     <div id="msg"></div>
     <div id="out"></div>
+    <p class="note">Spark SQL accepts SELECT, WITH, SHOW, DESCRIBE and EXPLAIN. The partner role is read only. The first Spark query starts the session and can take a minute.</p>
   </section>
 </main>
-<script>
-const PRESETS = [
-  ["Subjects per study and arm", "SELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY STUDY_ID, ARM ORDER BY STUDY_ID, ARM"],
-  ["Birth date is masked for partners", "SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5"],
-  ["Biosamples: only externally consented rows", "SELECT COUNT(*) AS VISIBLE_SAMPLES, SUM(CASE WHEN CONSENT_EXTERNAL_SHARING THEN 1 ELSE 0 END) AS CONSENTED FROM RAW_DATA.BIOSAMPLE"],
-  ["Adverse events by severity", "SELECT AESEV, COUNT(*) AS EVENTS FROM RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC"],
-  ["Liver signal: mean ALT by arm and visit", "SELECT d.ARM, l.VISIT, ROUND(AVG(l.LBSTRESN),1) AS MEAN_ALT FROM RAW_DATA.LB l JOIN RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISITNUM, l.VISIT ORDER BY d.ARM, l.VISITNUM"]
-];
-const $ = id => document.getElementById(id);
-PRESETS.forEach((p, i) => $("preset").add(new Option(p[0], i)));
-$("preset").onchange = () => { $("sql").value = PRESETS[$("preset").value][1]; };
-$("sql").value = PRESETS[0][1];
 
+<main id="adminView" class="admin hide">
+  <section>
+    <h2>Spark engine</h2>
+    <p class="note">One Spark session runs inside the partner engine, in local mode on a single node. There are no separate workers.</p>
+    <div class="row">
+      <button id="btnStart" onclick="control('start')">Start session</button>
+      <button id="btnStop" class="alt" onclick="control('stop')">Stop session</button>
+      <button class="alt" onclick="refresh()">Refresh</button>
+      <span id="adminNote" class="note"></span>
+    </div>
+    <div id="adminMsg"></div>
+    <div class="cards" id="cards"></div>
+    <h3>Catalogue connection</h3>
+    <div class="cards" id="catalog"></div>
+    <h3>Spark and Iceberg settings</h3>
+    <div id="settings"><p class="note">Start the session to see its settings.</p></div>
+    <h3>Recent queries</h3>
+    <div id="history"><p class="note">No queries yet.</p></div>
+  </section>
+</main>
+
+<script>
+const EXAMPLES = [
+  ["Explore the catalogue", "List the namespaces", "SHOW NAMESPACES", "spark.sql(\"SHOW NAMESPACES\").show()"],
+  ["Explore the catalogue", "List the tables", "SHOW TABLES IN RAW_DATA", "spark.sql(\"SHOW TABLES IN RAW_DATA\").show()"],
+  ["Explore the catalogue", "Describe the subject table", "DESCRIBE TABLE RAW_DATA.DM", "spark.table(\"RAW_DATA.DM\").printSchema()"],
+  ["Explore the catalogue", "Iceberg table properties", "SHOW TBLPROPERTIES RAW_DATA.DM", "spark.sql(\"SHOW TBLPROPERTIES RAW_DATA.DM\").show(truncate=False)"],
+  ["Explore the catalogue", "Describe with Iceberg metadata columns", "DESCRIBE EXTENDED RAW_DATA.DM", "spark.sql(\"DESCRIBE EXTENDED RAW_DATA.DM\").show(40, truncate=False)"],
+  ["Policies at work", "Birth date is masked for partners", "SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5", "spark.table(\"RAW_DATA.DM\").select(\"USUBJID\", \"SEX\", \"BIRTH_DATE\").limit(5).show()"],
+  ["Policies at work", "Biosamples: only externally consented rows", "SELECT COUNT(*) AS VISIBLE_SAMPLES, SUM(CASE WHEN CONSENT_EXTERNAL_SHARING THEN 1 ELSE 0 END) AS CONSENTED FROM RAW_DATA.BIOSAMPLE", "from pyspark.sql import functions as F\nspark.table(\"RAW_DATA.BIOSAMPLE\").agg(F.count(\"*\").alias(\"VISIBLE_SAMPLES\"), F.sum(F.col(\"CONSENT_EXTERNAL_SHARING\").cast(\"int\")).alias(\"CONSENTED\")).show()"],
+  ["Research questions", "Subjects per study and arm", "SELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY STUDY_ID, ARM ORDER BY STUDY_ID, ARM", "spark.table(\"RAW_DATA.DM\").groupBy(\"STUDY_ID\", \"ARM\").count().orderBy(\"STUDY_ID\", \"ARM\").show()"],
+  ["Research questions", "Subjects by sex", "SELECT SEX, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY SEX", "spark.table(\"RAW_DATA.DM\").groupBy(\"SEX\").count().show()"],
+  ["Research questions", "Adverse events by severity", "SELECT AESEV, COUNT(*) AS EVENTS FROM RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC", "spark.table(\"RAW_DATA.AE\").groupBy(\"AESEV\").count().orderBy(\"count\", ascending=False).show()"],
+  ["Research questions", "Liver signal: mean ALT by arm and visit", "SELECT d.ARM, l.VISIT, ROUND(AVG(l.LBSTRESN),1) AS MEAN_ALT FROM RAW_DATA.LB l JOIN RAW_DATA.DM d ON d.USUBJID = l.USUBJID WHERE l.LBTESTCD = 'ALT' GROUP BY d.ARM, l.VISITNUM, l.VISIT ORDER BY d.ARM, l.VISITNUM", "from pyspark.sql import functions as F\nlb = spark.table(\"RAW_DATA.LB\").where(\"LBTESTCD = 'ALT'\")\nlb.join(spark.table(\"RAW_DATA.DM\"), \"USUBJID\").groupBy(\"ARM\", \"VISITNUM\", \"VISIT\").agg(F.round(F.avg(\"LBSTRESN\"), 1).alias(\"MEAN_ALT\")).orderBy(\"ARM\", \"VISITNUM\").show()"],
+  ["Research questions", "Sites ranked by adverse events (window function)", "SELECT d.SITE_ID, COUNT(*) AS EVENTS, RANK() OVER (ORDER BY COUNT(*) DESC) AS RANK_BY_EVENTS FROM RAW_DATA.AE a JOIN RAW_DATA.DM d ON d.USUBJID = a.USUBJID GROUP BY d.SITE_ID ORDER BY RANK_BY_EVENTS LIMIT 10", "from pyspark.sql import functions as F, Window\ncounts = spark.table(\"RAW_DATA.AE\").join(spark.table(\"RAW_DATA.DM\"), \"USUBJID\").groupBy(\"SITE_ID\").count()\ncounts.withColumn(\"RANK_BY_EVENTS\", F.rank().over(Window.orderBy(F.desc(\"count\")))).orderBy(\"RANK_BY_EVENTS\").limit(10).show()"],
+  ["Research questions", "Dose by arm", "SELECT d.ARM, e.EXTRT, MAX(e.EXDOSE) AS MAX_DOSE, COUNT(DISTINCT d.USUBJID) AS SUBJECTS FROM RAW_DATA.EX e JOIN RAW_DATA.DM d ON d.USUBJID = e.USUBJID GROUP BY d.ARM, e.EXTRT ORDER BY d.ARM", "from pyspark.sql import functions as F\nspark.table(\"RAW_DATA.EX\").join(spark.table(\"RAW_DATA.DM\"), \"USUBJID\").groupBy(\"ARM\", \"EXTRT\").agg(F.max(\"EXDOSE\").alias(\"MAX_DOSE\"), F.countDistinct(\"USUBJID\").alias(\"SUBJECTS\")).orderBy(\"ARM\").show()"],
+  ["How Spark plans it", "Explain a query", "EXPLAIN SELECT ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY ARM", "spark.table(\"RAW_DATA.DM\").groupBy(\"ARM\").count().explain()"]
+];
+
+const $ = id => document.getElementById(id);
+let me = {can_administer: true};
+const groups = [...new Set(EXAMPLES.map(e => e[0]))];
+groups.forEach(g => {
+  const og = document.createElement("optgroup"); og.label = g;
+  EXAMPLES.forEach((e, i) => { if (e[0] === g) og.appendChild(new Option(e[1], i)); });
+  $("preset").appendChild(og);
+});
+function pick() { const e = EXAMPLES[$("preset").value]; $("sql").value = e[2]; $("df").textContent = e[3]; $("dfBox").classList.toggle("hide", !e[3]); }
+$("preset").onchange = pick;
+pick();
+
+function show(tab) {
+  $("queryView").classList.toggle("hide", tab !== "query"); $("adminView").classList.toggle("hide", tab !== "admin");
+  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAdmin").classList.toggle("on", tab === "admin");
+  if (tab === "admin") refresh();
+}
 async function api(path, body) {
   const r = await fetch("/api/" + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
   const j = await r.json();
   if (!r.ok) throw new Error(j.detail || JSON.stringify(j));
   return j;
 }
+const esc = v => String(v ?? "").replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const card = (k, v) => `<div class="card"><b>${esc(k)}</b><span>${esc(v)}</span></div>`;
+const secs = s => s >= 3600 ? `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m` : s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+
+async function refresh() {
+  try {
+    const s = await api("spark/status");
+    $("chip").className = "chip " + (s.state === "running" ? "running" : s.state === "starting" ? "starting" : "");
+    $("chip").textContent = `Spark ${s.spark_version}, ${s.mode.split(" ")[0]}, session ${s.state}`;
+    $("cards").innerHTML = [
+      card("Session", s.state), card("Spark", s.spark_version), card("Mode", s.mode), card("Driver memory", s.driver_memory),
+      card("Iceberg runtime", s.iceberg_runtime), card("Uptime", s.uptime_s != null ? secs(s.uptime_s) : "-"),
+      card("Application", s.app_id || "-"), card("Parallelism", s.default_parallelism ?? "-"),
+      card("Active jobs", s.active_jobs ?? "-"), card("Active stages", s.active_stages ?? "-"),
+      card("Queries run", s.queries.run), card("Queries failed", s.queries.failed)
+    ].join("");
+    $("catalog").innerHTML = [card("Catalogue", s.catalog.uri), card("Warehouse", s.catalog.warehouse), card("Role scope", s.catalog.role_scope), card("Authentication", s.catalog.auth)].join("");
+    $("settings").innerHTML = s.settings
+      ? "<table><tr><th>Setting</th><th>Value</th></tr>" + Object.entries(s.settings).filter(([k]) => /iceberg|catalog|master|memory|sql\.default|jars|extensions|app\./i.test(k)).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("") + "</table>"
+      : '<p class="note">Start the session to see its settings.</p>';
+    $("history").innerHTML = s.history.length
+      ? "<table><tr><th>Time</th><th>Engine</th><th>Query</th><th>Rows</th><th>Seconds</th><th>Result</th></tr>" + s.history.map(h => `<tr><td>${esc(h.at)}</td><td>${esc(h.engine)}</td><td><code>${esc(h.sql)}</code></td><td>${h.rows ?? ""}</td><td>${h.seconds}</td><td>${h.error ? esc(h.error) : "ok"}</td></tr>`).join("") + "</table>"
+      : '<p class="note">No queries yet.</p>';
+    $("btnStart").disabled = s.state !== "not started" || !me.can_administer;
+    $("btnStop").disabled = s.state !== "running" || !me.can_administer;
+    $("adminNote").textContent = me.can_administer ? "" : "Only the engine administrators can start or stop the session.";
+  } catch (e) { $("chip").textContent = "Spark: engine not reachable"; $("adminMsg").className = "err"; $("adminMsg").textContent = e.message; }
+}
+async function control(action) {
+  if (action === "stop" && !confirm("Stop the Spark session? Anyone running a query will need to wait for a new session to start.")) return;
+  $("adminMsg").className = ""; $("adminMsg").textContent = action === "start" ? "Starting Spark. This can take a minute..." : "Stopping...";
+  $("btnStart").disabled = $("btnStop").disabled = true;
+  try { await api("spark/" + action, {}); $("adminMsg").textContent = action === "start" ? "Session started." : "Session stopped."; }
+  catch (e) { $("adminMsg").className = "err"; $("adminMsg").textContent = e.message; }
+  refresh();
+}
 async function init() {
+  try { me = await (await fetch("/ui/me")).json(); } catch (e) { /* keep defaults */ }
   try {
     const w = await api("whoami");
     $("who").textContent = `Connected as ${w.user} with role ${w.role} to catalogue ${w.catalog} via ${w.auth}`;
@@ -82,14 +186,16 @@ async function init() {
     const t = await api("tables");
     $("tree").innerHTML = "";
     Object.entries(t).forEach(([ns, tabs]) => {
-      $("tree").insertAdjacentHTML("beforeend", `<li class="ns">${ns}</li>`);
+      $("tree").insertAdjacentHTML("beforeend", `<li class="ns">${esc(ns)}</li>`);
       tabs.forEach(n => {
         const li = document.createElement("li"); li.textContent = n;
-        li.onclick = () => { $("sql").value = `SELECT * FROM ${ns}.${n} LIMIT 20`; };
+        li.onclick = () => { $("sql").value = `SELECT * FROM ${ns}.${n} LIMIT 20`; $("dfBox").classList.add("hide"); };
         $("tree").appendChild(li);
       });
     });
-  } catch (e) { $("tree").innerHTML = `<li>${e.message}</li>`; }
+  } catch (e) { $("tree").innerHTML = `<li>${esc(e.message)}</li>`; }
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
 }
 async function run() {
   $("msg").className = ""; $("msg").textContent = "Running..."; $("out").innerHTML = "";
@@ -99,11 +205,12 @@ async function run() {
   try {
     const t0 = performance.now();
     const r = await api("query", {engine, sql, table});
-    const head = "<tr>" + r.columns.map(c => `<th>${c}</th>`).join("") + "</tr>";
-    const body = r.rows.map(row => "<tr>" + row.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${v}</td>`).join("") + "</tr>").join("");
+    const head = "<tr>" + r.columns.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
+    const body = r.rows.map(row => "<tr>" + row.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join("") + "</tr>").join("");
     $("out").innerHTML = `<table>${head}${body}</table>`;
     $("msg").textContent = `${r.rows.length} rows via ${r.engine} in ${((performance.now() - t0) / 1000).toFixed(1)}s`;
   } catch (e) { $("msg").className = "err"; $("msg").textContent = e.message; }
+  refresh();
 }
 init();
 </script>

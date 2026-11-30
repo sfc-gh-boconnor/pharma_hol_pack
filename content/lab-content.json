@@ -104,7 +104,7 @@
     },
     {
      "title": "Open the partner console and query as the partner",
-     "body": "The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.\n1. Press **Open the partner console**. It opens in a new tab.\n2. Sign in with your lab login if asked.\n3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.\n4. Pick the example **Birth date is masked for partners**, then press **Run**.\n5. Pick **Biosamples: only externally consented rows**, then press **Run**.\n6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.\n**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.",
+     "body": "The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.\n1. Press **Open the partner console**. It opens in a new tab.\n2. Sign in with your lab login if asked.\n3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.\n4. Pick the example **Birth date is masked for partners**, then press **Run**.\n5. Pick **Biosamples: only externally consented rows**, then press **Run**.\n6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.\n7. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.\n**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.",
      "where": "the **Playground** tab in the top bar",
      "prompt": "",
      "sql": "",
@@ -169,6 +169,16 @@
      "prompt": "",
      "sql": "",
      "expect": "seven tables, an empty `BIRTH_DATE`, and fewer biosamples than the 1,800 you see as a lab user.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Compare with the partner console's Spark engine",
+     "body": "The console runs the same kind of Spark session as the partner's cluster, so you can see what a healthy one looks like.\n1. Open the **Spark admin** tab.\n2. If **Session** says `not started`, press **Start session** and wait about a minute.\n3. Read the cards: Spark version, mode, Iceberg runtime and the catalogue connection.\n4. Go to the **Query** tab and run **Sites ranked by adverse events (window function)**, **Dose by arm** and **Explain a query**.\n5. Open **The same query as a Spark DataFrame** under an example to see the code your own cluster would run.\n6. Go back to **Spark admin** and read **Recent queries**.\n**Important:** this Spark runs on a single node, not as a cluster with workers. **Stop session** ends it for everyone using the console.",
+     "where": "the partner console, opened from the **Playground** tab",
+     "prompt": "",
+     "sql": "",
+     "expect": "the session shows `running`, the three queries appear in **Recent queries**, and the settings match your connection sheet.",
      "checkId": "",
      "pasteInto": ""
     },

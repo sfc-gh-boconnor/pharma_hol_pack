@@ -58,6 +58,18 @@ The same query returns different values for the partner than for you, because th
 Expect: seven tables, an empty `BIRTH_DATE`, and fewer biosamples than the 1,800 you see as a lab user.
 **Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as the PyIceberg preview, are refused on protected tables.
 
+### Compare with the partner console's Spark engine
+Where: the partner console, opened from the **Playground** tab
+The console runs the same kind of Spark session as the partner's cluster, so you can see what a healthy one looks like.
+1. Open the **Spark admin** tab.
+2. If **Session** says `not started`, press **Start session** and wait about a minute.
+3. Read the cards: Spark version, mode, Iceberg runtime and the catalogue connection.
+4. Go to the **Query** tab and run **Sites ranked by adverse events (window function)**, **Dose by arm** and **Explain a query**.
+5. Open **The same query as a Spark DataFrame** under an example to see the code your own cluster would run.
+6. Go back to **Spark admin** and read **Recent queries**.
+**Important:** this Spark runs on a single node, not as a cluster with workers. **Stop session** ends it for everyone using the console.
+Expect: the session shows `running`, the three queries appear in **Recent queries**, and the settings match your connection sheet.
+
 ### Check the partner role is ready
 Where: the **CoCo** tab, same session as the sheet
 Before a partner connects, confirm the role they use can read the tables and that the policies are attached.
