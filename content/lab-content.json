@@ -98,7 +98,9 @@
      "sql": "",
      "expect": "600, with the birth date masked for the partner's role.",
      "checkId": "",
-     "pasteInto": ""
+     "pasteInto": "",
+     "media": "de1_partner_flow.html",
+     "mediaCaption": "How a partner reaches the shared Iceberg tables"
     },
     {
      "title": "Open the partner console and query as the partner",

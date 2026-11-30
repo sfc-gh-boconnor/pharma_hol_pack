@@ -24,6 +24,7 @@ Expect: 600 rows.
 
 ### See what an external engine will read
 Where: the **CoCo** tab, same session
+Media: de1_partner_flow.html | How a partner reaches the shared Iceberg tables
 Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.
 ```prompt
 For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg table metadata location and list every masking or row access policy attached to each. Explain in two sentences what an external engine reading these tables would see. Do not ask source-selection questions.
