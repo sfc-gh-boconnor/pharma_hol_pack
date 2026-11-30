@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { PlatformDiagram } from "@/components/lab/platform-diagram"
+import { ArchitectureFlow } from "@/components/lab/architecture"
 import { getContent } from "@/lib/live-content"
 
 export const dynamic = "force-dynamic"
@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic"
 // Lanes from core/architecture.json, talking points from core/C2_data_product_tour.md (both
 // read by scripts/sync-content.mjs): edit those, not this page. See the hol-architecture skill.
 export default async function ArchitecturePage() {
-  const { architecture: ARCHITECTURE } = await getContent()
+  const { architecture: ARCHITECTURE, modules } = await getContent()
+  const titles = Object.fromEntries(modules.map((m) => [m.code, m.title]))
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <PageHeader
@@ -24,7 +25,7 @@ export default async function ArchitecturePage() {
           <CardDescription>{ARCHITECTURE.intro}</CardDescription>
         </CardHeader>
         <CardContent>
-          <PlatformDiagram />
+          <ArchitectureFlow architecture={ARCHITECTURE} titles={titles} />
         </CardContent>
       </Card>
       <Card>
