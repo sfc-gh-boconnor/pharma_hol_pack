@@ -24,4 +24,7 @@ python3 "$(dirname "$0")/write_partner_secret.py" "$WORK/issued.json" "$WORK/sto
 
 snow sql -c "$CONN" --enable-templating NONE -f "$WORK/store.sql" > /dev/null
 
-echo "Issued $NAME for $DAYS days and stored it as PHARMA_HOL.SHARE_APPS.PARTNER_PAT."
+# the engine reads the PAT when its container starts, so restart it to pick up the new token
+snow sql -c "$CONN" --enable-templating NONE -q "USE ROLE ACCOUNTADMIN; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE SUSPEND; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE RESUME;" > /dev/null
+
+echo "Issued $NAME for $DAYS days, stored it as PHARMA_HOL.SHARE_APPS.PARTNER_PAT, and restarted the partner engine."

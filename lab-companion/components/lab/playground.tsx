@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 type Status = { token: { TOKEN_NAME: string; DAYS: number; ISSUED_AT: string; EXPIRES_AT: string; EXPIRED: boolean } | null; host: string }
-type Result = { step?: { method: string; url: string; headers: Record<string, string> }; status?: number; body?: unknown; error?: string }
+type Step = { method: string; url: string; headers?: Record<string, string>; form?: Record<string, string> }
+type Result = { auth?: { step: Step; status: number; body: unknown }; step?: Step; status?: number; body?: unknown; error?: string }
+
+function describe(s: Step) {
+  const head = `${s.method} ${s.url}`
+  const headers = Object.entries(s.headers ?? {}).map(([k, v]) => `${k}: ${v}`)
+  const form = s.form ? Object.entries(s.form).map(([k, v]) => `${k}=${v}`).join("&") : ""
+  return [head, ...headers, form && `\n${form}`].filter(Boolean).join("\n")
+}
 
 const OPERATIONS = [
   { op: "config", label: "1. Check the catalogue", query: "", note: "Asks the catalogue for its settings. The prefix it returns addresses everything else." },
@@ -39,7 +47,7 @@ export function Playground() {
         <CardHeader>
           <CardTitle>The partner's connection</CardTitle>
           <CardDescription>
-            A partner uses the catalogue address below with a token. This page makes the calls for you on the server, so the token never appears here.
+            A partner uses the catalogue address below with a token. The partner's engine, inside the partner's compute pool, makes these calls, so the token never leaves it and never appears here.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
@@ -77,15 +85,26 @@ export function Playground() {
                 </div>
                 {r && (
                   <div className="space-y-2">
-                    {r.step && (
-                      <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">{`${r.step.method} ${r.step.url}\n${Object.entries(r.step.headers).map(([k, v]) => `${k}: ${v}`).join("\n")}`}</pre>
-                    )}
                     {r.error ? (
                       <p className="text-sm text-destructive">{r.error}</p>
                     ) : (
-                      <pre className="max-h-96 overflow-auto rounded bg-muted p-2 text-xs">
-                        {`HTTP ${r.status ?? "?"}\n${typeof r.body === "string" ? r.body : JSON.stringify(r.body, null, 2)}`}
-                      </pre>
+                      <>
+                        {r.auth && (
+                          <>
+                            <div className="text-xs font-semibold text-muted-foreground">1. Exchange the partner token for an access token (HTTP {r.auth.status})</div>
+                            <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">{describe(r.auth.step)}</pre>
+                          </>
+                        )}
+                        {r.step && (
+                          <>
+                            <div className="text-xs font-semibold text-muted-foreground">2. The call, with the access token</div>
+                            <pre className="overflow-x-auto rounded bg-muted p-2 text-xs">{describe(r.step)}</pre>
+                          </>
+                        )}
+                        <pre className="max-h-96 overflow-auto rounded bg-muted p-2 text-xs">
+                          {`HTTP ${r.status ?? "?"}\n${typeof r.body === "string" ? r.body : JSON.stringify(r.body, null, 2)}`}
+                        </pre>
+                      </>
                     )}
                   </div>
                 )}

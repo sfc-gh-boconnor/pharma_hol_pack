@@ -1,8 +1,12 @@
 """Simulated external partner engine: Spark and PyIceberg reading Snowflake Horizon IRC with a PAT only."""
+import json
 import os
+import re
 import threading
 import traceback
+from urllib.parse import quote
 
+import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
@@ -118,6 +122,75 @@ def selftest():
 @app.post("/udf/selftest")
 def udf_selftest(body: dict):
     return {"data": [[row[0], selftest()] for row in body["data"]]}
+
+
+CATALOG_OPS = {"config", "namespaces", "tables", "table"}
+TABLE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,127}$")
+MASK = "••••"
+
+
+def catalog_call(op: str, name: str | None = None) -> dict:
+    """One read-only Horizon REST call, made from inside the partner pool the way PyIceberg makes it.
+
+    The PAT is exchanged at the catalogue's OAuth token endpoint for an access token scoped to the partner
+    role; the calls use that access token. The PAT and the access token are masked in everything returned.
+    """
+    if op not in CATALOG_OPS:
+        raise ValueError("Unknown operation.")
+    token_url = f"{CATALOG_URI}/v1/oauth/tokens"
+    form = {"grant_type": "client_credentials", "client_secret": MASK, "scope": f"session:role:{ROLE}"}
+    auth_step = {"method": "POST", "url": token_url, "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "form": form}
+    token = requests.post(token_url, data={"grant_type": "client_credentials", "client_secret": PAT, "scope": f"session:role:{ROLE}"},
+                          headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=30)
+    if token.status_code != 200:
+        return {"auth": {"step": auth_step, "status": token.status_code, "body": token.text.replace(PAT, MASK)}}
+    access = token.json()["access_token"]
+    auth = {"step": auth_step, "status": token.status_code, "body": {"token_type": "bearer", "access_token": MASK}}
+    shown = {"Authorization": f"Bearer {MASK}", "Accept": "application/json"}
+
+    def mask(text: str) -> str:
+        return text.replace(PAT, MASK).replace(access, MASK)
+
+    def get(url):
+        r = requests.get(url, headers={"Authorization": f"Bearer {access}", "Accept": "application/json"}, timeout=30)
+        text = mask(r.text)
+        try:
+            return r.status_code, json.loads(text)
+        except ValueError:
+            return r.status_code, text
+
+    base = f"{CATALOG_URI}/v1"
+    config_url = f"{base}/config?warehouse={DB}"
+    status, body = get(config_url)
+    if op == "config":
+        return {"auth": auth, "step": {"method": "GET", "url": config_url, "headers": shown}, "status": status, "body": body}
+
+    # the catalogue's prefix (from /config) addresses the namespaces, as in the Iceberg REST spec
+    prefix = body.get("overrides", {}).get("prefix") if isinstance(body, dict) else None
+    root = f"{base}/{quote(prefix, safe='')}" if prefix else base
+    if op == "namespaces":
+        url = f"{root}/namespaces"
+    elif op == "tables":
+        url = f"{root}/namespaces/RAW_DATA/tables"
+    else:
+        if not name or not TABLE_NAME.match(name):
+            raise ValueError("Pick a table from the list.")
+        url = f"{root}/namespaces/RAW_DATA/tables/{quote(name, safe='')}"
+    status, body = get(url)
+    return {"auth": auth, "step": {"method": "GET", "url": url, "headers": shown}, "status": status, "body": body}
+
+
+@app.post("/udf/catalog")
+def udf_catalog(body: dict):
+    out = []
+    for row in body["data"]:
+        try:
+            out.append([row[0], catalog_call(row[1], row[2] if len(row) > 2 else None)])
+        except ValueError as e:
+            out.append([row[0], {"error": str(e)}])
+        except Exception as e:
+            out.append([row[0], {"error": f"{type(e).__name__}: {str(e)[:300]}"}])
+    return {"data": out}
 
 
 @app.post("/udf/query")
