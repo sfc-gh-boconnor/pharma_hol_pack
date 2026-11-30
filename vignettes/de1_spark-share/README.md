@@ -54,11 +54,12 @@ The partner console is the partner's own workbench. It reads the same tables as 
 3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.
 4. Pick the example **Birth date is masked for partners**, then press **Run**.
 5. Pick **Biosamples: only externally consented rows**, then press **Run**.
-6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.
-7. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.
-8. Open the **Architecture** tab to see a diagram of what the console just did.
+6. Set **Engine** to **PyIceberg**, pick **The subject table (masked birth date)** and press **Run**. It is refused.
+7. Pick **Read the studies** and press **Run**. It works, because that table has no policy.
+8. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.
+9. Open the **Architecture** tab to see a diagram of what the console just did.
 **Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.
-Expect: `BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg preview is refused on tables that carry policies, so Spark is the engine that enforces them.
+Expect: `BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg reads the studies but is refused on tables that carry policies, so Spark is the engine that enforces them.
 
 ### Record the answer the partner's Spark job must match
 Where: the **CoCo** tab, same session

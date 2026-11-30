@@ -1,6 +1,6 @@
 <!-- DE1 step diagram: how a partner reaches the shared Iceberg tables. Facts from share-demo/README.md and
      share-demo/engine/app.py (test account, 2026-11-30): PAT exchanged at /v1/oauth/tokens, role scope PARTNER_READER,
-     Spark enforces the policies, PyIceberg preview is refused on tables with policies. -->
+     Spark enforces the policies, PyIceberg is refused on tables with policies. -->
 <style>
   :root { color-scheme: light dark; --ink: light-dark(#1f2933, #e6edf3); --muted: light-dark(#52606d, #9fb0c0);
           --card: light-dark(#f4f8fa, #1b2530); --line: light-dark(#29b5e8, #29b5e8); --navy: light-dark(#11567f, #7cc7ee);
@@ -26,6 +26,6 @@
 </div>
 <div class="notes">
   <div class="note"><b>Masking and consent</b><p>Spark returns an empty <code>BIRTH_DATE</code> and only externally consented biosamples.</p></div>
-  <div class="note"><b>PyIceberg preview</b><p>It is refused on tables that carry policies, so Spark is the engine that enforces them.</p></div>
+  <div class="note"><b>PyIceberg</b><p>It is refused on tables that carry policies, so Spark is the engine that enforces them.</p></div>
   <div class="note"><b>The Playground</b><p>It asks the partner engine to make the catalogue calls, then shows the request and the response.</p></div>
 </div>

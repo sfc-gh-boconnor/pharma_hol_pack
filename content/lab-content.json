@@ -104,11 +104,11 @@
     },
     {
      "title": "Open the partner console and query as the partner",
-     "body": "The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.\n1. Press **Open the partner console**. It opens in a new tab.\n2. Sign in with your lab login if asked.\n3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.\n4. Pick the example **Birth date is masked for partners**, then press **Run**.\n5. Pick **Biosamples: only externally consented rows**, then press **Run**.\n6. Set **Engine** to **PyIceberg preview** and press **Run** on the same example.\n7. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.\n8. Open the **Architecture** tab to see a diagram of what the console just did.\n**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.",
+     "body": "The partner console is the partner's own workbench. It reads the same tables as the partner's role, not as you.\n1. Press **Open the partner console**. It opens in a new tab.\n2. Sign in with your lab login if asked.\n3. In **Query the shared Iceberg tables**, set **Engine** to **Spark SQL**.\n4. Pick the example **Birth date is masked for partners**, then press **Run**.\n5. Pick **Biosamples: only externally consented rows**, then press **Run**.\n6. Set **Engine** to **PyIceberg**, pick **The subject table (masked birth date)** and press **Run**. It is refused.\n7. Pick **Read the studies** and press **Run**. It works, because that table has no policy.\n8. Open the **Spark admin** tab at the top to see the Spark session that ran your queries.\n9. Open the **Architecture** tab to see a diagram of what the console just did.\n**Important:** the console is a separate service with its own sign-in. If **Open the partner console** says the console isn't running, ask your facilitator.",
      "where": "the **Playground** tab in the top bar",
      "prompt": "",
      "sql": "",
-     "expect": "`BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg preview is refused on tables that carry policies, so Spark is the engine that enforces them.",
+     "expect": "`BIRTH_DATE` is empty and only consented biosamples are counted. PyIceberg reads the studies but is refused on tables that carry policies, so Spark is the engine that enforces them.",
      "checkId": "",
      "pasteInto": ""
     },
@@ -164,7 +164,7 @@
     },
     {
      "title": "Read the shared tables and see the policies work",
-     "body": "The same query returns different values for the partner than for you, because the policies follow the role.\n1. List the tables with `spark.sql(\"SHOW TABLES IN RAW_DATA\").show()`.\n2. Run `spark.sql(\"SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5\").show()`.\n3. Run `spark.sql(\"SELECT COUNT(*) FROM RAW_DATA.BIOSAMPLE\").show()`.\n**Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as the PyIceberg preview, are refused on protected tables.",
+     "body": "The same query returns different values for the partner than for you, because the policies follow the role.\n1. List the tables with `spark.sql(\"SHOW TABLES IN RAW_DATA\").show()`.\n2. Run `spark.sql(\"SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5\").show()`.\n3. Run `spark.sql(\"SELECT COUNT(*) FROM RAW_DATA.BIOSAMPLE\").show()`.\n**Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as PyIceberg, are refused on protected tables.",
      "where": "the partner's own Spark cluster, same session",
      "prompt": "",
      "sql": "",

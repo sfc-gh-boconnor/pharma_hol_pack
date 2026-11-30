@@ -78,18 +78,33 @@
     <h2>Query the shared Iceberg tables</h2>
     <div class="row">
       <label>Engine
-        <select id="engine"><option value="spark">Spark SQL</option><option value="pyiceberg">PyIceberg preview</option></select>
+        <select id="engine"><option value="spark">Spark SQL</option><option value="pyiceberg">PyIceberg</option></select>
       </label>
       <label>Example
         <select id="preset"></select>
       </label>
       <button onclick="run()">Run</button>
     </div>
-    <textarea id="sql"></textarea>
-    <details id="dfBox"><summary>The same query as a Spark DataFrame</summary><pre id="df"></pre></details>
+    <div id="sparkPanel">
+      <textarea id="sql"></textarea>
+      <details id="dfBox"><summary>The same query as a Spark DataFrame</summary><pre id="df"></pre></details>
+      <p class="note">Spark SQL accepts SELECT, WITH, SHOW, DESCRIBE and EXPLAIN. The partner role is read only. The first Spark query starts the session and can take a minute.</p>
+    </div>
+    <div id="pyPanel" class="hide">
+      <div class="row">
+        <label>Operation
+          <select id="pyOp"><option value="namespaces">List namespaces</option><option value="tables">List tables</option><option value="schema">Describe a table</option><option value="scan">Read rows</option></select>
+        </label>
+        <label>Table <input id="pyTable" value="RAW_DATA.STUDY" size="22"></label>
+        <label>Columns <input id="pyCols" placeholder="all" size="22"></label>
+        <label>Filter <input id="pyFilter" placeholder="AESEV = 'SEVERE'" size="22"></label>
+        <label>Rows <input id="pyLimit" type="number" value="10" min="1" max="200" style="width:70px"></label>
+      </div>
+      <p class="note">PyIceberg is a Python library, not SQL: it lists the catalogue, reads a table's schema and scans a table's files directly. It can't ask the catalogue to apply policies, so it is refused on DM and BIOSAMPLE.</p>
+      <pre id="pyCode"></pre>
+    </div>
     <div id="msg"></div>
     <div id="out"></div>
-    <p class="note">Spark SQL accepts SELECT, WITH, SHOW, DESCRIBE and EXPLAIN. The partner role is read only. The first Spark query starts the session and can take a minute.</p>
   </section>
 </main>
 
@@ -133,7 +148,7 @@
       <rect class="box" x="290" y="70" width="250" height="64" rx="8"/><text class="t" x="415" y="98" text-anchor="middle">Console service</text><text class="s" x="415" y="117" text-anchor="middle">partner-ui: Query, Spark admin, this page</text>
       <rect class="box" x="290" y="170" width="250" height="260" rx="8"/><text class="t" x="415" y="194" text-anchor="middle">Partner engine</text>
       <rect class="inner" x="310" y="208" width="210" height="48" rx="6"/><text class="t" x="415" y="228" text-anchor="middle">Spark SQL</text><text id="svgSpark" class="s" x="415" y="245" text-anchor="middle">local[2], one node</text>
-      <rect class="inner" x="310" y="266" width="210" height="48" rx="6"/><text class="t" x="415" y="286" text-anchor="middle">PyIceberg preview</text><text class="s" x="415" y="303" text-anchor="middle">refused on protected tables</text>
+      <rect class="inner" x="310" y="266" width="210" height="48" rx="6"/><text class="t" x="415" y="286" text-anchor="middle">PyIceberg</text><text class="s" x="415" y="303" text-anchor="middle">refused on protected tables</text>
       <rect class="inner" x="310" y="324" width="210" height="48" rx="6"/><text class="t" x="415" y="344" text-anchor="middle">Partner token (PAT)</text><text class="s" x="415" y="361" text-anchor="middle">service user PARTNER_SVC</text>
       <text class="s" x="415" y="400" text-anchor="middle">read only: SELECT, WITH, SHOW,</text><text class="s" x="415" y="415" text-anchor="middle">DESCRIBE and EXPLAIN</text>
 
@@ -181,17 +196,43 @@ const EXAMPLES = [
   ["How Spark plans it", "Explain a query", "EXPLAIN SELECT ARM, COUNT(*) AS SUBJECTS FROM RAW_DATA.DM GROUP BY ARM", "spark.table(\"RAW_DATA.DM\").groupBy(\"ARM\").count().explain()"]
 ];
 
+const PY_EXAMPLES = [
+  ["Explore the catalogue", "List the namespaces", {op: "namespaces"}, "catalog.list_namespaces()"],
+  ["Explore the catalogue", "List the tables", {op: "tables", table: "RAW_DATA"}, "catalog.list_tables(\"RAW_DATA\")"],
+  ["Explore the catalogue", "Describe the study table", {op: "schema", table: "RAW_DATA.STUDY"}, "catalog.load_table(\"RAW_DATA.STUDY\").schema()"],
+  ["Read tables the policies don't cover", "Read the studies", {op: "scan", table: "RAW_DATA.STUDY", limit: 10}, "catalog.load_table(\"RAW_DATA.STUDY\").scan(limit=10).to_pandas()"],
+  ["Read tables the policies don't cover", "Severe adverse events (filter and columns)", {op: "scan", table: "RAW_DATA.AE", cols: "USUBJID,AESEV", filter: "AESEV = 'SEVERE'", limit: 10}, "catalog.load_table(\"RAW_DATA.AE\").scan(\n    row_filter=\"AESEV = 'SEVERE'\", selected_fields=(\"USUBJID\", \"AESEV\"), limit=10\n).to_pandas()"],
+  ["Read tables the policies don't cover", "ALT results", {op: "scan", table: "RAW_DATA.LB", cols: "USUBJID,LBTESTCD,LBSTRESN", filter: "LBTESTCD = 'ALT'", limit: 5}, "catalog.load_table(\"RAW_DATA.LB\").scan(\n    row_filter=\"LBTESTCD = 'ALT'\", selected_fields=(\"USUBJID\", \"LBTESTCD\", \"LBSTRESN\"), limit=5\n).to_pandas()"],
+  ["Tables with policies: expect a refusal", "The subject table (masked birth date)", {op: "scan", table: "RAW_DATA.DM", limit: 5}, "catalog.load_table(\"RAW_DATA.DM\").scan(limit=5).to_pandas()  # refused: use Spark"],
+  ["Tables with policies: expect a refusal", "Biosamples (consent filter)", {op: "scan", table: "RAW_DATA.BIOSAMPLE", limit: 5}, "catalog.load_table(\"RAW_DATA.BIOSAMPLE\").scan(limit=5).to_pandas()  # refused: use Spark"]
+];
 const $ = id => document.getElementById(id);
 let me = {can_administer: true};
-const groups = [...new Set(EXAMPLES.map(e => e[0]))];
-groups.forEach(g => {
-  const og = document.createElement("optgroup"); og.label = g;
-  EXAMPLES.forEach((e, i) => { if (e[0] === g) og.appendChild(new Option(e[1], i)); });
-  $("preset").appendChild(og);
-});
-function pick() { const e = EXAMPLES[$("preset").value]; $("sql").value = e[2]; $("df").textContent = e[3]; $("dfBox").classList.toggle("hide", !e[3]); }
+function fillPresets() {
+  const py = $("engine").value === "pyiceberg";
+  const list = py ? PY_EXAMPLES : EXAMPLES;
+  $("preset").innerHTML = "";
+  [...new Set(list.map(e => e[0]))].forEach(g => {
+    const og = document.createElement("optgroup"); og.label = g;
+    list.forEach((e, i) => { if (e[0] === g) og.appendChild(new Option(e[1], i)); });
+    $("preset").appendChild(og);
+  });
+  $("sparkPanel").classList.toggle("hide", py); $("pyPanel").classList.toggle("hide", !py);
+  pick();
+}
+function pick() {
+  const i = $("preset").value || 0;
+  if ($("engine").value === "pyiceberg") {
+    const e = PY_EXAMPLES[i], a = e[2];
+    $("pyOp").value = a.op; $("pyTable").value = a.table || "RAW_DATA.STUDY"; $("pyCols").value = a.cols || ""; $("pyFilter").value = a.filter || ""; $("pyLimit").value = a.limit || 10;
+    $("pyCode").textContent = "catalog = RestCatalog(\"horizon\", uri=CATALOG_URI, warehouse=\"PHARMA_HOL\", credential=PARTNER_TOKEN,\n                     scope=\"session:role:PARTNER_READER\")\n" + e[3];
+  } else {
+    const e = EXAMPLES[i]; $("sql").value = e[2]; $("df").textContent = e[3]; $("dfBox").classList.toggle("hide", !e[3]);
+  }
+}
 $("preset").onchange = pick;
-pick();
+$("engine").onchange = fillPresets;
+fillPresets();
 
 function show(tab) {
   $("queryView").classList.toggle("hide", tab !== "query"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
@@ -254,7 +295,7 @@ async function init() {
       $("tree").insertAdjacentHTML("beforeend", `<li class="ns">${esc(ns)}</li>`);
       tabs.forEach(n => {
         const li = document.createElement("li"); li.textContent = n;
-        li.onclick = () => { $("sql").value = `SELECT * FROM ${ns}.${n} LIMIT 20`; $("dfBox").classList.add("hide"); };
+        li.onclick = () => { if ($("engine").value === "pyiceberg") { $("pyOp").value = "scan"; $("pyTable").value = `${ns}.${n}`; $("pyCols").value = ""; $("pyFilter").value = ""; } else { $("sql").value = `SELECT * FROM ${ns}.${n} LIMIT 20`; $("dfBox").classList.add("hide"); } };
         $("tree").appendChild(li);
       });
     });
@@ -265,11 +306,16 @@ async function init() {
 async function run() {
   $("msg").className = ""; $("msg").textContent = "Running..."; $("out").innerHTML = "";
   const engine = $("engine").value;
-  const sql = $("sql").value;
-  const table = (sql.match(/FROM\s+([A-Za-z_.]+)/i) || [])[1];
   try {
     const t0 = performance.now();
-    const r = await api("query", {engine, sql, table});
+    let r;
+    if (engine === "pyiceberg") {
+      const cols = $("pyCols").value.split(",").map(c => c.trim()).filter(Boolean);
+      r = await api("pyiceberg", {op: $("pyOp").value, table: $("pyTable").value.trim(), columns: cols.length ? cols : null, limit: Number($("pyLimit").value) || 10, filter: $("pyFilter").value.trim() || null});
+    } else {
+      const sql = $("sql").value;
+      r = await api("query", {engine, sql, table: (sql.match(/FROM\s+([A-Za-z_.]+)/i) || [])[1]});
+    }
     const head = "<tr>" + r.columns.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
     const body = r.rows.map(row => "<tr>" + row.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join("") + "</tr>").join("");
     $("out").innerHTML = `<table>${head}${body}</table>`;

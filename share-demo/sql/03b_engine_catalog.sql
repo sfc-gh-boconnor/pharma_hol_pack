@@ -6,7 +6,7 @@ ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE
 spec:
   containers:
   - name: engine
-    image: /pharma_hol/share_apps/partner_images/partner-engine:v6
+    image: /pharma_hol/share_apps/partner_images/partner-engine:v7
     env:
       HORIZON_HOST: sfsehol-test-pharma-iceberg-share-wmdlgi.snowflakecomputing.com
     secrets:
@@ -38,13 +38,18 @@ CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_STATUS() RETURNS VARIANT
   SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/spark_status';
 GRANT USAGE ON FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_STATUS() TO ROLE HOL_ADMIN;
 
+-- PyIceberg-native operations: op is namespaces, tables, schema or scan; columns is a comma list; filter is an Iceberg row filter expression.
+CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_PYICEBERG(op VARCHAR, tbl VARCHAR, columns VARCHAR, row_limit NUMBER, row_filter VARCHAR) RETURNS VARIANT
+  SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/pyiceberg';
+GRANT USAGE ON FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_PYICEBERG(VARCHAR, VARCHAR, VARCHAR, NUMBER, VARCHAR) TO ROLE HOL_ADMIN;
+
 -- Console v2: Query and Spark admin tabs. ADMIN_USERS (comma list of sign-in names) limits Start and Stop; empty means anyone who can open the console.
 ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI
   FROM SPECIFICATION $$
 spec:
   containers:
   - name: ui
-    image: /pharma_hol/share_apps/partner_images/partner-ui:v3
+    image: /pharma_hol/share_apps/partner_images/partner-ui:v4
     env:
       ENGINE_URL: http://partner-engine:8000
     readinessProbe: {port: 8080, path: /}

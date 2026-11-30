@@ -56,7 +56,7 @@ The same query returns different values for the partner than for you, because th
 2. Run `spark.sql("SELECT USUBJID, SEX, BIRTH_DATE FROM RAW_DATA.DM LIMIT 5").show()`.
 3. Run `spark.sql("SELECT COUNT(*) FROM RAW_DATA.BIOSAMPLE").show()`.
 Expect: seven tables, an empty `BIRTH_DATE`, and fewer biosamples than the 1,800 you see as a lab user.
-**Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as the PyIceberg preview, are refused on protected tables.
+**Important:** this lab tested Iceberg 1.11. Engines that can't ask the catalogue to apply the policies, such as PyIceberg, are refused on protected tables.
 
 ### Compare with the partner console's Spark engine
 Where: the partner console, opened from the **Playground** tab

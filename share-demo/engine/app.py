@@ -167,6 +167,91 @@ def query(q: Query):
         raise HTTPException(400 if isinstance(e, PermissionError) else 500, f"{type(e).__name__}: {str(e)[:1500]}")
 
 
+class PyReq(BaseModel):
+    op: str
+    table: str | None = None
+    columns: list[str] | None = None
+    limit: int = 10
+    filter: str | None = None
+
+
+TABLE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]*[.][A-Za-z][A-Za-z0-9_]*$")
+COLUMN_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+PROTECTED_MESSAGE = ("PyIceberg can't ask the catalogue to apply this table's policies (masking on DM.BIRTH_DATE, the consent filter "
+                     "on BIOSAMPLE), so the catalogue won't hand it the table's files. Spark can, so use the Spark SQL engine for this table.")
+
+
+def pyiceberg_call(r: PyReq) -> dict:
+    """PyIceberg operations: catalogue listing, table schema and a limited scan. Not SQL."""
+    cat = rest_catalog()
+    if r.op == "namespaces":
+        return {"columns": ["namespace"], "rows": [[".".join(n)] for n in cat.list_namespaces()]}
+    if r.op == "tables":
+        ns = r.table or "RAW_DATA"
+        if not COLUMN_NAME.match(ns):
+            raise ValueError("Pick a namespace.")
+        return {"columns": ["namespace", "table"], "rows": [[ns, t[-1]] for t in cat.list_tables(ns)]}
+    if r.op in ("schema", "scan"):
+        if not r.table or not TABLE_ID.match(r.table):
+            raise ValueError("Pick a table, for example RAW_DATA.STUDY.")
+        table = cat.load_table(r.table)
+        if r.op == "schema":
+            return {"columns": ["column", "type", "required"],
+                    "rows": [[f.name, str(f.field_type), "yes" if f.required else "no"] for f in table.schema().fields]}
+        kwargs = {"limit": max(1, min(r.limit, MAX_ROWS))}
+        if r.columns:
+            if not all(COLUMN_NAME.match(c) for c in r.columns):
+                raise ValueError("Columns are names separated by commas.")
+            kwargs["selected_fields"] = tuple(r.columns)
+        if r.filter and r.filter.strip():
+            kwargs["row_filter"] = r.filter.strip()
+        df = table.scan(**kwargs).to_pandas()
+        df = df.astype(object).where(df.notna(), None)
+        return {"columns": list(df.columns), "rows": [[str(v) if v is not None else None for v in row] for row in df.values.tolist()]}
+    raise ValueError("Unknown PyIceberg operation.")
+
+
+def run_pyiceberg(r: PyReq) -> dict:
+    t0 = time.time()
+    label = f"pyiceberg {r.op} {r.table or ''}".strip()
+    try:
+        result = pyiceberg_call(r)
+        result["engine"] = "pyiceberg"
+        _stats["run"] += 1
+        _history.append({"at": time.strftime("%H:%M:%S"), "engine": "pyiceberg", "sql": label, "rows": len(result["rows"]),
+                         "seconds": round(time.time() - t0, 1), "error": None})
+        return result
+    except Exception as e:
+        denied = "ACCESS_DENIED" in str(e) or "Access Denied" in str(e)
+        message = PROTECTED_MESSAGE if denied else f"{type(e).__name__}: {str(e)[:600]}"
+        _stats["run"] += 1
+        _stats["failed"] += 1
+        _history.append({"at": time.strftime("%H:%M:%S"), "engine": "pyiceberg", "sql": label, "rows": None,
+                         "seconds": round(time.time() - t0, 1), "error": "refused: policies need Spark" if denied else message[:200]})
+        raise HTTPException(403 if denied else (400 if isinstance(e, ValueError) else 500), message)
+
+
+@app.post("/api/pyiceberg")
+def pyiceberg_endpoint(r: PyReq):
+    return run_pyiceberg(r)
+
+
+@app.post("/udf/pyiceberg")
+def udf_pyiceberg(body: dict):
+    out = []
+    for row in body["data"]:
+        try:
+            cols = [c.strip() for c in row[3].split(",") if c.strip()] if len(row) > 3 and row[3] else None
+            req = PyReq(op=row[1], table=row[2] if len(row) > 2 else None, columns=cols,
+                        limit=int(row[4]) if len(row) > 4 and row[4] else 10, filter=row[5] if len(row) > 5 else None)
+            out.append([row[0], run_pyiceberg(req)])
+        except HTTPException as e:
+            out.append([row[0], {"error": e.detail}])
+        except Exception as e:
+            out.append([row[0], {"error": f"{type(e).__name__}: {str(e)[:300]}"}])
+    return {"data": out}
+
+
 @app.get("/api/spark/status")
 def spark_status_endpoint():
     return spark_status()
