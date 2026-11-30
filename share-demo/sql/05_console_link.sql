@@ -1,6 +1,7 @@
 -- Records the partner console's address so the Lab Companion can link to it. Run as ACCOUNTADMIN once PARTNER_UI is running.
 USE ROLE ACCOUNTADMIN;
--- the lab roles can open the console: a service's public endpoint needs its service role
+-- the lab roles can open the console: a service's public endpoint needs its service role and schema usage
+GRANT USAGE ON SCHEMA PHARMA_HOL.SHARE_APPS TO ROLE HOL_PARTICIPANT;
 GRANT SERVICE ROLE PHARMA_HOL.SHARE_APPS.PARTNER_UI!ALL_ENDPOINTS_USAGE TO ROLE HOL_PARTICIPANT;
 GRANT SERVICE ROLE PHARMA_HOL.SHARE_APPS.PARTNER_UI!ALL_ENDPOINTS_USAGE TO ROLE HOL_ADMIN;
 SHOW ENDPOINTS IN SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI;
