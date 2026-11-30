@@ -8,6 +8,7 @@ import json
 import sys
 
 issued_path, store_path, name, days = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+user, secret, status_table = (sys.argv[5:8] + ["PARTNER_SVC", "PARTNER_PAT", "PARTNER_PAT_STATUS"][len(sys.argv[5:8]):])
 
 
 def find_secret(node):
@@ -36,13 +37,13 @@ if "'" in token:
 with open(store_path, "w") as out:
     out.write(
         "USE ROLE ACCOUNTADMIN;\n"
-        "CREATE OR REPLACE SECRET PHARMA_HOL.SHARE_APPS.PARTNER_PAT TYPE = PASSWORD "
-        f"USERNAME = 'PARTNER_SVC' PASSWORD = '{token}' COMMENT = 'Research playground PAT, {days} days';\n"
-        "CREATE TABLE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS "
+        f"CREATE OR REPLACE SECRET PHARMA_HOL.SHARE_APPS.{secret} TYPE = PASSWORD "
+        f"USERNAME = '{user}' PASSWORD = '{token}' COMMENT = 'Research playground PAT, {days} days';\n"
+        f"CREATE TABLE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.{status_table} "
         "(TOKEN_NAME VARCHAR, DAYS NUMBER, ISSUED_AT TIMESTAMP_NTZ, EXPIRES_AT TIMESTAMP_NTZ);\n"
-        "DELETE FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS;\n"
-        f"INSERT INTO PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS VALUES "
+        f"DELETE FROM PHARMA_HOL.SHARE_APPS.{status_table};\n"
+        f"INSERT INTO PHARMA_HOL.SHARE_APPS.{status_table} VALUES "
         f"('{name}', {days}, CURRENT_TIMESTAMP(), DATEADD(day, {days}, CURRENT_TIMESTAMP()));\n"
-        "GRANT READ ON SECRET PHARMA_HOL.SHARE_APPS.PARTNER_PAT TO ROLE HOL_ADMIN;\n"
-        "GRANT SELECT ON TABLE PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS TO ROLE HOL_ADMIN;\n"
+        f"GRANT READ ON SECRET PHARMA_HOL.SHARE_APPS.{secret} TO ROLE HOL_ADMIN;\n"
+        f"GRANT SELECT ON TABLE PHARMA_HOL.SHARE_APPS.{status_table} TO ROLE HOL_ADMIN;\n"
     )

@@ -334,6 +334,16 @@
      "pasteInto": ""
     },
     {
+     "title": "Change who sees what by changing the role",
+     "body": "Every token carries one role, fixed when it is issued. Grants to that role choose the tables, and the policies on the tables check the role.\n1. Open **Executive demo** and go to the **How access works** stop.\n2. Compare partner A and partner B: the same tables and the same policies, but different roles.\n**Tip:** to change what a partner sees, change its role's grants or the policy, not the token. Leave **Grant partner B access** to your facilitator: it changes the shared account.",
+     "where": "the **Executive demo** tab in the top bar, stop **How access works**",
+     "prompt": "",
+     "sql": "",
+     "expect": "partner A's birth date is hidden, and partner B sees the birth year only once it has been granted.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
      "title": "Build a summary a partner can safely receive",
      "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.",
      "where": "the **CoCo** tab, same session",

@@ -18,6 +18,9 @@ DB = os.environ.get("CATALOG_DB", "PHARMA_HOL")
 ROLE = os.environ.get("CATALOG_ROLE", "PARTNER_READER")
 PAT = os.environ["CUSTOM_PAT"]
 USER = os.environ.get("CUSTOM_USER", "")
+# partner B (a research collaborator): its own token and role, as a second catalogue in the same Spark session
+PAT_B = os.environ.get("CUSTOM_PAT_B", "")
+ROLE_B = os.environ.get("CATALOG_ROLE_B", "PARTNER_COLLAB")
 MAX_ROWS = 200
 ICEBERG_VERSION = "1.11.0"
 SPARK_MASTER = "local[2]"
@@ -29,6 +32,7 @@ _spark = None
 _starting = False
 _started_at = 0.0
 _lock = threading.Lock()
+_cat_lock = threading.RLock()
 _stats = {"run": 0, "failed": 0}
 _history = deque(maxlen=20)
 
@@ -40,7 +44,7 @@ def spark():
             _starting = True
             from pyspark.sql import SparkSession as Sp
             cat = "pharma"
-            _spark = (
+            builder = (
                 Sp.builder.appName("PartnerEngine").master(SPARK_MASTER)
                 .config("spark.driver.memory", DRIVER_MEMORY)
                 .config("spark.jars", "/opt/jars/iceberg-spark-runtime-3.5_2.12-1.11.0.jar,/opt/jars/iceberg-aws-bundle-1.11.0.jar")
@@ -54,8 +58,19 @@ def spark():
                 .config(f"spark.sql.catalog.{cat}.scope", f"session:role:{ROLE}")
                 .config(f"spark.sql.catalog.{cat}.header.X-Iceberg-Access-Delegation", "vended-credentials")
                 .config("spark.sql.iceberg.vectorization.enabled", "false")
-                .getOrCreate()
             )
+            if PAT_B:
+                bc = "partner_b"
+                builder = (
+                    builder.config(f"spark.sql.catalog.{bc}", "org.apache.iceberg.spark.SparkCatalog")
+                    .config(f"spark.sql.catalog.{bc}.type", "rest")
+                    .config(f"spark.sql.catalog.{bc}.uri", CATALOG_URI)
+                    .config(f"spark.sql.catalog.{bc}.warehouse", DB)
+                    .config(f"spark.sql.catalog.{bc}.credential", PAT_B)
+                    .config(f"spark.sql.catalog.{bc}.scope", f"session:role:{ROLE_B}")
+                    .config(f"spark.sql.catalog.{bc}.header.X-Iceberg-Access-Delegation", "vended-credentials")
+                )
+            _spark = builder.getOrCreate()
             _started_at = time.time()
             _starting = False
         return _spark
@@ -82,6 +97,7 @@ def spark_status() -> dict:
         "iceberg_runtime": ICEBERG_VERSION,
         "catalog": {"uri": CATALOG_URI, "warehouse": DB, "role_scope": f"session:role:{ROLE}",
                     "auth": "programmatic access token, exchanged for an access token (hidden)"},
+        "identities": [{"catalogue": "pharma", "role": ROLE}] + ([{"catalogue": "partner_b", "role": ROLE_B}] if PAT_B else []),
         "queries": dict(_stats),
         "history": list(_history)[::-1],
     }
@@ -113,6 +129,21 @@ class Query(BaseModel):
     engine: str = "spark"
     sql: str | None = None
     table: str | None = None
+    who: str = "a"
+
+
+def run_spark_sql(sql: str, who: str = "a"):
+    """Run read-only Spark SQL as partner a (catalogue pharma) or partner b (catalogue partner_b)."""
+    if who == "b" and not PAT_B:
+        raise ValueError("Partner B isn't configured on this engine.")
+    catalog = "partner_b" if who == "b" else "pharma"
+    with _cat_lock:
+        sp = spark()
+        sp.catalog.setCurrentCatalog(catalog)
+        try:
+            return sp.sql(sql).limit(MAX_ROWS).toPandas()
+        finally:
+            sp.catalog.setCurrentCatalog("pharma")
 
 
 @app.get("/health")
@@ -142,7 +173,7 @@ def tables():
 @app.post("/api/query")
 def query(q: Query):
     t0 = time.time()
-    label = (q.sql or q.table or "")[:200]
+    label = (("[partner B] " if q.who == "b" else "") + (q.sql or q.table or ""))[:200]
     try:
         if q.engine == "pyiceberg":
             cat = rest_catalog()
@@ -150,7 +181,7 @@ def query(q: Query):
         else:
             if not q.sql or not READ_ONLY.match(q.sql):
                 raise PermissionError("Only SELECT, WITH, SHOW, DESCRIBE and EXPLAIN statements run here: the partner role is read only.")
-            df = spark().sql(q.sql).limit(MAX_ROWS).toPandas()
+            df = run_spark_sql(q.sql, q.who)
         df = df.astype(object).where(df.notna(), None)
         result = {"columns": list(df.columns),
                   "rows": [[str(v) if v is not None else None for v in r] for r in df.values.tolist()],
@@ -365,6 +396,17 @@ def udf_catalog(body: dict):
             out.append([row[0], {"error": str(e)}])
         except Exception as e:
             out.append([row[0], {"error": f"{type(e).__name__}: {str(e)[:300]}"}])
+    return {"data": out}
+
+
+@app.post("/udf/query_as")
+def udf_query_as(body: dict):
+    out = []
+    for row in body["data"]:
+        try:
+            out.append([row[0], query(Query(engine="spark", sql=row[2], who=str(row[1]).lower()))])
+        except HTTPException as e:
+            out.append([row[0], {"error": e.detail}])
     return {"data": out}
 
 

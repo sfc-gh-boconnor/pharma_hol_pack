@@ -45,6 +45,14 @@ Where: the **Playground** tab in the top bar
 **Tip:** the token is never shown. You see the request with the token as dots, and the catalogue's response.
 Expect: the research tables listed under `RAW_DATA`, and a token that is valid until a set date.
 
+### Change who sees what by changing the role
+Where: the **Executive demo** tab in the top bar, stop **How access works**
+Every token carries one role, fixed when it is issued. Grants to that role choose the tables, and the policies on the tables check the role.
+1. Open **Executive demo** and go to the **How access works** stop.
+2. Compare partner A and partner B: the same tables and the same policies, but different roles.
+**Tip:** to change what a partner sees, change its role's grants or the policy, not the token. Leave **Grant partner B access** to your facilitator: it changes the shared account.
+Expect: partner A's birth date is hidden, and partner B sees the birth year only once it has been granted.
+
 ### Build a summary a partner can safely receive
 Where: the **CoCo** tab, same session
 A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.
