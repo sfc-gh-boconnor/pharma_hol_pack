@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { RotateCcw, UserPlus } from "lucide-react"
+import { RefreshCw, RotateCcw, UserPlus } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -14,7 +14,7 @@ type View = {
   biosamples: number | null
   biosamplesError: string | null
 }
-type Data = { status: string; a: View; b: View }
+type Data = { status: string; a: View; b: View; readAt?: string; fromCache?: boolean }
 
 function PartnerColumn({ title, role, view, note }: { title: string; role: string; view: View; note: string }) {
   const blocked = !view.birthDates
@@ -45,7 +45,7 @@ function PartnerColumn({ title, role, view, note }: { title: string; role: strin
 export function SecondPartner() {
   const qc = useQueryClient()
   const [ran, setRan] = React.useState<string[] | null>(null)
-  const [busy, setBusy] = React.useState<null | "grant" | "reset">(null)
+  const [busy, setBusy] = React.useState<null | "grant" | "reset" | "live">(null)
   const [error, setError] = React.useState<string | null>(null)
   const q = useQuery<Data>({
     queryKey: ["demo", "partner-b"],
@@ -68,12 +68,27 @@ export function SecondPartner() {
     }
   }
 
+  async function rereadLive() {
+    setBusy("live"); setError(null)
+    try {
+      const r = await fetch("/api/demo/partner-b?live=1")
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error ?? "Failed")
+      qc.setQueryData(["demo", "partner-b"], j)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed")
+    } finally {
+      setBusy(null)
+    }
+  }
+
   const granted = q.data?.status === "granted"
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={() => act("grant")} disabled={busy !== null || q.isPending || granted}><UserPlus className="size-4" /> {busy === "grant" ? "Granting..." : "Grant partner B access"}</Button>
         <Button variant="outline" onClick={() => act("reset")} disabled={busy !== null || q.isPending || q.data?.status === "default"}><RotateCcw className="size-4" /> {busy === "reset" ? "Resetting..." : "Reset to default"}</Button>
+        <Button variant="ghost" onClick={rereadLive} disabled={busy !== null || q.isPending}><RefreshCw className={`size-4 ${busy === "live" ? "animate-spin" : ""}`} /> {busy === "live" ? "Reading through the engine..." : "Re-read live"}</Button>
         <span className="text-sm text-muted-foreground">Partner B: {q.isPending ? "checking" : granted ? "granted" : q.data?.status === "default" ? "not granted (default)" : q.data?.status}</span>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -83,8 +98,11 @@ export function SecondPartner() {
           <pre className="overflow-x-auto p-3 text-xs">{ran.join("\n")}</pre>
         </div>
       )}
-      {q.isPending || q.isFetching ? (
-        <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-[260px]" /><Skeleton className="h-[260px]" /></div>
+      {q.isPending || q.isFetching || busy === "live" ? (
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">Reading as both partners through the partner engine. This takes 20 to 40 seconds the first time.</p>
+          <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-[260px]" /><Skeleton className="h-[260px]" /></div>
+        </div>
       ) : q.isError ? (
         <p className="text-sm text-destructive">{q.error.message}</p>
       ) : (
@@ -93,7 +111,7 @@ export function SecondPartner() {
           <PartnerColumn title="Partner B: a research collaborator" role="PARTNER_COLLAB" view={q.data!.b} note="Same masking policy, different role: it sees the birth year only." />
         </div>
       )}
-      <p className="text-xs text-muted-foreground">Both columns are read live by the partner engine, each with its own token. The grant changes only partner B's role; the policies and partner A are not touched.</p>
+      <p className="text-xs text-muted-foreground">Both columns are read by the partner engine, each with its own token{q.data?.readAt ? `, last read ${new Date(q.data.readAt).toLocaleTimeString()}` : ""}. The view is kept until Grant or Reset changes it; press Re-read live to read again. The grant changes only partner B's role; the policies and partner A are not touched.</p>
     </div>
   )
 }
