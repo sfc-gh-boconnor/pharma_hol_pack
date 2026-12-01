@@ -45,7 +45,8 @@ CREATE TABLE IF NOT EXISTS PHARMA_HOL.LAB.CATCHUP_OBJECTS (
     OBJECT_NAME VARCHAR,      -- fully qualified, quoted
     CREATED_AT  TIMESTAMP_LTZ
 ) COMMENT = 'Objects each Fast-forward catch-up created, read by the module reset';
-GRANT SELECT ON TABLE PHARMA_HOL.LAB.CATCHUP_OBJECTS TO ROLE HOL_PARTICIPANT;
+-- RUN_CATCHUP runs as the caller (the attendee), so the attendee must be able to record what the run built
+GRANT SELECT, INSERT ON TABLE PHARMA_HOL.LAB.CATCHUP_OBJECTS TO ROLE HOL_PARTICIPANT;
 
 -- Called from inside the catch-up scripts: "step 2 of 4: Scoring feedback with AI". It does nothing when a
 -- script is run by hand, because the session variable CATCHUP_RUN_ID is only set by RUN_CATCHUP.
@@ -228,7 +229,13 @@ BEGIN
         LET o VARCHAR := r.OBJECT_NAME;
         dropped := ARRAY_APPEND(:dropped, :t || ' ' || :o);
         IF (NOT DRY_RUN) THEN
-            EXECUTE IMMEDIATE 'DROP ' || :t || ' IF EXISTS ' || :o;
+            -- a name can be recorded twice with different types (GOV1 built a view, now a dynamic table): DROP VIEW on
+            -- what is now a table fails, so skip a record whose object has changed type and drop it under its own
+            BEGIN
+                EXECUTE IMMEDIATE 'DROP ' || :t || ' IF EXISTS ' || :o;
+            EXCEPTION
+                WHEN OTHER THEN NULL;
+            END;
         END IF;
     END FOR;
     CLOSE c;
