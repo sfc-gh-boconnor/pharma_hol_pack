@@ -138,6 +138,7 @@ export default async function ModulePage({ params }: { params: Promise<{ code: s
                         {s.explainers?.map((e) => <Explainer key={e} id={e} />)}
                         {s.prompt && <PromptCard prompt={s.prompt} expect={s.expect} pasteInto={s.pasteInto} />}
                         {s.sql && <SqlBlock sql={s.sql} path="Run in a SQL file in the Workspace" />}
+                        {s.code && <SqlBlock sql={s.code} path={s.codeLang === "text" ? "Text" : `${s.codeLang === "python" ? "Python" : s.codeLang}: copy into the place the step names`} />}
                         {!s.prompt && s.expect && <p className="text-xs"><span className="font-semibold">What you should see: </span><InlineMd text={s.expect} /></p>}
                         {check && <p className="text-xs text-muted-foreground">Then press <span className="font-semibold">Check my work</span>: {check.label}</p>}
                       </div>

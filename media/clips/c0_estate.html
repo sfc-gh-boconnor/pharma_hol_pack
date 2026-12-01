@@ -1,0 +1,35 @@
+<!-- C0 step diagram: where the lab's data lives. Facts from setup/02_publish_iceberg.sql (CREATE ICEBERG TABLE ...
+     CATALOG = 'SNOWFLAKE' AS SELECT * FROM PHARMA_HOL.SEED.<table>), the seven RAW_DATA tables, Iceberg format v2,
+     and the Horizon Catalog docs (external engines read Snowflake-managed Iceberg tables through /polaris/api/catalog).
+     Checked on the test account, 2026-12-01. -->
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#1f2933, #e6edf3); --muted: light-dark(#52606d, #9fb0c0);
+          --card: light-dark(#f4f8fa, #1b2530); --line: light-dark(#29b5e8, #29b5e8); --navy: light-dark(#11567f, #7cc7ee);
+          --open: light-dark(#eaf8ee, #17301f); --green: light-dark(#1f7a3a, #7fd89a); }
+  body { color: var(--ink); font-family: Lato, Texta, system-ui, sans-serif; font-size: 14px; }
+  .flow { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: stretch; }
+  .box { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 8px;
+         padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+  .box.open { background: var(--open); border-color: var(--green); }
+  .box b { color: var(--navy); }
+  .box.open b { color: var(--green); }
+  .box p { margin: 6px 0 0; color: var(--muted); }
+  .n { display: inline-block; background: var(--navy); color: light-dark(#fff, #0d1117); border-radius: 50%; width: 22px; height: 22px;
+       line-height: 22px; text-align: center; font-weight: 700; margin-right: 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .files span { border: 1px dashed var(--line); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+  .engines { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 12px; }
+</style>
+<div class="flow">
+  <div class="box"><span class="n">1</span><b>Synthetic study data</b><p>Loaded into <code>PHARMA_HOL.SEED</code>: studies, sites, subjects, dosing, adverse events, labs and biosamples.</p></div>
+  <div class="box open"><span class="n">2</span><b>Iceberg tables</b><p>Published to <code>PHARMA_HOL.RAW_DATA</code> as seven Snowflake-managed Iceberg tables.</p>
+    <div class="files"><span>STUDY</span><span>SITE</span><span>DM</span><span>EX</span><span>AE</span><span>LB</span><span>BIOSAMPLE</span></div></div>
+  <div class="box open"><span class="n">3</span><b>Open files</b><p>Each table is Parquet data files plus Iceberg metadata files. Snowflake writes them; any Iceberg engine can read them.</p></div>
+  <div class="box"><span class="n">4</span><b>Horizon Catalog</b><p>Keeps the table list, the grants and the policies, and serves the Iceberg REST endpoint <code>/polaris/api/catalog</code>.</p></div>
+</div>
+<div class="engines">
+  <div class="box"><b>Snowflake SQL</b><p>You, in Cortex Code and Workspaces.</p></div>
+  <div class="box"><b>Spark</b><p>A partner's engine, through the REST endpoint.</p></div>
+  <div class="box"><b>PyIceberg and others</b><p>Any engine that speaks Iceberg REST.</p></div>
+</div>

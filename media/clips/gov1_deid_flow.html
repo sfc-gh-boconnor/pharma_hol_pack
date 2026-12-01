@@ -1,0 +1,32 @@
+<!-- GOV1 step diagram: how the de-identified subject table is made and checked before a partner reads it.
+     Facts from vignettes/gov1_protect-participant-data/gov1.sql run on the test account (2026-12-01): 600 subjects;
+     by study, site, decade and sex the smallest group is 1 (316 groups under 5); by study, the wider age band and sex
+     the smallest is 8 (none under 5). Partner Spark read a dynamic Iceberg table in GOVERNANCE through the catalogue. -->
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#1f2933, #e6edf3); --muted: light-dark(#52606d, #9fb0c0);
+          --card: light-dark(#f4f8fa, #1b2530); --line: light-dark(#29b5e8, #29b5e8); --navy: light-dark(#11567f, #7cc7ee);
+          --check: light-dark(#fff4e0, #3a2f1a); --amber: light-dark(#9a5b00, #ffc46b); --ok: light-dark(#eaf8ee, #17301f); --green: light-dark(#1f7a3a, #7fd89a); }
+  body { color: var(--ink); font-family: Lato, Texta, system-ui, sans-serif; font-size: 14px; }
+  .flow { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: stretch; }
+  .box { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 8px;
+         padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+  .box.check { background: var(--check); border-color: var(--amber); }
+  .box.check b { color: var(--amber); }
+  .box.ok { background: var(--ok); border-color: var(--green); }
+  .box.ok b { color: var(--green); }
+  .box b { color: var(--navy); }
+  .box p { margin: 6px 0 0; color: var(--muted); }
+  .n { display: inline-block; background: var(--navy); color: light-dark(#fff, #0d1117); border-radius: 50%; width: 22px; height: 22px;
+       line-height: 22px; text-align: center; font-weight: 700; margin-right: 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+  ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+</style>
+<div class="flow">
+  <div class="box"><span class="n">1</span><b>Raw subjects</b><p><code>RAW_DATA.DM</code>: 600 subjects with a birth date and a site. A masking policy already hides the birth date from partners.</p></div>
+  <div class="box"><span class="n">2</span><b>De-identify</b>
+    <ul><li>birth date becomes an age band</li><li>the start date is dropped</li><li>one row per subject</li></ul></div>
+  <div class="box check"><span class="n">3</span><b>Small-numbers check</b><p>Count people in every group a partner could pick out. By site, decade and sex some groups hold one person.</p>
+    <ul><li>drop the site</li><li>merge the youngest and oldest bands</li><li>recount: every group has 5 or more</li></ul></div>
+  <div class="box check"><span class="n">4</span><b>Pseudonymised check</b><p>No direct identifiers left, and the subject ID is a study code, not a real-world ID.</p></div>
+  <div class="box ok"><span class="n">5</span><b>Shared as Iceberg</b><p><code>GOVERNANCE.DM_DEIDENTIFIED</code> is a dynamic Iceberg table: it refreshes from the raw data and partners read it through the catalogue.</p></div>
+</div>

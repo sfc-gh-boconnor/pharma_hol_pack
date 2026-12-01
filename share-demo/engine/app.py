@@ -87,6 +87,11 @@ def stop_spark() -> bool:
         return True
 
 
+def token_hint(token: str) -> str:
+    """The first and last four characters only, so the console can show which token is in use without revealing it."""
+    return f"{token[:4]}…{token[-4:]} ({len(token)} characters)" if len(token) > 12 else "(hidden)"
+
+
 def spark_status() -> dict:
     import pyspark
     info = {
@@ -96,8 +101,11 @@ def spark_status() -> dict:
         "spark_version": pyspark.__version__,
         "iceberg_runtime": ICEBERG_VERSION,
         "catalog": {"uri": CATALOG_URI, "warehouse": DB, "role_scope": f"session:role:{ROLE}",
-                    "auth": "programmatic access token, exchanged for an access token (hidden)"},
-        "identities": [{"catalogue": "pharma", "role": ROLE}] + ([{"catalogue": "partner_b", "role": ROLE_B}] if PAT_B else []),
+                    "auth": "programmatic access token, exchanged for an access token (hidden)",
+                    "token_endpoint": f"{CATALOG_URI}/v1/oauth/tokens", "service_user": USER or "(not set)",
+                    "token": token_hint(PAT), "access_delegation": "vended-credentials"},
+        "identities": [{"catalogue": "pharma", "role": ROLE, "service_user": USER, "token": token_hint(PAT)}]
+                      + ([{"catalogue": "partner_b", "role": ROLE_B, "service_user": "PARTNER_COLLAB_SVC", "token": token_hint(PAT_B)}] if PAT_B else []),
         "queries": dict(_stats),
         "history": list(_history)[::-1],
     }

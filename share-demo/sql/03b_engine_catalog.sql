@@ -6,7 +6,7 @@ ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE
 spec:
   containers:
   - name: engine
-    image: /pharma_hol/share_apps/partner_images/partner-engine:v8
+    image: /pharma_hol/share_apps/partner_images/partner-engine:v9
     env:
       HORIZON_HOST: {{HORIZON_HOST}}
     secrets:
@@ -49,7 +49,7 @@ ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI
 spec:
   containers:
   - name: ui
-    image: /pharma_hol/share_apps/partner_images/partner-ui:v4
+    image: /pharma_hol/share_apps/partner_images/partner-ui:v5
     env:
       ENGINE_URL: http://partner-engine:8000
     readinessProbe: {port: 8080, path: /}

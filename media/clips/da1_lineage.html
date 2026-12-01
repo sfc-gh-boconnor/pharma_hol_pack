@@ -1,0 +1,36 @@
+<!-- DA1 step diagram: lineage of the two results from the shared Iceberg tables. Facts from vignettes/da1_research-question
+     (ALT_BY_ARM_VISIT joins RAW_DATA.LB to GOVERNANCE.DM_DEIDENTIFIED on USUBJID; AE_BY_SEVERITY counts RAW_DATA.AE) and
+     vignettes/gov1 (DM_DEIDENTIFIED is a dynamic Iceberg table built from RAW_DATA.DM), checked 2026-12-01. -->
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#1f2933, #e6edf3); --muted: light-dark(#52606d, #9fb0c0);
+          --card: light-dark(#f4f8fa, #1b2530); --line: light-dark(#29b5e8, #29b5e8); --navy: light-dark(#11567f, #7cc7ee);
+          --gov: light-dark(#fff4e0, #3a2f1a); --amber: light-dark(#9a5b00, #ffc46b); --out: light-dark(#eaf8ee, #17301f); --green: light-dark(#1f7a3a, #7fd89a); }
+  body { color: var(--ink); font-family: Lato, Texta, system-ui, sans-serif; font-size: 14px; }
+  .lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; }
+  .lane { min-width: 0; }
+  .lane h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .box { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px;
+         padding: 8px 10px; margin-bottom: 8px; min-width: 0; overflow-wrap: anywhere; }
+  .box.gov { background: var(--gov); border-color: var(--amber); }
+  .box.out { background: var(--out); border-color: var(--green); }
+  .box b { color: var(--navy); }
+  .box.gov b { color: var(--amber); }
+  .box.out b { color: var(--green); }
+  .box p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; border: 1px solid currentColor; border-radius: 10px; padding: 0 6px; margin-left: 6px; color: var(--muted); }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<div class="lanes">
+  <div class="lane"><h4>Shared Iceberg tables (RAW_DATA)</h4>
+    <div class="box"><b>DM</b><span class="tag">C0</span><p>One row per subject: arm, sex, birth date (masked for partners).</p></div>
+    <div class="box"><b>LB</b><span class="tag">C0</span><p>Lab results by subject and visit, including ALT.</p></div>
+    <div class="box"><b>AE</b><span class="tag">C0</span><p>Adverse events with severity.</p></div>
+  </div>
+  <div class="lane"><h4>De-identified (GOVERNANCE)</h4>
+    <div class="box gov"><b>DM_DEIDENTIFIED</b><span class="tag">GOV1</span><p>Dynamic Iceberg table from <code>DM</code>: study, arm, sex, age band. Gives each lab result its arm.</p></div>
+  </div>
+  <div class="lane"><h4>Your results (ANALYTICS)</h4>
+    <div class="box out"><b>ALT_BY_ARM_VISIT</b><span class="tag">DA1</span><p><code>LB</code> joined to <code>DM_DEIDENTIFIED</code> on <code>USUBJID</code>: mean ALT per arm and visit.</p></div>
+    <div class="box out"><b>AE_BY_SEVERITY</b><span class="tag">DA1</span><p>Counted straight from <code>AE</code>: events per severity.</p></div>
+  </div>
+</div>

@@ -4,7 +4,7 @@
 |---|---|
 | **Persona** | Partner Data Scientist |
 | **Time** | ~30 min |
-| **Prerequisites** | C0 and P0 (partner setup) |
+| **Prerequisites** | C0 and P0 (partner setup), and your own Spark 3.5 with Python. No cluster? Spark on your laptop counts (see the first step). |
 
 ## Business question
 > A partner has their own Spark cluster. What exactly do they need to read our governed tables, and what will they see?
@@ -13,6 +13,17 @@
 - `PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET`: the settings a partner copies into their own Spark session.
 
 ## Steps
+### Have your own Spark ready
+Where: your own Spark cluster, or a terminal on your laptop
+This module plays the partner's platform team, so it needs a Spark that isn't the lab's.
+- **A Spark 3.5 cluster you already use**, with Python (PySpark) and access to the internet to download the Iceberg packages. Any notebook on it will do.
+- **No cluster:** run Spark on your laptop instead.
+1. Check Java is installed: `java -version` should print 11 or 17.
+2. Install Spark for Python: `pip install pyspark==3.5.3`.
+3. Start Python and run `import pyspark; print(pyspark.__version__)`.
+**Important:** you also need a partner token. Ask your facilitator for an access pack, which they make with `share-demo/onboard_partner.sh`. If you don't have one, read the Spark steps and do the comparison in the partner console, which holds the partner's token for you.
+Expect: `3.5.3` (or your cluster's 3.5 version) and a token from your facilitator, or a plan to use the console.
+
 ### Write the connection sheet for the partner
 Where: the **CoCo** tab, in a **New session**
 A partner needs a handful of settings. Writing them down once gives every partner the same instructions.
@@ -21,6 +32,15 @@ Create the table PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET with columns SETTIN
 ```
 Expect: a table with eight rows, one per setting.
 Check: de2_connection_sheet
+
+### Check the partner role is ready
+Where: the **CoCo** tab, same session as the sheet
+Before a partner connects, confirm the role they use can read the tables and that the policies are attached. Finding a missing grant now saves the partner a failed first run.
+```prompt
+Using SHOW GRANTS TO ROLE PARTNER_READER, list the privileges that role holds in PHARMA_HOL on the RAW_DATA and GOVERNANCE schemas and their tables. Then, using INFORMATION_SCHEMA.POLICY_REFERENCES, list every masking or row access policy attached to PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE. Do not ask source-selection questions.
+```
+Expect: SELECT on the research tables, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.
+Check: de2_partner_ready
 
 ### Start Spark with the Iceberg packages
 Where: the partner's own Spark cluster, in a notebook or a terminal
@@ -63,21 +83,12 @@ Where: the partner console, opened from the **Playground** tab
 The console runs the same kind of Spark session as the partner's cluster, so you can see what a healthy one looks like.
 1. Open the **Spark admin** tab.
 2. If **Session** says `not started`, press **Start session** and wait about a minute.
-3. Read the cards: Spark version, mode, Iceberg runtime and the catalogue connection.
+3. Read the cards: Spark version, mode, Iceberg runtime and **Partner connection**.
 4. Go to the **Query** tab and run **Sites ranked by adverse events (window function)**, **Dose by arm** and **Explain a query**.
 5. Open **The same query as a Spark DataFrame** under an example to see the code your own cluster would run.
 6. Go back to **Spark admin** and read **Recent queries**.
 **Important:** this Spark runs on a single node, not as a cluster with workers. **Stop session** ends it for everyone using the console.
 Expect: the session shows `running`, the three queries appear in **Recent queries**, and the settings match your connection sheet.
-
-### Check the partner role is ready
-Where: the **CoCo** tab, same session as the sheet
-Before a partner connects, confirm the role they use can read the tables and that the policies are attached.
-```prompt
-In PHARMA_HOL, list the privileges granted to the role PARTNER_READER on the RAW_DATA schema, and every masking or row access policy attached to the tables DM and BIOSAMPLE. Do not ask source-selection questions.
-```
-Expect: SELECT on the research tables, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.
-Check: de2_partner_ready
 
 ## Check your work
 You have a connection sheet any partner can use and you know what their Spark session will and will not see.

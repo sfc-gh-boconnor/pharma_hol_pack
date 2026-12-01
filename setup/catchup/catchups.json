@@ -1,7 +1,7 @@
 {
   "gov1_deidentified": {
-    "label": "De-identified subject view",
-    "detail": "Builds the de-identified subject view (an age band instead of a birth date) that GOV1 leaves behind. About 10 seconds.",
+    "label": "De-identified subject table",
+    "detail": "Builds the de-identified subject table GOV1 leaves behind: a dynamic Iceberg table with a wide age band instead of a birth date, no site, and every group at least 5 subjects. About 20 seconds.",
     "modules": ["GOV1"]
   }
 }

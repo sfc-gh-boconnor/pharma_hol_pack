@@ -64,10 +64,32 @@ export const CHECKS: Record<string, Check[]> = {
     },
     {
       id: "gov1_deidentified_view",
-      label: "A de-identified subject view has an age band and no birth date",
-      sql: `SELECT COUNT_IF(COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0 AS OK, COUNT(*) || ' columns' AS DETAIL
-            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'`,
-      hint: "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with an AGE_BAND column and no BIRTH_DATE or RFSTDTC.",
+      label: "The de-identified subjects are a dynamic Iceberg table with an age band and no birth date",
+      sql: `SELECT COUNT_IF(c.COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(c.COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0
+                   AND MAX(t.IS_DYNAMIC) = 'YES' AND MAX(t.IS_ICEBERG) = 'YES' AS OK,
+                   COALESCE(MAX(IFF(t.IS_DYNAMIC = 'YES' AND t.IS_ICEBERG = 'YES', 'dynamic Iceberg table', t.TABLE_TYPE)), 'not found') || ', ' || COUNT(c.COLUMN_NAME) || ' columns' AS DETAIL
+            FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES t
+            LEFT JOIN PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS c ON c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME
+            WHERE t.TABLE_SCHEMA = 'GOVERNANCE' AND t.TABLE_NAME = 'DM_DEIDENTIFIED'`,
+      hint: "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED as a dynamic Iceberg table (drop the old view first), with an AGE_BAND column and no BIRTH_DATE or RFSTDTC.",
+    },
+    {
+      id: "gov1_small_cells",
+      label: "Every study, age band and sex group holds at least 5 subjects, and the site is gone",
+      sql: `SELECT MIN(N) >= 5 AND (SELECT COUNT(*) FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED' AND COLUMN_NAME = 'SITE_ID') = 0 AS OK,
+                   'smallest group ' || MIN(N) || ', ' || COUNT_IF(N < 5) || ' groups under 5' AS DETAIL
+            FROM (SELECT COUNT(*) AS N FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED GROUP BY STUDY_ID, AGE_BAND, SEX)`,
+      hint: "Recreate DM_DEIDENTIFIED without SITE_ID and with the age bands merged into under 30, 30s, 40s, 50s and 60 and over.",
+    },
+    {
+      id: "gov1_pseudonymised",
+      label: "No direct identifiers, and every subject ID is a study code",
+      sql: `SELECT (SELECT COUNT(*) FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'
+                     AND COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC', 'SITE_ID', 'NAME', 'INITIALS')) = 0
+                   AND COUNT_IF(NOT RLIKE(USUBJID, 'SUBJ-[0-9]{5}')) = 0 AND COUNT(*) = 600 AS OK,
+                   COUNT(*) || ' subjects, ' || COUNT_IF(NOT RLIKE(USUBJID, 'SUBJ-[0-9]{5}')) || ' IDs that are not study codes' AS DETAIL
+            FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`,
+      hint: "Remove any birth date, visit date, site or name column from DM_DEIDENTIFIED, and keep USUBJID as the study code.",
     },
   ],
   GOV2: [
@@ -123,9 +145,9 @@ export const ALL_CHECK_IDS = Object.values(CHECKS).flat().map((c) => c.id)
 // Each needs a Fast-forward catch-up (setup/catchup/, skill hol-catchup).
 const deidentifiedReady = (id: string): Check => ({
   id,
-  label: "The de-identified subject view is ready",
+  label: "The de-identified subject table is ready",
   sql: `SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`,
-  hint: "Press **Fast-forward** on this page to build the de-identified subject view, then check again.",
+  hint: "Press **Fast-forward** on this page to build the de-identified subject table, then check again.",
 })
 
 const partnerReady = (id: string): Check => ({

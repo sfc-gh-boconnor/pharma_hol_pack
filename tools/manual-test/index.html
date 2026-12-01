@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research data sharing HOL: manual test</title>
+<style>
+  :root { --blue:#29B5E8; --mid:#11567F; --navy:#003545; --ink:#1f2933; --muted:#5b6770; --line:#e3e8ec; --bg:#f6f8fa;
+          --pass:#1a7f37; --issue:#c2410c; --blocked:#b91c1c; --skip:#6b7280; }
+  * { box-sizing:border-box }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Inter, Arial, sans-serif; color:var(--ink); background:var(--bg) }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:10px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap }
+  header h1 { font-size:16px; margin:0 12px 0 0 }
+  header input { padding:5px 8px; border-radius:6px; border:0; width:190px }
+  header .spacer { flex:1 }
+  header .progress { font-size:13px; opacity:.9 }
+  button { font:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--line); background:#fff; padding:5px 10px }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600 }
+  button.primary:disabled { opacity:.5; cursor:default }
+  .wrap { display:grid; grid-template-columns:270px 1fr; min-height:calc(100vh - 52px) }
+  nav { border-right:1px solid var(--line); background:#fff; overflow:auto; max-height:calc(100vh - 52px); position:sticky; top:52px }
+  nav .filters { display:flex; gap:4px; padding:10px; border-bottom:1px solid var(--line); flex-wrap:wrap }
+  nav .filters button { padding:3px 8px; font-size:12px }
+  nav .filters button.on { background:var(--mid); color:#fff; border-color:var(--mid) }
+  nav a { display:flex; align-items:center; gap:8px; padding:7px 12px; color:inherit; text-decoration:none; border-left:3px solid transparent }
+  nav a:hover { background:var(--bg) }
+  nav a.active { background:#e8f6fc; border-left-color:var(--blue) }
+  nav .code { font-weight:700; width:42px; color:var(--mid) }
+  nav .t { flex:1; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  nav .count { font-size:11px; color:var(--muted) }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--line); flex:none }
+  .dot.pass{background:var(--pass)} .dot.issue{background:var(--issue)} .dot.blocked{background:var(--blocked)} .dot.skip{background:var(--skip)}
+  main { padding:18px 26px 80px; max-width:1050px }
+  .module { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px }
+  .module h2 { margin:0 0 2px; font-size:18px }
+  .meta { color:var(--muted); font-size:12.5px; margin-bottom:10px }
+  .status { display:inline-flex; gap:4px; flex-wrap:wrap }
+  .status button { font-size:12px; padding:3px 9px }
+  .status button.on.pass{background:var(--pass);color:#fff;border-color:var(--pass)}
+  .status button.on.issue{background:var(--issue);color:#fff;border-color:var(--issue)}
+  .status button.on.blocked{background:var(--blocked);color:#fff;border-color:var(--blocked)}
+  .status button.on.skip{background:var(--skip);color:#fff;border-color:var(--skip)}
+  textarea { width:100%; min-height:44px; margin-top:8px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font:inherit; resize:vertical }
+  .step { border:1px solid var(--line); border-radius:8px; margin-top:10px; background:#fff }
+  .step.st-pass{border-left:4px solid var(--pass)} .step.st-issue{border-left:4px solid var(--issue)}
+  .step.st-blocked{border-left:4px solid var(--blocked)} .step.st-skip{border-left:4px solid var(--skip)}
+  .step summary { list-style:none; cursor:pointer; padding:9px 12px; display:flex; align-items:center; gap:10px }
+  .step summary::-webkit-details-marker{display:none}
+  .step .n { font-weight:700; color:var(--mid); width:22px }
+  .step .title { flex:1; font-weight:600 }
+  .step .tags span { font-size:11px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:1px 7px; margin-left:4px; color:var(--muted) }
+  .step .inner { padding:0 12px 12px 44px }
+  .where { color:var(--muted); font-size:12.5px; margin:2px 0 6px }
+  .expect { background:#f0f9f3; border:1px solid #cfe9d8; border-radius:6px; padding:6px 9px; font-size:12.5px; margin:6px 0 }
+  .body { font-size:13px; white-space:pre-wrap; color:#333; margin:6px 0 }
+  pre { background:#0f2530; color:#e6f4fa; padding:9px 11px; border-radius:6px; font-size:12px; white-space:pre-wrap; max-height:220px; overflow:auto; margin:6px 0; position:relative }
+  .copy { float:right; font-size:11px; padding:2px 8px; margin-left:8px }
+  .toast { position:fixed; bottom:16px; right:16px; background:var(--navy); color:#fff; padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .3s }
+  .toast.show { opacity:1 }
+  .submitted { background:#e8f6fc; border:1px solid var(--blue); padding:8px 12px; border-radius:8px; margin-bottom:12px; font-size:13px }
+  .coco { background:#eef7fb; border:1px solid #bfe3f2; border-left:4px solid var(--blue); border-radius:6px; padding:7px 10px; margin-top:8px; font-size:13px; white-space:pre-wrap }
+  .coco .who { font-weight:700; color:var(--mid); margin-right:6px }
+  .coco .chip { font-size:11px; border-radius:10px; padding:1px 8px; margin-right:6px; color:#fff; background:var(--skip) }
+  .coco .chip.fixed{background:var(--pass)} .coco .chip.partly{background:#b45309} .coco .chip.open{background:var(--blocked)} .coco .chip.question{background:var(--mid)}
+  .coco .when { color:var(--muted); font-size:11.5px; margin-left:6px }
+  nav .coco-flag { font-size:10px; color:#fff; background:var(--blue); border-radius:8px; padding:0 5px }
+  .profile { background:#fff; border-bottom:1px solid var(--line); padding:12px 18px }
+  .profile h2 { margin:0 0 2px; font-size:14px }
+  .profile p { margin:0 0 8px; color:var(--muted); font-size:12px }
+  .profile-grid { display:grid; grid-template-columns:repeat(4, minmax(150px, 1fr)); gap:8px }
+  .profile label { display:block; color:var(--muted); font-size:12px }
+  .profile input, .profile textarea { margin-top:3px; min-height:0; padding:5px 7px; resize:vertical }
+  .profile textarea { min-height:34px }
+  @media (max-width:800px) { .profile-grid { grid-template-columns:repeat(2, minmax(140px, 1fr)) } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Research data sharing HOL: manual test</h1>
+  <input id="tester" placeholder="Tester">
+  <input id="account" placeholder="Account (e.g. YLFLHS)">
+  <span class="spacer"></span>
+  <span class="progress" id="progress"></span>
+  <button id="export">Download JSON</button>
+  <button class="primary" id="submit">Submit for corrections</button>
+</header>
+<section class="profile">
+  <h2>Test profile</h2>
+  <p>Record the account environment and restrictions. Do not enter credentials, tokens or URLs.</p>
+  <div class="profile-grid">
+    <label>Cloud<input id="cloud" placeholder="AWS, Azure or GCP"></label>
+    <label>Region<input id="region" placeholder="e.g. us-west-2"></label>
+    <label>Snowflake edition<input id="edition" placeholder="e.g. Enterprise"></label>
+    <label>Restrictions<input id="restrictions" placeholder="e.g. no external access"></label>
+  </div>
+  <label>Notes<textarea id="profileNotes" placeholder="Other account limits or enabled features"></textarea></label>
+</section>
+<div class="wrap">
+  <nav>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">All</button><button data-f="todo">Not tested</button>
+      <button data-f="issue">Issues</button><button data-f="blocked">Blocked</button>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const STATUSES = [["pass","Pass"],["issue","Issue"],["blocked","Blocked"],["skip","Skip"]]
+let modules = [], results = { tester:"", account:"", profile:{}, modules:{} }, coco = { modules:{} }, current = null, filter = "all", saveTimer = null
+const COCO_LABEL = { fixed:"Fixed", partly:"Partly done", open:"Still open", question:"Question for you", note:"Note" }
+
+const $ = (s) => document.querySelector(s)
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
+
+function mres(code) {
+  const m = results.modules[code] ||= { status:"", comment:"", steps:{} }
+  m.steps ||= {}
+  return m
+}
+function sres(code, i) { return mres(code).steps[i] ||= { status:"", comment:"" } }
+
+// Cortex Code's reply to a module or step comment (read-only, from tester-feedback/manual-test-coco.json)
+function cocoBox(code, i) {
+  const m = coco.modules?.[code]; if (!m) return ""
+  const c = i === undefined ? m : m.steps?.[i]; if (!c?.comment) return ""
+  const st = c.status || "note"
+  return `<div class="coco"><span class="who">CoCo</span><span class="chip ${st}">${COCO_LABEL[st] || st}</span>${md(c.comment)}${coco.updatedAt ? `<span class="when">${new Date(coco.updatedAt).toLocaleString()}</span>` : ""}</div>`
+}
+function hasCoco(code) { const m = coco.modules?.[code]; return !!(m && (m.comment || Object.values(m.steps || {}).some((s) => s.comment))) }
+
+// a module's colour: worst step status, else its own status
+function moduleState(m) {
+  const r = mres(m.code), st = m.steps.map((_, i) => r.steps[i]?.status || "")
+  for (const s of ["blocked","issue"]) if (r.status === s || st.includes(s)) return s
+  if (r.status) return r.status
+  if (st.length && st.every((s) => s)) return st.every((s) => s === "skip") ? "skip" : "pass"
+  return ""
+}
+function done(m) { const r = mres(m.code); return m.steps.filter((_, i) => r.steps[i]?.status).length }
+
+function renderNav() {
+  const shown = modules.filter((m) => {
+    const s = moduleState(m)
+    return filter === "all" || (filter === "todo" ? done(m) < m.steps.length : s === filter)
+  })
+  $("#nav").innerHTML = shown.map((m) =>
+    `<a href="#${m.code}" class="${m.code === current ? "active" : ""}" data-code="${m.code}">
+       <span class="dot ${moduleState(m)}"></span><span class="code">${m.code}</span>
+       <span class="t">${esc(m.title.replace(/^[A-Z0-9]+: /, ""))}</span>
+       ${hasCoco(m.code) ? `<span class="coco-flag" title="Cortex Code has replied">CoCo</span>` : ""}
+       <span class="count">${done(m)}/${m.steps.length}</span></a>`).join("")
+  const total = modules.reduce((a, m) => a + m.steps.length, 0)
+  const tested = modules.reduce((a, m) => a + done(m), 0)
+  const issues = modules.reduce((a, m) => a + m.steps.filter((_, i) => ["issue","blocked"].includes(mres(m.code).steps[i]?.status)).length
+                                 + (["issue","blocked"].includes(mres(m.code).status) ? 1 : 0), 0)
+  $("#progress").textContent = `${tested}/${total} steps tested · ${issues} issues`
+}
+
+function statusButtons(value, attrs) {
+  return `<span class="status">${STATUSES.map(([k, l]) =>
+    `<button class="${k}${value === k ? " on" : ""}" data-status="${k}" ${attrs}>${l}</button>`).join("")}</span>`
+}
+
+function renderModule(code) {
+  current = code
+  const m = modules.find((x) => x.code === code); if (!m) return
+  const r = mres(code)
+  $("#main").innerHTML = (results.submittedAt ? `<div class="submitted">Submitted ${new Date(results.submittedAt).toLocaleString()}. You can keep editing; submit again when you're done.</div>` : "") + `
+    <div class="module">
+      <h2>${esc(m.title)}</h2>
+      <div class="meta">${esc(m.persona || "")}${m.minutes ? " · ~" + m.minutes + " min" : ""}${m.optional ? " · optional" : ""} · ${m.steps.length} steps</div>
+      <div>Module overall: ${statusButtons(r.status, `data-scope="module"`)}</div>
+      <textarea data-scope="module" placeholder="Comments on the whole module (flow, timing, wording, anything not tied to one step)">${esc(r.comment)}</textarea>
+      ${cocoBox(code)}
+    </div>
+    ${m.steps.map((s, i) => {
+      const sr = r.steps[i] || {}
+      const tags = [s.prompt && "prompt", s.sql && "SQL", s.media && "clip", s.checkId && "check"].filter(Boolean)
+      return `<details class="step ${sr.status ? "st-" + sr.status : ""}" ${sr.status ? "" : "open"} data-i="${i}">
+        <summary><span class="n">${i + 1}</span><span class="title">${esc(s.title)}</span>
+          <span class="tags">${tags.map((t) => `<span>${t}</span>`).join("")}</span>
+          <span class="dot ${sr.status || ""}"></span></summary>
+        <div class="inner">
+          ${s.where ? `<div class="where">Where: ${md(s.where)}</div>` : ""}
+          ${s.body ? `<div class="body">${md(s.body)}</div>` : ""}
+          ${s.prompt ? `<pre><button class="copy" data-copy="prompt" data-i="${i}">Copy</button>${esc(s.prompt)}</pre>` : ""}
+          ${s.sql ? `<pre><button class="copy" data-copy="sql" data-i="${i}">Copy</button>${esc(s.sql)}</pre>` : ""}
+          ${s.expect ? `<div class="expect"><b>Expect:</b> ${md(s.expect)}</div>` : ""}
+          ${s.checkId ? `<div class="where">Lab Companion check: <code>${esc(s.checkId)}</code></div>` : ""}
+          <div>${statusButtons(sr.status, `data-scope="step" data-i="${i}"`)}</div>
+          <textarea data-scope="step" data-i="${i}" placeholder="What happened? Error text, what you expected, wording to change...">${esc(sr.comment || "")}</textarea>
+          ${cocoBox(code, i)}
+        </div></details>`
+    }).join("")}`
+  renderNav()
+}
+
+function save(msg) {
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(async () => {
+    results.tester = $("#tester").value; results.account = $("#account").value
+    const r = await fetch("/api/results", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(results) })
+    toast(r.ok ? (msg || "Saved") : "Save failed: is the server running?")
+  }, msg ? 0 : 500)
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1400) }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button")
+  if (b?.dataset.status) {
+    e.preventDefault()
+    const target = b.dataset.scope === "module" ? mres(current) : sres(current, b.dataset.i)
+    target.status = target.status === b.dataset.status ? "" : b.dataset.status
+    const keep = [...document.querySelectorAll("details.step")].map((d) => d.open)
+    renderModule(current)
+    document.querySelectorAll("details.step").forEach((d, i) => (d.open = keep[i]))
+    save()
+  } else if (b?.dataset.copy) {
+    e.preventDefault()
+    const s = modules.find((x) => x.code === current).steps[b.dataset.i]
+    navigator.clipboard.writeText(s[b.dataset.copy]); toast("Copied")
+  } else if (b?.dataset.f) {
+    filter = b.dataset.f
+    document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("on", x === b))
+    renderNav()
+  }
+  const a = e.target.closest("nav a")
+  if (a) { e.preventDefault(); location.hash = a.dataset.code; renderModule(a.dataset.code); window.scrollTo(0, 0) }
+})
+document.addEventListener("input", (e) => {
+  const t = e.target
+  if (t.matches("textarea[data-scope]")) {
+    (t.dataset.scope === "module" ? mres(current) : sres(current, t.dataset.i)).comment = t.value
+    save()
+  } else if (t.matches("#tester, #account, #cloud, #region, #edition, #restrictions, #profileNotes")) {
+    results.profile = { cloud: $("#cloud").value, region: $("#region").value, edition: $("#edition").value, restrictions: $("#restrictions").value, notes: $("#profileNotes").value }
+    save()
+  }
+})
+$("#submit").onclick = () => { results.submittedAt = new Date().toISOString(); save("Submitted: tell Cortex Code you're done"); renderModule(current) }
+$("#export").onclick = () => {
+  const a = document.createElement("a")
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(results, null, 1)], { type:"application/json" }))
+  a.download = "manual-test-results.json"; a.click()
+}
+
+;(async () => {
+  modules = (await (await fetch("/api/content")).json()).modules
+  results = await (await fetch("/api/results")).json()
+  results.modules ||= {}
+  results.profile ||= {}
+  coco = await (await fetch("/api/coco")).json().catch(() => ({ modules:{} }))
+  $("#tester").value = results.tester || ""; $("#account").value = results.account || ""
+  $("#cloud").value = results.profile.cloud || ""; $("#region").value = results.profile.region || ""
+  $("#edition").value = results.profile.edition || ""; $("#restrictions").value = results.profile.restrictions || ""
+  $("#profileNotes").value = results.profile.notes || ""
+  renderModule(location.hash.slice(1) || modules[0].code)
+})()
+</script>
+</body>
+</html>

@@ -13,10 +13,10 @@
 - `PHARMA_HOL.ANALYTICS.ARM_COUNTS`: subjects per study and treatment arm, the baseline a partner's Spark query must match.
 
 ## Steps
-### Check the de-identified subject view is ready
+### Check the de-identified subject table is ready
 Where: the **CoCo** tab, in a **New session**
 1. Paste the prompt below.
-2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.
+2. If it reports that the table is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.
 ```prompt
 Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED. Do not ask source-selection questions.
 ```
@@ -68,6 +68,7 @@ Agreeing the expected answer first turns a vague "it works" into a test you can 
 Create the table PHARMA_HOL.ANALYTICS.ARM_COUNTS from PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with STUDY_ID, ARM and COUNT(*) AS SUBJECTS, one row per study and arm, ordered by STUDY_ID and ARM. Do not ask source-selection questions.
 ```
 Expect: a table with nine rows, three studies by three arms.
+**Tip:** this is a plain table on purpose: a fixed baseline the partner's answer must match. For data that should stay current, such as GOV1's de-identified subjects, a dynamic Iceberg table refreshes itself and partners can read it through the catalogue.
 Check: de1_arm_counts
 
 ## Check your work

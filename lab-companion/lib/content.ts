@@ -9,6 +9,9 @@ export type Step = {
   where: string
   prompt: string
   sql: string
+  /** A code block in another language (a ```python fence), shown as is, and its language */
+  code?: string
+  codeLang?: string
   expect: string
   checkId: string
   /** Where the prompt is pasted when it isn't the Cortex Code sidebar */

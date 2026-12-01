@@ -25,7 +25,8 @@ const PERSONA_OF = { p: "Setup", de: "Data Engineer", da: "Data Analyst", ops: "
 //   Paste: <where the prompt goes, if not the Cortex Code sidebar>
 //   Where: <where in Snowsight to work>     Expect: <what you should see>
 //   Check: <check id from lib/checks.ts>    ```prompt ...``` (paste into Cortex Code)
-//   ```sql ...``` (a small snippet to run)  any other lines are the step's text.
+//   ```sql ...``` (a small snippet to run)  ```python ...``` or any other language: a code block shown as is.
+//   Any other lines are the step's text.
 function parseSteps(lines) {
   const steps = []
   let s = null
@@ -33,7 +34,7 @@ function parseSteps(lines) {
   for (const l of lines) {
     if (fence) {
       if (/^```\s*$/.test(l)) {
-        // one prompt and one SQL block per step: a second would silently replace the first
+        // one block of each kind per step: a second would silently replace the first
         if (s[fence.kind]) throw new Error(`Step "${s.title}" has more than one ${fence.kind} block: split it into two steps`)
         s[fence.kind] = fence.buf.join("\n").trim(); fence = null
       }
@@ -43,8 +44,13 @@ function parseSteps(lines) {
     const h = l.match(/^### (.*)$/)
     if (h) { s = { title: h[1].trim(), body: "", where: "", prompt: "", sql: "", expect: "", checkId: "", pasteInto: "" }; steps.push(s); continue }
     if (!s) continue
-    const f = l.match(/^```(prompt|sql)\s*$/)
-    if (f) { fence = { kind: f[1], buf: [] }; continue }
+    // ```prompt and ```sql have their own fields; any other language (```python, ```text) is the step's code block
+    const f = l.match(/^```([\w-]+)\s*$/)
+    if (f) {
+      if (f[1] === "prompt" || f[1] === "sql") fence = { kind: f[1], buf: [] }
+      else { fence = { kind: "code", buf: [] }; s.codeLang = f[1] }
+      continue
+    }
     // "Media: file.mp4 | caption" attaches a short clip (or a .png/.jpg/.webp image, such as a
     // diagram) from media/clips to the step
     const media = l.match(/^Media: ([\w.-]+\.(?:mp4|png|jpe?g|webp|gif|html))\s*(?:\|\s*(.*))?$/)

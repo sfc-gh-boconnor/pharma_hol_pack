@@ -3,11 +3,15 @@ USE SECONDARY ROLES NONE;
 USE ROLE HOL_PARTICIPANT;
 USE WAREHOUSE PHARMA_WH;
 
--- Check the de-identified subject view is ready
-SELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;
+-- Check the de-identified subject table is ready
+SELECT COUNT(*) AS ROW_COUNT FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;
 
--- Build a summary a partner can safely receive
-CREATE OR REPLACE VIEW PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY AS
+-- Build a summary a partner can safely receive: a dynamic Iceberg table, so the partner's engine can read it
+-- earlier versions of the lab built a view; DROP VIEW fails once it is a dynamic table, so ignore that
+EXECUTE IMMEDIATE $$ BEGIN DROP VIEW IF EXISTS PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY; EXCEPTION WHEN OTHER THEN NULL; END; $$;
+CREATE OR REPLACE DYNAMIC ICEBERG TABLE PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY
+  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'
+AS
 SELECT d.STUDY_ID, d.ARM, a.AESEV,
        COUNT(*) AS EVENTS,
        COUNT(DISTINCT a.USUBJID) AS SUBJECTS_AFFECTED

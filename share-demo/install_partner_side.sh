@@ -23,8 +23,8 @@ if [[ -z "$CONN" ]] || ! [[ "$DAYS" =~ ^[0-9]+$ ]] || (( DAYS < 1 || DAYS > 365 
 fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENGINE_TAG=v8
-UI_TAG=v4
+ENGINE_TAG=v9
+UI_TAG=v5
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -113,6 +113,11 @@ if [[ "$(q "DESCRIBE SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ->> SELECT COU
   echo "  the engine already carries partner B's token"
 else
   run_sql "$HERE/sql/06b_engine_partner_b.sql"
+fi
+if [[ "$(q "DESCRIBE SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI ->> SELECT COUNT(*) FROM \$1 WHERE \"spec\" ILIKE '%partner-ui:$UI_TAG%'")" == "1" ]]; then
+  echo "  the console already runs partner-ui:$UI_TAG"
+else
+  run_sql "$HERE/sql/03c_console_spec.sql"
 fi
 
 step "8/8 Waiting for both services, then testing the engine"

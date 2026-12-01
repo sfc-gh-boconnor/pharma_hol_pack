@@ -120,8 +120,10 @@
     </div>
     <div id="adminMsg"></div>
     <div class="cards" id="cards"></div>
-    <h3>Catalogue connection</h3>
+    <h3>Partner connection</h3>
+    <p class="note">What the partner's engine uses to connect: the same settings a partner puts in their own Spark cluster. The token shows only its first and last characters.</p>
     <div class="cards" id="catalog"></div>
+    <div id="identities"></div>
     <h3>Spark and Iceberg settings</h3>
     <div id="settings"><p class="note">Start the session to see its settings.</p></div>
     <h3>Recent queries</h3>
@@ -262,7 +264,10 @@ async function refresh() {
       card("Active jobs", s.active_jobs ?? "-"), card("Active stages", s.active_stages ?? "-"),
       card("Queries run", s.queries.run), card("Queries failed", s.queries.failed)
     ].join("");
-    $("catalog").innerHTML = [card("Catalogue", s.catalog.uri), card("Warehouse", s.catalog.warehouse), card("Role scope", s.catalog.role_scope), card("Authentication", s.catalog.auth)].join("");
+    $("catalog").innerHTML = [card("Catalogue endpoint", s.catalog.uri), card("Token endpoint", s.catalog.token_endpoint), card("Warehouse (database)", s.catalog.warehouse), card("Role scope", s.catalog.role_scope), card("Service user", s.catalog.service_user), card("Partner token", s.catalog.token), card("Authentication", s.catalog.auth), card("Storage access", s.catalog.access_delegation)].join("");
+    $("identities").innerHTML = s.identities.length > 1
+      ? "<table><tr><th>Spark catalogue</th><th>Role</th><th>Service user</th><th>Token</th></tr>" + s.identities.map(i => `<tr><td><code>${esc(i.catalogue)}</code></td><td>${esc(i.role)}</td><td>${esc(i.service_user)}</td><td><code>${esc(i.token)}</code></td></tr>`).join("") + "</table>"
+      : "";
     $("settings").innerHTML = s.settings
       ? "<table><tr><th>Setting</th><th>Value</th></tr>" + Object.entries(s.settings).filter(([k]) => /iceberg|catalog|master|memory|sql\.default|jars|extensions|app\./i.test(k)).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("") + "</table>"
       : '<p class="note">Start the session to see its settings.</p>';

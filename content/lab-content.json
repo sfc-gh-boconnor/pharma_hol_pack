@@ -13,6 +13,18 @@
    ],
    "steps": [
     {
+     "title": "What you're looking at",
+     "body": "Today's data is clinical study data published as Iceberg tables, so Snowflake and outside engines read one copy.\n- **Open table format:** an Iceberg table is data files (Parquet) plus metadata files that list them, its schema and its history. Any engine that understands Iceberg can read it.\n- **Snowflake-managed:** Snowflake writes the files and keeps the catalogue, so you manage the tables with SQL as usual.\n- **One copy:** partners read the same tables through the Iceberg REST endpoint. Nothing is exported.\n- **Governed:** grants and policies live in the catalogue, so they apply to every engine that asks for the data.",
+     "where": "here in the Lab Companion",
+     "prompt": "",
+     "sql": "",
+     "expect": "you can say where the tables live and how a partner would reach them.",
+     "checkId": "",
+     "pasteInto": "",
+     "media": "c0_estate.html",
+     "mediaCaption": "Where the lab's data lives and who reads it"
+    },
+    {
      "title": "Open Cortex Code",
      "body": "1. At the top left of Snowsight, switch the toggle from **Home** to **CoCo**.\n2. Press **New session**.\n3. Paste each prompt in this module into the **How can I help?** box.\n**Tip:** you're signed in as `HOL_PARTICIPANT`, with `PHARMA_WH` and `PHARMA_HOL` as your defaults.",
      "where": "Snowsight home page, the **Home / CoCo** toggle (top left) > **CoCo**",
@@ -48,40 +60,70 @@
    "optional": "",
    "question": "What has the platform team published to us, and what can we (not) do with it?",
    "build": [
-    "Nothing yet: you zoom into one data product with Cortex Code and get to know the Workspace you'll build everything else in."
+    "Nothing yet: you look under the hood of one governed data product with Cortex Code, the way a partner's engine will."
    ],
    "steps": [
     {
-     "title": "See what has been published",
-     "body": "",
+     "title": "Find the files an outside engine opens",
+     "body": "An outside engine never sees a Snowflake table. It asks the catalogue for the table's metadata file, then reads the data files that file lists.",
      "where": "the **CoCo** tab, in your C0 session or a **New session**",
-     "prompt": "Show the Iceberg metadata location for the main table in PHARMA_HOL.RAW_DATA and explain what Snowflake-managed Iceberg means for other engines reading this data.",
+     "prompt": "Show the Iceberg metadata location for the table PHARMA_HOL.RAW_DATA.DM using SYSTEM$GET_ICEBERG_TABLE_INFORMATION, and explain in three short bullets what Snowflake-managed Iceberg means for other engines reading this data. Do not ask which database to use.",
      "sql": "",
-     "expect": "a metadata location and a short explanation",
+     "expect": "a `metadataLocation` path ending in `.metadata.json`, and three bullets.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "See which rules protect the data",
+     "body": "The data is governed: rules are attached to the tables themselves, so they travel with the data to every engine.\n**Tip:** you can see that the policies are attached, but not their rules. Only the data stewards' role can read and change them, which is the point.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "For the tables PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, list every masking or row access policy attached, with the column or columns it applies to, using INFORMATION_SCHEMA.POLICY_REFERENCES. Explain in one line each what that kind of policy does. Do not ask which database to use.",
+     "sql": "",
+     "expect": "a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE` (on `CONSENT_EXTERNAL_SHARING`).",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Compare what you see with what a partner will get",
+     "body": "The same rules give a different answer depending on who asks. You see everything; a partner role sees less.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "In PHARMA_HOL.RAW_DATA, show the first three subjects in DM with USUBJID and BIRTH_DATE, then count all rows in BIOSAMPLE and the rows where CONSENT_EXTERNAL_SHARING is true. Explain that the masking policy will return an empty birth date to a partner role and that the row access policy will show a partner only the consented biosamples. Do not ask which database to use.",
+     "sql": "",
+     "expect": "real birth dates for you, 1,800 biosamples in total, and 1,257 consented, which is all a partner will see.",
      "checkId": "",
      "pasteInto": ""
     }
    ],
-   "check": "You have inspected an Iceberg table's metadata.",
+   "check": "You know where an Iceberg table's files are, which rules protect the research tables, and how the same table looks to you and to a partner.",
    "note": "",
    "kind": "core",
    "sqlPath": "core/C1_explore_iceberg.sql",
-   "sql": "-- C1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\nSHOW ICEBERG TABLES IN SCHEMA PHARMA_HOL.RAW_DATA;\n"
+   "sql": "-- C1: fallback SQL for attendees who skip the Cortex Code prompts.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Find the files an outside engine opens\nSELECT PARSE_JSON(SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.DM')):metadataLocation::VARCHAR AS METADATA_LOCATION;\n\n-- See which rules protect the data\nSELECT 'DM' AS TABLE_NAME, POLICY_NAME, POLICY_KIND, REF_COLUMN_NAME, REF_ARG_COLUMN_NAMES\nFROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.POLICY_REFERENCES(REF_ENTITY_NAME => 'PHARMA_HOL.RAW_DATA.DM', REF_ENTITY_DOMAIN => 'TABLE'))\nUNION ALL\nSELECT 'BIOSAMPLE', POLICY_NAME, POLICY_KIND, REF_COLUMN_NAME, REF_ARG_COLUMN_NAMES\nFROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.POLICY_REFERENCES(REF_ENTITY_NAME => 'PHARMA_HOL.RAW_DATA.BIOSAMPLE', REF_ENTITY_DOMAIN => 'TABLE'));\n\n-- Compare what you see with what a partner will get\nSELECT USUBJID, BIRTH_DATE FROM PHARMA_HOL.RAW_DATA.DM ORDER BY USUBJID LIMIT 3;\nSELECT COUNT(*) AS ALL_SAMPLES, COUNT_IF(CONSENT_EXTERNAL_SHARING) AS CONSENTED_SAMPLES FROM PHARMA_HOL.RAW_DATA.BIOSAMPLE;\n"
   },
   {
    "code": "P0",
    "title": "Set up the partner side from Cortex Code Desktop",
    "persona": "All personas",
-   "minutes": 25,
+   "minutes": 255,
    "prerequisites": "Docker running on your laptop, Cortex Code Desktop and the Snowflake CLI",
    "optional": "",
-   "question": "A partner reads our data from outside Snowflake. What does that partner's side look like, and who sets it up?",
+   "question": "A partner reads our data from outside Snowflake. What does that partner's side look like, and how does it connect?",
    "build": [
     "The partner engine: a Spark and PyIceberg service that reads your Iceberg tables the way an outside partner would.",
     "The partner console: the web page you'll use in GOV2, DE1 and DE2 to query as a partner.",
     "Two partners with their own service users, roles and tokens: partner A (`PARTNER_READER`) and partner B (`PARTNER_COLLAB`)."
    ],
    "steps": [
+    {
+     "title": "Check whether the partner side is already set up",
+     "body": "Some events set up the partner side for you. If it's there, you can skip the install.\n1. Press **Check my work** below.\n2. If it passes, skip to **Explore the Playground**.\n3. If it fails, carry on with the next step.\n**Tip:** if you run the setup skill anyway, it finds what's already there and changes nothing.",
+     "where": "here in the Lab Companion",
+     "prompt": "",
+     "sql": "",
+     "expect": "",
+     "checkId": "p0_partner_ready",
+     "pasteInto": ""
+    },
     {
      "title": "Check your laptop has the tools",
      "body": "The partner images are built on your laptop with Docker, then pushed into your Snowflake account.\n1. Start **Docker Desktop** (or Colima) and wait until it says it's running.\n2. Run `docker info` and confirm it prints a **Server Version**.\n3. Run `snow --version`. If it isn't found, install the Snowflake CLI with `brew install snowflake-cli` (Mac) or `pip install snowflake-cli`.\n4. Open **Cortex Code Desktop**.\n**Important:** the first build downloads about 2 GB. Use a fast network if you can.",
@@ -113,17 +155,27 @@
      "pasteInto": ""
     },
     {
-     "title": "Open the partner console",
-     "body": "The console acts as an outside partner. You sign in with your lab login, but every query runs with the partner's token and role.\n1. Open the **Playground** tab.\n2. Press **Open the partner console**.\n3. Sign in with your lab login if asked.\n4. On the **Query** tab, run the first example.",
+     "title": "Explore the Playground",
+     "body": "The Playground shows how a partner connects before you use the partner's own tools.\n1. Open the **Playground** tab.\n2. Read **The partner's connection**: the catalogue address and how long the partner's token is valid.\n3. Under **Make the calls**, run **1. Check the catalogue**, **2. List namespaces** and **3. List tables in RAW_DATA**.\n4. For each call, read the two parts:\n- the partner token being exchanged for a short-lived access token\n- the call itself, made with that access token\n- The token shows as dots: it stays inside the partner engine and never reaches your browser.",
      "where": "the Lab Companion, the **Playground** tab",
      "prompt": "",
      "sql": "",
-     "expect": "the console opens and the example returns rows.",
+     "expect": "each call returns HTTP 200, and **tables** lists the seven research tables.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Open the partner console",
+     "body": "The console is the partner's workbench. You open it with your own lab login, but every query in it runs as the partner, with the partner's token and role.\n1. Press **Open the partner console**.\n2. Sign in again with the **same lab username and password**. The console is a separate app, so Snowflake asks again.\n3. Open the **Spark admin** tab and read **Partner connection**: the endpoint, the role, the service user and the token (only its first and last characters show).\n4. On the **Query** tab, run the first example.\n**Important:** you sign in as yourself only to reach the console. Behind it, the partner engine connects as `PARTNER_SVC` with the partner's token, which is why the results differ from what you see in Snowflake.",
+     "where": "the **Playground** tab, then a new window",
+     "prompt": "",
+     "sql": "",
+     "expect": "the console opens, **Partner connection** shows role `PARTNER_READER`, and the example returns rows.",
      "checkId": "p0_partner_ready",
      "pasteInto": ""
     }
    ],
-   "check": "Your account now has a working partner side: a partner engine, a console and two partners with their own tokens.",
+   "check": "Your account has a working partner side, and you know how the partner connects: a service user, a role, a token exchanged for a short-lived access token, and the Iceberg REST endpoint.",
    "note": "",
    "kind": "vignette",
    "track": "Setup",
@@ -143,8 +195,8 @@
    ],
    "steps": [
     {
-     "title": "Check the de-identified subject view is ready",
-     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "title": "Check the de-identified subject table is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the table is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
      "where": "the **CoCo** tab, in a **New session**",
      "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED. Do not ask source-selection questions.",
      "sql": "",
@@ -154,7 +206,7 @@
     },
     {
      "title": "See what an external engine will read",
-     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.\nThe partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:\n```python\nfrom pyiceberg.catalog.rest import RestCatalog\ncatalog = RestCatalog(\n\"horizon\",\nuri=\"https://<account>.snowflakecomputing.com/polaris/api/catalog\",\nwarehouse=\"PHARMA_HOL\",\ncredential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token\n)\nprint(catalog.load_table(\"RAW_DATA.DM\").scan().to_arrow().num_rows)\n```\n**Tip:** the **Playground** tab in the top bar makes these same REST calls, with the token hidden.",
+     "body": "Snowflake-managed Iceberg tables keep their data and metadata in open formats, so a Spark job can read them through the Iceberg REST catalogue.\nThe partner's Python or Spark job reaches the same tables through the endpoint from GOV2. The facilitator runs the partner's side from a laptop:\n**Tip:** the **Playground** tab in the top bar makes these same REST calls, with the token hidden.",
      "where": "the **CoCo** tab, same session",
      "prompt": "For PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE, show the Iceberg table metadata location and list every masking or row access policy attached to each. Explain in two sentences what an external engine reading these tables would see. Do not ask source-selection questions.",
      "sql": "",
@@ -162,7 +214,9 @@
      "checkId": "",
      "pasteInto": "",
      "media": "de1_partner_flow.html",
-     "mediaCaption": "How a partner reaches the shared Iceberg tables"
+     "mediaCaption": "How a partner reaches the shared Iceberg tables",
+     "codeLang": "python",
+     "code": "from pyiceberg.catalog.rest import RestCatalog\n\ncatalog = RestCatalog(\n    \"horizon\",\n    uri=\"https://<account>.snowflakecomputing.com/polaris/api/catalog\",\n    warehouse=\"PHARMA_HOL\",\n    credential=PARTNER_PAT,  # PARTNER_SVC's programmatic access token\n)\nprint(catalog.load_table(\"RAW_DATA.DM\").scan().to_arrow().num_rows)"
     },
     {
      "title": "Open the partner console and query as the partner",
@@ -176,7 +230,7 @@
     },
     {
      "title": "Record the answer the partner's Spark job must match",
-     "body": "Agreeing the expected answer first turns a vague \"it works\" into a test you can run.",
+     "body": "Agreeing the expected answer first turns a vague \"it works\" into a test you can run.\n**Tip:** this is a plain table on purpose: a fixed baseline the partner's answer must match. For data that should stay current, such as GOV1's de-identified subjects, a dynamic Iceberg table refreshes itself and partners can read it through the catalogue.",
      "where": "the **CoCo** tab, same session",
      "prompt": "Create the table PHARMA_HOL.ANALYTICS.ARM_COUNTS from PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with STUDY_ID, ARM and COUNT(*) AS SUBJECTS, one row per study and arm, ordered by STUDY_ID and ARM. Do not ask source-selection questions.",
      "sql": "",
@@ -190,20 +244,30 @@
    "kind": "vignette",
    "track": "Data Engineer",
    "sqlPath": "vignettes/de1_spark-share/de1.sql",
-   "sql": "-- DE1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- See what an external engine will read\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.DM') AS DM_METADATA;\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.BIOSAMPLE') AS BIOSAMPLE_METADATA;\n\n-- Record the answer the partner's Spark job must match\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ARM_COUNTS AS\nSELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS\nFROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\nGROUP BY STUDY_ID, ARM\nORDER BY STUDY_ID, ARM;\n"
+   "sql": "-- DE1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject table is ready\nSELECT COUNT(*) AS ROW_COUNT FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- See what an external engine will read\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.DM') AS DM_METADATA;\nSELECT SYSTEM$GET_ICEBERG_TABLE_INFORMATION('PHARMA_HOL.RAW_DATA.BIOSAMPLE') AS BIOSAMPLE_METADATA;\n\n-- Record the answer the partner's Spark job must match\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ARM_COUNTS AS\nSELECT STUDY_ID, ARM, COUNT(*) AS SUBJECTS\nFROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\nGROUP BY STUDY_ID, ARM\nORDER BY STUDY_ID, ARM;\n"
   },
   {
    "code": "DE2",
    "title": "Connect your own Spark cluster",
    "persona": "Partner Data Scientist",
    "minutes": 30,
-   "prerequisites": "C0 and P0 (partner setup)",
+   "prerequisites": "C0 and P0 (partner setup), and your own Spark 3.5 with Python. No cluster? Spark on your laptop counts (see the first step).",
    "optional": "",
    "question": "A partner has their own Spark cluster. What exactly do they need to read our governed tables, and what will they see?",
    "build": [
     "`PHARMA_HOL.ANALYTICS.SPARK_CONNECTION_SHEET`: the settings a partner copies into their own Spark session."
    ],
    "steps": [
+    {
+     "title": "Have your own Spark ready",
+     "body": "This module plays the partner's platform team, so it needs a Spark that isn't the lab's.\n- **A Spark 3.5 cluster you already use**, with Python (PySpark) and access to the internet to download the Iceberg packages. Any notebook on it will do.\n- **No cluster:** run Spark on your laptop instead.\n1. Check Java is installed: `java -version` should print 11 or 17.\n2. Install Spark for Python: `pip install pyspark==3.5.3`.\n3. Start Python and run `import pyspark; print(pyspark.__version__)`.\n**Important:** you also need a partner token. Ask your facilitator for an access pack, which they make with `share-demo/onboard_partner.sh`. If you don't have one, read the Spark steps and do the comparison in the partner console, which holds the partner's token for you.",
+     "where": "your own Spark cluster, or a terminal on your laptop",
+     "prompt": "",
+     "sql": "",
+     "expect": "`3.5.3` (or your cluster's 3.5 version) and a token from your facilitator, or a plan to use the console.",
+     "checkId": "",
+     "pasteInto": ""
+    },
     {
      "title": "Write the connection sheet for the partner",
      "body": "A partner needs a handful of settings. Writing them down once gives every partner the same instructions.",
@@ -215,14 +279,26 @@
      "pasteInto": ""
     },
     {
+     "title": "Check the partner role is ready",
+     "body": "Before a partner connects, confirm the role they use can read the tables and that the policies are attached. Finding a missing grant now saves the partner a failed first run.",
+     "where": "the **CoCo** tab, same session as the sheet",
+     "prompt": "Using SHOW GRANTS TO ROLE PARTNER_READER, list the privileges that role holds in PHARMA_HOL on the RAW_DATA and GOVERNANCE schemas and their tables. Then, using INFORMATION_SCHEMA.POLICY_REFERENCES, list every masking or row access policy attached to PHARMA_HOL.RAW_DATA.DM and PHARMA_HOL.RAW_DATA.BIOSAMPLE. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "SELECT on the research tables, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.",
+     "checkId": "de2_partner_ready",
+     "pasteInto": ""
+    },
+    {
      "title": "Start Spark with the Iceberg packages",
-     "body": "The partner uses their own cluster, not a Snowflake one. They need Spark 3.5 and the two Iceberg packages from the sheet.\n1. Start the session with the settings below, replacing the placeholders with the values from your sheet.\n2. Keep the token in the cluster's secret store, not in the notebook.\n```python\nfrom pyspark.sql import SparkSession as Sp\nspark = (\nSp.builder.appName(\"PartnerResearch\")\n.config(\"spark.jars.packages\",\n\"org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.11.0,org.apache.iceberg:iceberg-aws-bundle:1.11.0\")\n.config(\"spark.sql.extensions\", \"org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions\")\n.config(\"spark.sql.defaultCatalog\", \"research\")\n.config(\"spark.sql.catalog.research\", \"org.apache.iceberg.spark.SparkCatalog\")\n.config(\"spark.sql.catalog.research.type\", \"rest\")\n.config(\"spark.sql.catalog.research.uri\", \"<catalog_uri>\")\n.config(\"spark.sql.catalog.research.warehouse\", \"PHARMA_HOL\")\n.config(\"spark.sql.catalog.research.credential\", PARTNER_TOKEN)\n.config(\"spark.sql.catalog.research.scope\", \"session:role:PARTNER_READER\")\n.config(\"spark.sql.catalog.research.header.X-Iceberg-Access-Delegation\", \"vended-credentials\")\n.getOrCreate()\n)\n```\n**Tip:** `PARTNER_TOKEN` is the partner's programmatic access token. Spark exchanges it for a short-lived access token at the token endpoint, so the partner never handles the second token.",
+     "body": "The partner uses their own cluster, not a Snowflake one. They need Spark 3.5 and the two Iceberg packages from the sheet.\n1. Start the session with the settings below, replacing the placeholders with the values from your sheet.\n2. Keep the token in the cluster's secret store, not in the notebook.\n**Tip:** `PARTNER_TOKEN` is the partner's programmatic access token. Spark exchanges it for a short-lived access token at the token endpoint, so the partner never handles the second token.",
      "where": "the partner's own Spark cluster, in a notebook or a terminal",
      "prompt": "",
      "sql": "",
      "expect": "a Spark session with a catalogue named `research`.",
      "checkId": "",
-     "pasteInto": ""
+     "pasteInto": "",
+     "codeLang": "python",
+     "code": "from pyspark.sql import SparkSession as Sp\n\nspark = (\n    Sp.builder.appName(\"PartnerResearch\")\n    .config(\"spark.jars.packages\",\n            \"org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.11.0,org.apache.iceberg:iceberg-aws-bundle:1.11.0\")\n    .config(\"spark.sql.extensions\", \"org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions\")\n    .config(\"spark.sql.defaultCatalog\", \"research\")\n    .config(\"spark.sql.catalog.research\", \"org.apache.iceberg.spark.SparkCatalog\")\n    .config(\"spark.sql.catalog.research.type\", \"rest\")\n    .config(\"spark.sql.catalog.research.uri\", \"<catalog_uri>\")\n    .config(\"spark.sql.catalog.research.warehouse\", \"PHARMA_HOL\")\n    .config(\"spark.sql.catalog.research.credential\", PARTNER_TOKEN)\n    .config(\"spark.sql.catalog.research.scope\", \"session:role:PARTNER_READER\")\n    .config(\"spark.sql.catalog.research.header.X-Iceberg-Access-Delegation\", \"vended-credentials\")\n    .getOrCreate()\n)"
     },
     {
      "title": "Read the shared tables and see the policies work",
@@ -236,22 +312,12 @@
     },
     {
      "title": "Compare with the partner console's Spark engine",
-     "body": "The console runs the same kind of Spark session as the partner's cluster, so you can see what a healthy one looks like.\n1. Open the **Spark admin** tab.\n2. If **Session** says `not started`, press **Start session** and wait about a minute.\n3. Read the cards: Spark version, mode, Iceberg runtime and the catalogue connection.\n4. Go to the **Query** tab and run **Sites ranked by adverse events (window function)**, **Dose by arm** and **Explain a query**.\n5. Open **The same query as a Spark DataFrame** under an example to see the code your own cluster would run.\n6. Go back to **Spark admin** and read **Recent queries**.\n**Important:** this Spark runs on a single node, not as a cluster with workers. **Stop session** ends it for everyone using the console.",
+     "body": "The console runs the same kind of Spark session as the partner's cluster, so you can see what a healthy one looks like.\n1. Open the **Spark admin** tab.\n2. If **Session** says `not started`, press **Start session** and wait about a minute.\n3. Read the cards: Spark version, mode, Iceberg runtime and **Partner connection**.\n4. Go to the **Query** tab and run **Sites ranked by adverse events (window function)**, **Dose by arm** and **Explain a query**.\n5. Open **The same query as a Spark DataFrame** under an example to see the code your own cluster would run.\n6. Go back to **Spark admin** and read **Recent queries**.\n**Important:** this Spark runs on a single node, not as a cluster with workers. **Stop session** ends it for everyone using the console.",
      "where": "the partner console, opened from the **Playground** tab",
      "prompt": "",
      "sql": "",
      "expect": "the session shows `running`, the three queries appear in **Recent queries**, and the settings match your connection sheet.",
      "checkId": "",
-     "pasteInto": ""
-    },
-    {
-     "title": "Check the partner role is ready",
-     "body": "Before a partner connects, confirm the role they use can read the tables and that the policies are attached.",
-     "where": "the **CoCo** tab, same session as the sheet",
-     "prompt": "In PHARMA_HOL, list the privileges granted to the role PARTNER_READER on the RAW_DATA schema, and every masking or row access policy attached to the tables DM and BIOSAMPLE. Do not ask source-selection questions.",
-     "sql": "",
-     "expect": "SELECT on the research tables, a masking policy on `DM.BIRTH_DATE` and a row access policy on `BIOSAMPLE`.",
-     "checkId": "de2_partner_ready",
      "pasteInto": ""
     }
    ],
@@ -276,8 +342,8 @@
    ],
    "steps": [
     {
-     "title": "Check the de-identified subject view is ready",
-     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "title": "Check the de-identified subject table is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the table is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
      "where": "the **CoCo** tab, in a **New session**",
      "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED. Do not ask source-selection questions.",
      "sql": "",
@@ -293,7 +359,9 @@
      "sql": "",
      "expect": "a table with 12 rows, three arms by four visits.",
      "checkId": "da1_alt_signal",
-     "pasteInto": ""
+     "pasteInto": "",
+     "media": "da1_lineage.html",
+     "mediaCaption": "Where each result comes from: shared tables, the de-identified subjects, then your results"
     },
     {
      "title": "Set the safety events beside it",
@@ -311,20 +379,32 @@
    "kind": "vignette",
    "track": "Data Analyst",
    "sqlPath": "vignettes/da1_research-question/da1.sql",
-   "sql": "-- DA1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Compare the liver signal across treatment arms\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT AS\nSELECT d.ARM, l.VISIT, l.VISITNUM, ROUND(AVG(l.LBSTRESN), 1) AS MEAN_ALT\nFROM PHARMA_HOL.RAW_DATA.LB l\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = l.USUBJID\nWHERE l.LBTESTCD = 'ALT'\nGROUP BY d.ARM, l.VISIT, l.VISITNUM\nORDER BY d.ARM, l.VISITNUM;\n\n-- Set the safety events beside it\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY AS\nSELECT AESEV, COUNT(*) AS EVENTS FROM PHARMA_HOL.RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC;\n"
+   "sql": "-- DA1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject table is ready\nSELECT COUNT(*) AS ROW_COUNT FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Compare the liver signal across treatment arms\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.ALT_BY_ARM_VISIT AS\nSELECT d.ARM, l.VISIT, l.VISITNUM, ROUND(AVG(l.LBSTRESN), 1) AS MEAN_ALT\nFROM PHARMA_HOL.RAW_DATA.LB l\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = l.USUBJID\nWHERE l.LBTESTCD = 'ALT'\nGROUP BY d.ARM, l.VISIT, l.VISITNUM\nORDER BY d.ARM, l.VISITNUM;\n\n-- Set the safety events beside it\nCREATE OR REPLACE TABLE PHARMA_HOL.ANALYTICS.AE_BY_SEVERITY AS\nSELECT AESEV, COUNT(*) AS EVENTS FROM PHARMA_HOL.RAW_DATA.AE GROUP BY AESEV ORDER BY EVENTS DESC;\n"
   },
   {
    "code": "GOV1",
    "title": "Protect participant data before sharing",
    "persona": "Research Data Steward",
-   "minutes": 25,
+   "minutes": 30,
    "prerequisites": "C0",
    "optional": "",
    "question": "I need to prove that participant privacy controls still apply when research data is shared with an external partner.",
    "build": [
-    "`PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`: one row per subject, with an age band instead of a birth date, safe to hand to a partner."
+    "`PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED`: a dynamic Iceberg table with one row per subject, an age band instead of a birth date, and no group small enough to point at one person."
    ],
    "steps": [
+    {
+     "title": "See what you'll build and check",
+     "body": "Removing the birth date isn't enough on its own. A partner can still pick someone out if a group of people is very small, so you check that too.\n- **De-identify:** replace the birth date with an age band, and drop the dates that help identify someone.\n- **Small numbers:** every combination a partner can filter on must hold at least 5 people. Smaller groups are merged.\n- **Pseudonymised:** no direct identifiers remain, and the subject ID is a study code that only the sponsor can link back.\n- **Shared as Iceberg:** a dynamic Iceberg table stays fresh as the raw data changes, and partners read it through the same catalogue.",
+     "where": "here in the Lab Companion",
+     "prompt": "",
+     "sql": "",
+     "expect": "you know the four checks the table must pass before a partner sees it.",
+     "checkId": "",
+     "pasteInto": "",
+     "media": "gov1_deid_flow.html",
+     "mediaCaption": "From raw subjects to a de-identified table a partner can read"
+    },
     {
      "title": "Confirm the governed research tables",
      "body": "You can only protect what you have identified, so start with the two tables that hold participant-level data.",
@@ -337,21 +417,41 @@
     },
     {
      "title": "Hand the partner an age band, not a birth date",
-     "body": "A partner rarely needs an exact birth date. An age band answers the research question and keeps the person harder to identify.",
+     "body": "A partner rarely needs an exact birth date. An age band answers the research question and keeps the person harder to identify.\n- **Why a dynamic Iceberg table, not a view:** partners' engines only see Iceberg tables in the catalogue. A view is invisible to them, while a dynamic Iceberg table refreshes itself from the raw data.",
      "where": "the **CoCo** tab, same session",
-     "prompt": "Create the view PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED from PHARMA_HOL.RAW_DATA.DM with exactly these columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX and AGE_BAND. AGE_BAND is the subject's age in whole years at RFSTDTC, rounded down to the decade and written like '40s'. Do not include BIRTH_DATE or RFSTDTC. One row per subject. Do not ask source-selection questions.",
+     "prompt": "Drop the view PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED if it exists. Then create the dynamic Iceberg table PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with TARGET_LAG = '1 hour', WAREHOUSE = PHARMA_WH and CATALOG = 'SNOWFLAKE', from PHARMA_HOL.RAW_DATA.DM, with exactly these columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX and AGE_BAND. AGE_BAND is the subject's age in whole years at RFSTDTC, rounded down to the decade and written like '40s'. Do not include BIRTH_DATE or RFSTDTC. One row per subject. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "a view with 600 rows and six columns, and no birth date.",
+     "expect": "a dynamic table with 600 rows and six columns, and no birth date.",
      "checkId": "gov1_deidentified_view",
+     "pasteInto": ""
+    },
+    {
+     "title": "Check no group is small enough to identify someone",
+     "body": "If only one 70-year-old woman joined at one site, an age band and a site still identify her. The usual rule is that every group a partner can see holds at least 5 people.\n**Tip:** merging bands and dropping the site loses detail. That trade-off is the steward's call, and the count shows the reason for it.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "In PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED, count subjects in every combination of STUDY_ID, SITE_ID, AGE_BAND and SEX, and report the smallest group and how many groups have fewer than 5 subjects. Then recreate the dynamic Iceberg table with the same settings but without SITE_ID, and with AGE_BAND merged into 'under 30', '30s', '40s', '50s' and '60 and over'. Count again by STUDY_ID, AGE_BAND and SEX and report the smallest group. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "before, the smallest group is 1 person and hundreds of groups are under 5. After, the smallest group is 8 and none is under 5.",
+     "checkId": "gov1_small_cells",
+     "pasteInto": ""
+    },
+    {
+     "title": "Check it is pseudonymised",
+     "body": "Pseudonymised means nothing in the table names or points at a person directly, and the subject ID can only be linked back by the sponsor.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "List the columns of PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED and confirm none is a direct identifier: no birth date, no dates of visits or enrolment, no site, no name or initials. Then confirm every USUBJID matches the study code pattern SUBJ- followed by five digits. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "five columns (USUBJID, STUDY_ID, ARM, SEX, AGE_BAND), and all 600 subject IDs are study codes.",
+     "checkId": "gov1_pseudonymised",
      "pasteInto": ""
     }
    ],
-   "check": "The research tables are identified and you have built a de-identified subject view. The platform has already attached a masking policy to `DM.BIRTH_DATE` and a consent filter to `BIOSAMPLE`; later modules show them working for a partner.",
+   "check": "You've built a de-identified subject table that passes three checks: no birth date, no group under 5 people, and no direct identifiers. It's a dynamic Iceberg table, so it stays up to date and partners can read it. The raw tables keep their masking policy on `DM.BIRTH_DATE` and their consent filter on `BIOSAMPLE`.",
    "note": "",
    "kind": "vignette",
    "track": "Governance",
    "sqlPath": "vignettes/gov1_protect-participant-data/gov1.sql",
-   "sql": "-- GOV1: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Confirm the governed research tables\nSELECT 'DM' AS TABLE_NAME, COUNT(*) AS ROWS, 'one row per pseudonymised subject' AS GRAIN FROM PHARMA_HOL.RAW_DATA.DM\nUNION ALL\nSELECT 'BIOSAMPLE', COUNT(*), 'one row per collected biosample' FROM PHARMA_HOL.RAW_DATA.BIOSAMPLE;\n\n-- Hand the partner an age band, not a birth date\nCREATE OR REPLACE VIEW PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED AS\nSELECT USUBJID, STUDY_ID, SITE_ID, ARM, SEX,\n       (FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10)::VARCHAR || 's' AS AGE_BAND\nFROM PHARMA_HOL.RAW_DATA.DM;\n"
+   "sql": "-- GOV1: fallback SQL for attendees who skip the Cortex Code prompts.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Confirm the governed research tables\nSELECT 'DM' AS TABLE_NAME, COUNT(*) AS ROW_COUNT, 'one row per pseudonymised subject' AS GRAIN FROM PHARMA_HOL.RAW_DATA.DM\nUNION ALL\nSELECT 'BIOSAMPLE', COUNT(*), 'one row per collected biosample' FROM PHARMA_HOL.RAW_DATA.BIOSAMPLE;\n\n-- Hand the partner an age band, not a birth date: a dynamic Iceberg table, so it stays fresh and partners can read it\n-- earlier versions of the lab built a view; DROP VIEW fails once it is a dynamic table, so ignore that\nEXECUTE IMMEDIATE $$ BEGIN DROP VIEW IF EXISTS PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED; EXCEPTION WHEN OTHER THEN NULL; END; $$;\nCREATE OR REPLACE DYNAMIC ICEBERG TABLE PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\n  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'\nAS\nSELECT USUBJID, STUDY_ID, SITE_ID, ARM, SEX,\n       (FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10)::VARCHAR || 's' AS AGE_BAND\nFROM PHARMA_HOL.RAW_DATA.DM;\n\n-- Check no group is small enough to identify someone: by study, site, age band and sex, many groups hold under 5\nSELECT MIN(N) AS SMALLEST_GROUP, COUNT_IF(N < 5) AS GROUPS_UNDER_5\nFROM (SELECT COUNT(*) AS N FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED GROUP BY STUDY_ID, SITE_ID, AGE_BAND, SEX);\n\n-- Fix: drop the site and merge the youngest and oldest bands, then recount\nCREATE OR REPLACE DYNAMIC ICEBERG TABLE PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED\n  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'\nAS\nWITH a AS (SELECT *, FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10 AS DECADE FROM PHARMA_HOL.RAW_DATA.DM)\nSELECT USUBJID, STUDY_ID, ARM, SEX,\n       CASE WHEN DECADE < 30 THEN 'under 30' WHEN DECADE >= 60 THEN '60 and over' ELSE DECADE::VARCHAR || 's' END AS AGE_BAND\nFROM a;\n\nSELECT MIN(N) AS SMALLEST_GROUP, COUNT_IF(N < 5) AS GROUPS_UNDER_5\nFROM (SELECT COUNT(*) AS N FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED GROUP BY STUDY_ID, AGE_BAND, SEX);\n\n-- Check it is pseudonymised: no direct identifiers, and the subject ID is a study code\nSELECT LISTAGG(COLUMN_NAME, ', ') WITHIN GROUP (ORDER BY ORDINAL_POSITION) AS COLUMNS_SHARED\nFROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED';\nSELECT COUNT(*) AS SUBJECTS, COUNT_IF(NOT RLIKE(USUBJID, 'SUBJ-[0-9]{5}')) AS NOT_A_STUDY_CODE\nFROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n"
   },
   {
    "code": "GOV2",
@@ -366,24 +466,26 @@
    ],
    "steps": [
     {
-     "title": "Check the de-identified subject view is ready",
-     "body": "1. Paste the prompt below.\n2. If it reports that the view is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
+     "title": "Check the de-identified subject table is ready",
+     "body": "1. Paste the prompt below.\n2. If it reports that the table is missing, press **Fast-forward** on this page, wait for the ticks, then run the prompt again.",
      "where": "the **CoCo** tab, in a **New session**",
      "prompt": "Count the rows in PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED and list its column names. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "600 rows and six columns: USUBJID, STUDY_ID, SITE_ID, ARM, SEX, AGE_BAND.",
+     "expect": "600 rows and five columns: USUBJID, STUDY_ID, ARM, SEX, AGE_BAND.",
      "checkId": "",
      "pasteInto": ""
     },
     {
      "title": "Show the endpoints a partner connects to",
-     "body": "A partner needs one address, one warehouse name and one credential. Nothing else.\n```text\ncatalog URL:  https://<account>.snowflakecomputing.com/polaris/api/catalog\nwarehouse:    PHARMA_HOL          (the database the catalogue serves)\nnamespace:    RAW_DATA            (tables: DM, AE, LB, BIOSAMPLE, ...)\nauth:         Bearer token (PAT) for PARTNER_SVC, role PARTNER_READER\n```",
+     "body": "A partner needs one address, one warehouse name and one credential. Nothing else.\n- **Only Iceberg tables are served:** the catalogue lists Iceberg tables, including dynamic ones, and never views. That is why GOV1 builds the de-identified subjects as a dynamic Iceberg table.",
      "where": "the **CoCo** tab, same session",
-     "prompt": "Work out the Horizon Iceberg REST catalogue endpoint for this account: https://<hostname>/polaris/api/catalog, where <hostname> is the account's public Snowflake hostname in lower case with underscores replaced by hyphens. List the namespaces and Iceberg tables that PHARMA_HOL exposes through it. Explain in three bullets how a partner authenticates: the service user, its read-only role and a programmatic access token that expires. Do not ask source-selection questions.",
+     "prompt": "Work out the Horizon Iceberg REST catalogue endpoint for this account: https://<hostname>/polaris/api/catalog, where <hostname> is the account's public Snowflake hostname in lower case with underscores replaced by hyphens. List the namespaces and Iceberg tables that PHARMA_HOL exposes through it, including dynamic Iceberg tables, and say why a plain view does not appear. Explain in three bullets how a partner authenticates: the service user, its read-only role and a programmatic access token that expires and is exchanged for a short-lived access token. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "the endpoint, the namespace `RAW_DATA` with the research tables, the warehouse name `PHARMA_HOL`, and the service user with its role and token.",
+     "expect": "the endpoint, the namespace `RAW_DATA` with the research tables, `GOVERNANCE` with `DM_DEIDENTIFIED`, the warehouse name `PHARMA_HOL`, and the service user with its role and token.",
      "checkId": "",
-     "pasteInto": ""
+     "pasteInto": "",
+     "codeLang": "text",
+     "code": "catalog URL:  https://<account>.snowflakecomputing.com/polaris/api/catalog\nwarehouse:    PHARMA_HOL          (the database the catalogue serves)\nnamespaces:   RAW_DATA            (tables: DM, AE, LB, BIOSAMPLE, ...)\n              GOVERNANCE          (DM_DEIDENTIFIED: dynamic Iceberg table)\nauth:         PAT for PARTNER_SVC, exchanged at /v1/oauth/tokens for an access token, role PARTNER_READER"
     },
     {
      "title": "Call the endpoints in the research playground",
@@ -417,31 +519,41 @@
     },
     {
      "title": "Build a summary a partner can safely receive",
-     "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.",
+     "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.\n- **Why a dynamic Iceberg table:** a view would be invisible to the partner's engine. As a dynamic Iceberg table it appears in the catalogue and refreshes when new adverse events arrive.",
      "where": "the **CoCo** tab, same session",
-     "prompt": "Create the view PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY from PHARMA_HOL.RAW_DATA.AE joined to PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED on USUBJID. Return STUDY_ID, ARM, AESEV, COUNT(*) AS EVENTS and COUNT(DISTINCT USUBJID) AS SUBJECTS_AFFECTED, grouped by STUDY_ID, ARM and AESEV. Keep only groups with at least 5 distinct subjects. Do not return USUBJID. Do not ask source-selection questions.",
+     "prompt": "Create the dynamic Iceberg table PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY with TARGET_LAG = '1 hour', WAREHOUSE = PHARMA_WH and CATALOG = 'SNOWFLAKE', from PHARMA_HOL.RAW_DATA.AE joined to PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED on USUBJID. Return STUDY_ID, ARM, AESEV, COUNT(*) AS EVENTS and COUNT(DISTINCT USUBJID) AS SUBJECTS_AFFECTED, grouped by STUDY_ID, ARM and AESEV. Keep only groups with at least 5 distinct subjects. Do not return USUBJID. Do not ask source-selection questions.",
      "sql": "",
-     "expect": "a summary view with five columns and no subject identifier.",
+     "expect": "a dynamic table with five columns and no subject identifier.",
      "checkId": "gov2_partner_summary",
+     "pasteInto": ""
+    },
+    {
+     "title": "Read the de-identified tables as the partner",
+     "body": "The partner reads both tables you built, with nothing to export or send.\n1. On the **Query** tab, choose **Spark SQL**.\n2. Run `SHOW TABLES IN GOVERNANCE`.\n3. Run `SELECT AGE_BAND, COUNT(*) AS SUBJECTS FROM GOVERNANCE.DM_DEIDENTIFIED GROUP BY AGE_BAND ORDER BY AGE_BAND`.\n4. Run `SELECT * FROM GOVERNANCE.PARTNER_AE_SUMMARY ORDER BY STUDY_ID, ARM, AESEV`.\n**Tip:** a new dynamic table can take a minute to appear for the partner. If it isn't listed, wait and run `SHOW TABLES IN GOVERNANCE` again.",
+     "where": "the partner console, opened from the **Playground** tab",
+     "prompt": "",
+     "sql": "",
+     "expect": "both tables listed, five age bands that add up to 600 subjects, and the summary with no subject IDs.",
+     "checkId": "",
      "pasteInto": ""
     }
    ],
-   "check": "You have a partner-ready summary that exposes no participant identifiers. Your facilitator can show the partner side: a read-only partner role and an expiring token that read the same Iceberg tables from Spark, with the birth date masked and only externally consented biosamples visible.",
+   "check": "You have a partner-ready summary that exposes no participant identifiers, and you've read it as the partner. Both de-identified tables are dynamic Iceberg tables, so the partner always reads current data. The raw tables stay protected for partners too: the birth date is masked and only externally consented biosamples are visible.",
    "note": "",
    "kind": "vignette",
    "track": "Governance",
    "sqlPath": "vignettes/gov2_partner-access/gov2.sql",
-   "sql": "-- GOV2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject view is ready\nSELECT COUNT(*) AS ROWS FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Build a summary a partner can safely receive\nCREATE OR REPLACE VIEW PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY AS\nSELECT d.STUDY_ID, d.ARM, a.AESEV,\n       COUNT(*) AS EVENTS,\n       COUNT(DISTINCT a.USUBJID) AS SUBJECTS_AFFECTED\nFROM PHARMA_HOL.RAW_DATA.AE a\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = a.USUBJID\nGROUP BY d.STUDY_ID, d.ARM, a.AESEV\nHAVING COUNT(DISTINCT a.USUBJID) >= 5;\n"
+   "sql": "-- GOV2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject table is ready\nSELECT COUNT(*) AS ROW_COUNT FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Build a summary a partner can safely receive: a dynamic Iceberg table, so the partner's engine can read it\n-- earlier versions of the lab built a view; DROP VIEW fails once it is a dynamic table, so ignore that\nEXECUTE IMMEDIATE $$ BEGIN DROP VIEW IF EXISTS PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY; EXCEPTION WHEN OTHER THEN NULL; END; $$;\nCREATE OR REPLACE DYNAMIC ICEBERG TABLE PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY\n  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'\nAS\nSELECT d.STUDY_ID, d.ARM, a.AESEV,\n       COUNT(*) AS EVENTS,\n       COUNT(DISTINCT a.USUBJID) AS SUBJECTS_AFFECTED\nFROM PHARMA_HOL.RAW_DATA.AE a\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = a.USUBJID\nGROUP BY d.STUDY_ID, d.ARM, a.AESEV\nHAVING COUNT(DISTINCT a.USUBJID) >= 5;\n"
   }
  ],
  "catchups": [
   {
    "name": "gov1 deidentified",
    "sqlPath": "setup/catchup/gov1_deidentified.sql",
-   "sql": "-- gov1_deidentified: what GOV1 leaves behind. A de-identified subject view with an age band instead of a birth date.\nUSE ROLE {{ LAB_ROLE }};\nUSE WAREHOUSE PHARMA_WH;\n\nCALL PHARMA_HOL.LAB.CATCHUP_STEP(1, 1, 'Building the de-identified subject view');\nCREATE OR REPLACE VIEW {{ LAB_DB }}.GOVERNANCE.DM_DEIDENTIFIED AS\nSELECT\n    USUBJID,\n    STUDY_ID,\n    SITE_ID,\n    ARM,\n    SEX,\n    (FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10)::VARCHAR || 's' AS AGE_BAND\nFROM PHARMA_HOL.RAW_DATA.DM;\n",
+   "sql": "-- gov1_deidentified: what GOV1 leaves behind. A de-identified subject table (a dynamic Iceberg table, so partners can\n-- read it through the catalogue) with an age band instead of a birth date, no site, and no group under 5 subjects.\nUSE ROLE {{ LAB_ROLE }};\nUSE WAREHOUSE PHARMA_WH;\n\nCALL PHARMA_HOL.LAB.CATCHUP_STEP(1, 1, 'Building the de-identified subject table');\n-- earlier versions built a view of the same name; DROP VIEW fails once it is a dynamic table, so ignore that\nEXECUTE IMMEDIATE $$ BEGIN DROP VIEW IF EXISTS {{ LAB_DB }}.GOVERNANCE.DM_DEIDENTIFIED; EXCEPTION WHEN OTHER THEN NULL; END; $$;\nCREATE OR REPLACE DYNAMIC ICEBERG TABLE {{ LAB_DB }}.GOVERNANCE.DM_DEIDENTIFIED\n  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'\nAS\nWITH a AS (SELECT *, FLOOR(DATEDIFF('year', BIRTH_DATE, RFSTDTC) / 10) * 10 AS DECADE FROM PHARMA_HOL.RAW_DATA.DM)\nSELECT USUBJID, STUDY_ID, ARM, SEX,\n       CASE WHEN DECADE < 30 THEN 'under 30' WHEN DECADE >= 60 THEN '60 and over' ELSE DECADE::VARCHAR || 's' END AS AGE_BAND\nFROM a;\n",
    "id": "gov1_deidentified",
-   "label": "De-identified subject view",
-   "detail": "Builds the de-identified subject view (an age band instead of a birth date) that GOV1 leaves behind. About 10 seconds.",
+   "label": "De-identified subject table",
+   "detail": "Builds the de-identified subject table GOV1 leaves behind: a dynamic Iceberg table with a wide age band instead of a birth date, no site, and every group at least 5 subjects. About 20 seconds.",
    "modules": [
     "GOV1"
    ]
@@ -716,9 +828,21 @@
    },
    {
     "id": "gov1_deidentified_view",
-    "label": "A de-identified subject view has an age band and no birth date",
-    "sql": "SELECT COUNT_IF(COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0 AS OK, COUNT(*) || ' columns' AS DETAIL\n            FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'",
-    "hint": "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED with an AGE_BAND column and no BIRTH_DATE or RFSTDTC."
+    "label": "The de-identified subjects are a dynamic Iceberg table with an age band and no birth date",
+    "sql": "SELECT COUNT_IF(c.COLUMN_NAME = 'AGE_BAND') = 1 AND COUNT_IF(c.COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC')) = 0\n                   AND MAX(t.IS_DYNAMIC) = 'YES' AND MAX(t.IS_ICEBERG) = 'YES' AS OK,\n                   COALESCE(MAX(IFF(t.IS_DYNAMIC = 'YES' AND t.IS_ICEBERG = 'YES', 'dynamic Iceberg table', t.TABLE_TYPE)), 'not found') || ', ' || COUNT(c.COLUMN_NAME) || ' columns' AS DETAIL\n            FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES t\n            LEFT JOIN PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS c ON c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME\n            WHERE t.TABLE_SCHEMA = 'GOVERNANCE' AND t.TABLE_NAME = 'DM_DEIDENTIFIED'",
+    "hint": "Create PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED as a dynamic Iceberg table (drop the old view first), with an AGE_BAND column and no BIRTH_DATE or RFSTDTC."
+   },
+   {
+    "id": "gov1_small_cells",
+    "label": "Every study, age band and sex group holds at least 5 subjects, and the site is gone",
+    "sql": "SELECT MIN(N) >= 5 AND (SELECT COUNT(*) FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED' AND COLUMN_NAME = 'SITE_ID') = 0 AS OK,\n                   'smallest group ' || MIN(N) || ', ' || COUNT_IF(N < 5) || ' groups under 5' AS DETAIL\n            FROM (SELECT COUNT(*) AS N FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED GROUP BY STUDY_ID, AGE_BAND, SEX)",
+    "hint": "Recreate DM_DEIDENTIFIED without SITE_ID and with the age bands merged into under 30, 30s, 40s, 50s and 60 and over."
+   },
+   {
+    "id": "gov1_pseudonymised",
+    "label": "No direct identifiers, and every subject ID is a study code",
+    "sql": "SELECT (SELECT COUNT(*) FROM PHARMA_HOL.INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'GOVERNANCE' AND TABLE_NAME = 'DM_DEIDENTIFIED'\n                     AND COLUMN_NAME IN ('BIRTH_DATE', 'RFSTDTC', 'SITE_ID', 'NAME', 'INITIALS')) = 0\n                   AND COUNT_IF(NOT RLIKE(USUBJID, 'SUBJ-[0-9]{5}')) = 0 AND COUNT(*) = 600 AS OK,\n                   COUNT(*) || ' subjects, ' || COUNT_IF(NOT RLIKE(USUBJID, 'SUBJ-[0-9]{5}')) || ' IDs that are not study codes' AS DETAIL\n            FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
+    "hint": "Remove any birth date, visit date, site or name column from DM_DEIDENTIFIED, and keep USUBJID as the study code."
    }
   ],
   "GOV2": [
@@ -778,9 +902,9 @@
   "GOV2": [
    {
     "id": "gov2_prerequisite",
-    "label": "The de-identified subject view is ready",
+    "label": "The de-identified subject table is ready",
     "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
-    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject table, then check again."
    },
    {
     "id": "gov2_partner_prerequisite",
@@ -792,9 +916,9 @@
   "DE1": [
    {
     "id": "de1_prerequisite",
-    "label": "The de-identified subject view is ready",
+    "label": "The de-identified subject table is ready",
     "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
-    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject table, then check again."
    },
    {
     "id": "de1_partner_prerequisite",
@@ -814,9 +938,9 @@
   "DA1": [
    {
     "id": "da1_prerequisite",
-    "label": "The de-identified subject view is ready",
+    "label": "The de-identified subject table is ready",
     "sql": "SELECT COUNT(*) = 600 AS OK, COUNT(*) || ' subjects' AS DETAIL FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED",
-    "hint": "Press **Fast-forward** on this page to build the de-identified subject view, then check again."
+    "hint": "Press **Fast-forward** on this page to build the de-identified subject table, then check again."
    }
   ]
  }
