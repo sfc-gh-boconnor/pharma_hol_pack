@@ -4,7 +4,7 @@
 |---|---|
 | **Persona** | Platform Engineer |
 | **Time** | ~25 min |
-| **Prerequisites** | GOV1, or press **Fast-forward** to run `gov1_deidentified.sql` |
+| **Prerequisites** | P0 (partner setup), and GOV1, or press **Fast-forward** to run `gov1_deidentified.sql` |
 
 ## Business question
 > I need to give a partner least-privilege access to research results, without a Snowflake seat and without exposing individual participants.

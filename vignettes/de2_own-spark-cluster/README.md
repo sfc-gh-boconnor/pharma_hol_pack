@@ -4,7 +4,7 @@
 |---|---|
 | **Persona** | Partner Data Scientist |
 | **Time** | ~30 min |
-| **Prerequisites** | C0 |
+| **Prerequisites** | C0 and P0 (partner setup) |
 
 ## Business question
 > A partner has their own Spark cluster. What exactly do they need to read our governed tables, and what will they see?

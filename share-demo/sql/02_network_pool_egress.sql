@@ -6,6 +6,6 @@ ALTER USER PARTNER_SVC SET NETWORK_POLICY = PARTNER_SVC_POLICY;
 SHOW COMPUTE POOLS LIKE 'PHARMA_PARTNER_POOL';
 CREATE OR REPLACE NETWORK RULE PHARMA_HOL.SHARE_APPS.PARTNER_EGRESS_RULE
   MODE = EGRESS TYPE = HOST_PORT
-  VALUE_LIST = ('sfsehol-test-pharma-iceberg-share-wmdlgi.snowflakecomputing.com:443', 's3.us-west-2.amazonaws.com:443', '*.s3.us-west-2.amazonaws.com:443', '*.s3.amazonaws.com:443', 'sts.us-west-2.amazonaws.com:443');
+  VALUE_LIST = ('{{HORIZON_HOST}}:443', 's3.{{S3_REGION}}.amazonaws.com:443', '*.s3.{{S3_REGION}}.amazonaws.com:443', '*.s3.amazonaws.com:443', 'sts.{{S3_REGION}}.amazonaws.com:443');
 CREATE OR REPLACE EXTERNAL ACCESS INTEGRATION PARTNER_EGRESS_EAI
   ALLOWED_NETWORK_RULES = (PHARMA_HOL.SHARE_APPS.PARTNER_EGRESS_RULE) ENABLED = TRUE;

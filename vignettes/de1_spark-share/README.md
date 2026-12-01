@@ -4,7 +4,7 @@
 |---|---|
 | **Persona** | Partner Data Scientist |
 | **Time** | ~25 min |
-| **Prerequisites** | GOV1, or press **Fast-forward** to run `gov1_deidentified.sql` |
+| **Prerequisites** | P0 (partner setup), and GOV1, or press **Fast-forward** to run `gov1_deidentified.sql` |
 
 ## Business question
 > Before a partner's Spark job reads our tables, I need to know exactly what it will see and the answer it should get.

@@ -4,14 +4,14 @@
 # the token expires on its own date.
 #   partner a (default): user PARTNER_SVC, role PARTNER_READER, secret PARTNER_PAT
 #   partner b:           user PARTNER_COLLAB_SVC, role PARTNER_COLLAB, secret PARTNER_COLLAB_PAT (run sql/06_partner_b.sql first)
-# Usage: share-demo/rotate_partner_pat.sh <days 1-365> [snow connection] [a|b]
+# Usage: share-demo/rotate_partner_pat.sh <days 1-365> <snow connection> [a|b]
 set -euo pipefail
 
 DAYS="${1:-}"
-CONN="${2:-pharma-test-emergency}"
+CONN="${2:-}"
 PARTNER="${3:-a}"
-if ! [[ "$DAYS" =~ ^[0-9]+$ ]] || (( DAYS < 1 || DAYS > 365 )); then
-  echo "Usage: $0 <days 1-365> [snow connection] [a|b]" >&2
+if [[ -z "$CONN" ]] || ! [[ "$DAYS" =~ ^[0-9]+$ ]] || (( DAYS < 1 || DAYS > 365 )); then
+  echo "Usage: $0 <days 1-365> <snow connection> [a|b]" >&2
   exit 1
 fi
 case "$PARTNER" in
@@ -32,7 +32,11 @@ python3 "$(dirname "$0")/write_partner_secret.py" "$WORK/issued.json" "$WORK/sto
 
 snow sql -c "$CONN" --enable-templating NONE -f "$WORK/store.sql" > /dev/null
 
-# the engine reads the PATs when its container starts, so restart it to pick up the new token
-snow sql -c "$CONN" --enable-templating NONE -q "USE ROLE ACCOUNTADMIN; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE SUSPEND; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE RESUME;" > /dev/null
-
-echo "Issued $NAME for $DAYS days as $ROLE_NAME, stored it as PHARMA_HOL.SHARE_APPS.$SECRET, and restarted the partner engine."
+# the engine reads the PATs when its container starts, so restart it to pick up the new token (a first install
+# issues the token before the engine exists, so there is nothing to restart yet)
+if snow sql -c "$CONN" --enable-templating NONE --format json -q "USE ROLE ACCOUNTADMIN; SHOW SERVICES LIKE 'PARTNER_ENGINE' IN SCHEMA PHARMA_HOL.SHARE_APPS" | grep -q '"name": "PARTNER_ENGINE"'; then
+  snow sql -c "$CONN" --enable-templating NONE -q "USE ROLE ACCOUNTADMIN; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE SUSPEND; ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE RESUME;" > /dev/null
+  echo "Issued $NAME for $DAYS days as $ROLE_NAME, stored it as PHARMA_HOL.SHARE_APPS.$SECRET, and restarted the partner engine."
+else
+  echo "Issued $NAME for $DAYS days as $ROLE_NAME, and stored it as PHARMA_HOL.SHARE_APPS.$SECRET."
+fi

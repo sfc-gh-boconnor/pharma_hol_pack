@@ -6,9 +6,9 @@ CREATE SERVICE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE IN COMPUTE POO
 spec:
   containers:
   - name: engine
-    image: /pharma_hol/share_apps/partner_images/partner-engine:v7
+    image: /pharma_hol/share_apps/partner_images/partner-engine:v8
     env:
-      HORIZON_HOST: sfsehol-test-pharma-iceberg-share-wmdlgi.snowflakecomputing.com
+      HORIZON_HOST: {{HORIZON_HOST}}
     secrets:
     - snowflakeSecret: pharma_hol.share_apps.partner_pat
       secretKeyRef: username

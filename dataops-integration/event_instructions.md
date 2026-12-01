@@ -1,15 +1,26 @@
 <div style="font-family:Lato,Arial,sans-serif;background:#11567F;color:#FFFFFF;border-radius:14px;padding:28px 32px;margin:0 0 28px 0;">
   <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#71D3DC;font-weight:700;">Hands-on lab</div>
-  <div style="font-size:28px;font-weight:700;line-height:1.25;margin-top:6px;">Welcome. Today you'll share pharma research data products end to end in Snowflake.</div>
-  <div style="font-size:16px;line-height:1.6;margin-top:12px;color:#E6F4FA;">Your own Snowflake account is ready, with the lab data and your guide set up for you. Everything you need is on this page.</div>
+  <div style="font-size:28px;font-weight:700;line-height:1.25;margin-top:6px;">Welcome. Today you'll share clinical research data with partners outside Snowflake, without losing control of it.</div>
+  <div style="font-size:16px;line-height:1.6;margin-top:12px;color:#E6F4FA;">The study data is stored as Iceberg tables. You'll protect it with masking and row policies, open it to a partner through the Iceberg REST catalogue, read it from Spark the way a partner would, and see every read in the access history. Your own Snowflake account is ready, with the lab data and your guide set up for you.</div>
 </div>
 
 ## Before you start
 
+<div style="font-family:Lato,Arial,sans-serif;border-radius:10px;padding:14px 20px;background:#FFF7E6;border:1px solid #FFB547;font-size:15px;line-height:1.6;color:#1E252B;margin:8px 0 20px 0;">
+  <b>You need on your laptop:</b>
+  <ul style="margin:6px 0 0 0;">
+    <li><b>Docker</b> (Docker Desktop or Colima), installed and running</li>
+    <li><b>Cortex Code Desktop</b></li>
+    <li>the <b>Snowflake CLI</b> (<code>snow</code>)</li>
+  </ul>
+  The first module, <b>P0</b>, builds the partner side of the lab from your laptop, so it can't run without them.
+</div>
+
 <ul style="font-family:Lato,Arial,sans-serif;color:#1E252B;font-size:16px;line-height:1.8;margin:8px 0 24px 0;">
   <li>You'll use <b>two windows</b>: the <b>Lab Companion</b> (your guide) and <b>Snowflake</b> (where you build).</li>
   <li>Each button below opens in its own tab. Drag one into a new window so you can see both side by side.</li>
-  <li>The same login works for both.</li>
+  <li>The same login works for both, and for the <b>partner console</b> you'll open later from the Lab Companion's <b>Playground</b> tab.</li>
+  <li>The partner console acts as an outside partner. It reads your shared tables over the REST catalogue with a partner token, so it only sees what that partner is allowed to see.</li>
   <li>Your password below is your own: it was made for your account only.</li>
 </ul>
 
@@ -44,8 +55,10 @@
   <li><b>In the Lab Companion</b>
     <ul>
       <li>Sign in with the login above.</li>
+      <li>Start with <b>P0</b>: it has you clone the lab repository and run the setup skill in Cortex Code Desktop. GOV2, DE1 and DE2 open once it's done.</li>
       <li>Choose your pathway and follow the steps.</li>
       <li>Press <b>Check my work</b> at the end of each module.</li>
+      <li>Use the <b>Playground</b> tab to make live catalogue calls as a partner and to open the partner console.</li>
     </ul>
   </li>
   <li style="margin-top:10px;"><b>In Snowflake</b>

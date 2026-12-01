@@ -8,11 +8,25 @@ Simulates a research partner reading governed Iceberg tables without a Snowflake
 - `PARTNER_SVC` (service user, role `PARTNER_READER`) reads through the Horizon Iceberg REST catalogue with a programmatic access token (PAT).
 
 ## Build order
-1. `setup/01_seed_synthetic_data.sql` then publish to Iceberg (`setup/02_publish_iceberg.sql`).
-2. `sql/01_governance.sql`, then create a PAT for `PARTNER_SVC` and store it as secret `PHARMA_HOL.SHARE_APPS.PARTNER_PAT` (username and password fields).
-3. `sql/02_network_pool_egress.sql`.
-4. Build and push `engine/` and `ui/` to image repository `PHARMA_HOL.SHARE_APPS.PARTNER_IMAGES`, then `sql/03_services.sql`.
-5. `external_client/partner_query.py` runs the same read from a laptop.
+Run the skill `/pharma-partner-setup` in Cortex Code Desktop (module P0), or the script it runs:
+
+```bash
+bash share-demo/install_partner_side.sh <connection> [--days 1-365] [--rotate]
+```
+
+- It needs Docker on your machine and a connection that can use ACCOUNTADMIN, after the base lab is READY.
+- It reads the account's host, S3 region and image registry from the account, so the SQL files hold `{{HORIZON_HOST}}` and `{{S3_REGION}}` placeholders. Run them through the script, not directly.
+- Running it again keeps what exists. It rebuilds an image only if its tag is missing, and issues a token only if the current one expires within a day (or with `--rotate`).
+
+What it runs, in order:
+1. `sql/01_governance.sql`: partner A's role, service user and the image repository. The base lab owns the policies.
+2. `sql/02_network_pool_egress.sql`: the compute pool, the network policy and the egress.
+3. Builds and pushes `engine/` (`partner-engine:v8`) and `ui/` (`partner-ui:v4`) to `PHARMA_HOL.SHARE_APPS.PARTNER_IMAGES`.
+4. `rotate_partner_pat.sh` for partner A, then `sql/03_services.sql` and `sql/03b_engine_catalog.sql`.
+5. `sql/06_partner_b.sql`, partner B's token, then `sql/06b_engine_partner_b.sql`.
+6. `sql/05_console_link.sql` once both services are running, then a catalogue test.
+
+`external_client/partner_query.py` runs the same read from a laptop.
 
 ## Observed results (test account, 2026-11-30)
 - Spark 3.5 with Iceberg 1.11 in SPCS returns `BIRTH_DATE` as NULL and 1,257 of 1,800 `BIOSAMPLE` rows: policies are enforced for the partner.

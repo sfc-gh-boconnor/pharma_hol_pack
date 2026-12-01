@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Onboard a new research partner: a role with only the tables you choose, a service user, a token with the lifetime you
 # choose, and an access pack to send them. The token is written to a local file readable only by you; it is never printed.
-# Usage: share-demo/onboard_partner.sh <PARTNER_KEY> <days 1-365> <TABLE,TABLE,...> [snow connection] [output folder]
-# Example: share-demo/onboard_partner.sh CRO_NOVA101 30 STUDY,SITE,AE
+# Usage: share-demo/onboard_partner.sh <PARTNER_KEY> <days 1-365> <TABLE,TABLE,...> <snow connection> [output folder]
+# Example: share-demo/onboard_partner.sh CRO_NOVA101 30 STUDY,SITE,AE my_connection
 set -euo pipefail
 
 KEY="${1:-}"
 DAYS="${2:-}"
 TABLES="${3:-}"
-CONN="${4:-pharma-test-emergency}"
+CONN="${4:-}"
 OUT="${5:-$HOME/partner-packs/${KEY}-$(date -u +%Y%m%d)}"
 ALLOWED=" STUDY SITE DM EX AE LB BIOSAMPLE "
 
-usage() { echo "Usage: $0 <PARTNER_KEY> <days 1-365> <TABLE,TABLE,...> [snow connection] [output folder]" >&2; exit 1; }
+usage() { echo "Usage: $0 <PARTNER_KEY> <days 1-365> <TABLE,TABLE,...> <snow connection> [output folder]" >&2; exit 1; }
+[[ -n "$CONN" ]] || usage
 [[ "$KEY" =~ ^[A-Z][A-Z0-9_]{1,30}$ ]] || usage
 [[ "$DAYS" =~ ^[0-9]+$ ]] && (( DAYS >= 1 && DAYS <= 365 )) || usage
 [[ -n "$TABLES" ]] || usage

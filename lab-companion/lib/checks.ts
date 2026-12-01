@@ -29,7 +29,23 @@ const rows = (fqn: string, min = 1) =>
 const show = (showSql: string, what: string) =>
   `${showSql} ->> SELECT COUNT(*) > 0 AS OK, IFF(COUNT(*) > 0, '${what} found', '${what} not found') AS DETAIL FROM $1`
 
+// P0's result: the engine exchanges partner A's token and gets the catalogue config, the token has time left, and
+// the console's address is recorded. The function fails if the engine was never installed, which counts as not ready.
+const PARTNER_READY_SQL = `SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200
+         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()
+         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,
+       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '
+         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL`
+
 export const CHECKS: Record<string, Check[]> = {
+  P0: [
+    {
+      id: "p0_partner_ready",
+      label: "The partner engine reaches the catalogue with a valid token",
+      sql: PARTNER_READY_SQL,
+      hint: "Run `/pharma-partner-setup` in Cortex Code Desktop and wait for \"Partner side ready\", then check again.",
+    },
+  ],
   C0: [
     {
       id: "c0_sources_published",
@@ -112,9 +128,17 @@ const deidentifiedReady = (id: string): Check => ({
   hint: "Press **Fast-forward** on this page to build the de-identified subject view, then check again.",
 })
 
+const partnerReady = (id: string): Check => ({
+  id,
+  label: "The partner side is set up (P0)",
+  sql: PARTNER_READY_SQL,
+  hint: "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop.",
+})
+
 export const PREREQS: Record<string, Check[]> = {
   C1: [CHECKS.C0[0]],
-  GOV2: [deidentifiedReady("gov2_prerequisite")],
-  DE1: [deidentifiedReady("de1_prerequisite")],
+  GOV2: [deidentifiedReady("gov2_prerequisite"), partnerReady("gov2_partner_prerequisite")],
+  DE1: [deidentifiedReady("de1_prerequisite"), partnerReady("de1_partner_prerequisite")],
+  DE2: [partnerReady("de2_partner_prerequisite")],
   DA1: [deidentifiedReady("da1_prerequisite")],
 }
