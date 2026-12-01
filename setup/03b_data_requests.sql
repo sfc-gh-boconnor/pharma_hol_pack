@@ -58,11 +58,18 @@ CREATE TABLE IF NOT EXISTS PHARMA_HOL.LAB.DATA_REQUESTS (
     DAYS             NUMBER,
     EXPIRES_AT       TIMESTAMP_LTZ
 );
+-- each rule check the request passed through, in order (the Requests page draws it as a path through the rules)
+EXECUTE IMMEDIATE $$ BEGIN ALTER TABLE PHARMA_HOL.LAB.DATA_REQUESTS ADD COLUMN RULE_TRACE VARIANT; EXCEPTION WHEN OTHER THEN NULL; END; $$;
+EXECUTE IMMEDIATE $$ BEGIN ALTER TABLE PHARMA_HOL.LAB.DATA_REQUESTS ADD COLUMN REVISED_BY VARCHAR; EXCEPTION WHEN OTHER THEN NULL; END; $$;
 GRANT SELECT ON TABLE PHARMA_HOL.LAB.DATA_REQUESTS TO ROLE HOL_PARTICIPANT;
 GRANT SELECT ON TABLE PHARMA_HOL.LAB.REQUEST_RULES TO ROLE HOL_PARTICIPANT;
 
 -- Submit and evaluate: question -> spec (AI) -> rules and coarsening -> preview. Returns the request as JSON.
-CREATE OR REPLACE PROCEDURE PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(PARTNER_ROLE VARCHAR, CHANNEL VARCHAR, QUESTION VARCHAR)
+-- A steward can also revise a request: pass the request id and a spec chosen from the catalogue (no AI), and the
+-- same rules run again on that request.
+DROP PROCEDURE IF EXISTS PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(VARCHAR, VARCHAR, VARCHAR);
+CREATE OR REPLACE PROCEDURE PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(PARTNER_ROLE VARCHAR, CHANNEL VARCHAR, QUESTION VARCHAR,
+    SPEC VARIANT DEFAULT NULL, REVISE_ID NUMBER DEFAULT NULL)
 RETURNS VARIANT
 LANGUAGE PYTHON
 RUNTIME_VERSION = '3.11'
@@ -119,11 +126,21 @@ def build(measure, dims, age_level, study, min_group, with_value=True):
     return " ".join(p for p in [SUBJECTS, "SELECT", ", ".join(select), "FROM s", join, where, group, having, order] if p)
 
 
-def submit(session, partner_role, channel, question):
+def submit(session, partner_role, channel, question, steward_spec=None, revise_id=None):
     rules = session.sql("SELECT PARTNER_LABEL, ALLOWED_MEASURES, ALLOWED_BREAKDOWNS, MIN_GROUP FROM PHARMA_HOL.LAB.REQUEST_RULES "
                         "WHERE PARTNER_ROLE = ?", params=[partner_role]).collect()
     if not rules:
         return {"error": f"No request rules for {partner_role}"}
+    if revise_id is not None:
+        old = session.sql("SELECT QUESTION, CHANNEL, STATUS FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE REQUEST_ID = ? AND PARTNER_ROLE = ?",
+                          params=[int(revise_id), partner_role]).collect()
+        if not old:
+            return {"error": f"No request {revise_id} for {partner_role}"}
+        if old[0]["STATUS"] not in ("PENDING_APPROVAL", "CANNOT_ANSWER"):
+            return {"error": f"Request {revise_id} is {old[0]['STATUS']}; only open requests can be revised"}
+        if steward_spec is None:
+            return {"error": "A revision needs a spec"}
+        question, channel = old[0]["QUESTION"], old[0]["CHANNEL"]
     if channel not in ("portal", "phone"):
         return {"error": "Channel must be portal or phone"}
     question = (question or "").strip()[:1000]
@@ -134,24 +151,32 @@ def submit(session, partner_role, channel, question):
     allowed_d = json.loads(r["ALLOWED_BREAKDOWNS"])
     min_group = int(r["MIN_GROUP"])
     studies = [row["STUDY_ID"] for row in session.sql("SELECT STUDY_ID FROM PHARMA_HOL.RAW_DATA.STUDY ORDER BY 1").collect()]
+    trace = []   # one entry per rule check: {step, result: pass|change|stop, detail}
 
-    # 1. what the AI understood, chosen from the catalogue only
-    catalogue = "; ".join(f"{k} = {v}" for k, v in MEASURE_TEXT.items())
-    prompt = ("You turn a research partner's question about clinical trial data into a request spec. "
-              f"Measures: {catalogue}. If the question asks for anything else (individual records, names, dates, "
-              "free-text fields), use measure 'unsupported'. Breakdowns: STUDY_ID, ARM (treatment arm), SEX, AGE_BAND, "
-              "SITE_ID (trial site), AESEV (adverse event severity), VISIT (lab visit). "
-              f"Studies: {', '.join(studies)}, or ALL if no study is named. purpose: one short sentence. "
-              f"Question: {question}")
-    schema = {"type": "object", "properties": {
-        "measure": {"type": "string", "enum": list(MEASURES) + ["unsupported"]},
-        "breakdowns": {"type": "array", "items": {"type": "string", "enum": ORDER}},
-        "study_id": {"type": "string", "enum": studies + ["ALL"]},
-        "purpose": {"type": "string"}},
-        "required": ["measure", "breakdowns", "study_id", "purpose"]}
-    raw = session.sql("SELECT AI_COMPLETE(model => ?, prompt => ?, response_format => PARSE_JSON(?)) AS R",
-                      params=[MODEL, prompt, json.dumps({"type": "json", "schema": schema})]).collect()[0]["R"]
-    spec = json.loads(raw) if isinstance(raw, str) else raw
+    if steward_spec is not None:
+        # 1. a steward chose the spec from the catalogue; no AI
+        spec = json.loads(steward_spec) if isinstance(steward_spec, str) else dict(steward_spec)
+        spec.setdefault("purpose", "Revised by the data steward")
+        trace.append({"step": "understand", "result": "change", "detail": "Spec chosen by the data steward from the catalogue."})
+    else:
+        # 1. what the AI understood, chosen from the catalogue only
+        catalogue = "; ".join(f"{k} = {v}" for k, v in MEASURE_TEXT.items())
+        prompt = ("You turn a research partner's question about clinical trial data into a request spec. "
+                  f"Measures: {catalogue}. If the question asks for anything else (individual records, names, dates, "
+                  "free-text fields), use measure 'unsupported'. Breakdowns: STUDY_ID, ARM (treatment arm), SEX, AGE_BAND, "
+                  "SITE_ID (trial site), AESEV (adverse event severity), VISIT (lab visit). "
+                  f"Studies: {', '.join(studies)}, or ALL if no study is named. purpose: one short sentence. "
+                  f"Question: {question}")
+        schema = {"type": "object", "properties": {
+            "measure": {"type": "string", "enum": list(MEASURES) + ["unsupported"]},
+            "breakdowns": {"type": "array", "items": {"type": "string", "enum": ORDER}},
+            "study_id": {"type": "string", "enum": studies + ["ALL"]},
+            "purpose": {"type": "string"}},
+            "required": ["measure", "breakdowns", "study_id", "purpose"]}
+        raw = session.sql("SELECT AI_COMPLETE(model => ?, prompt => ?, response_format => PARSE_JSON(?)) AS R",
+                          params=[MODEL, prompt, json.dumps({"type": "json", "schema": schema})]).collect()[0]["R"]
+        spec = json.loads(raw) if isinstance(raw, str) else raw
+        trace.append({"step": "understand", "result": "pass", "detail": f"AI read the question as {spec.get('measure')}."})
     measure, study = spec.get("measure"), spec.get("study_id", "ALL")
     asked = [d for d in ORDER if d in (spec.get("breakdowns") or [])]
 
@@ -159,20 +184,31 @@ def submit(session, partner_role, channel, question):
     if measure not in MEASURES or study not in studies + ["ALL"]:
         status = "CANNOT_ANSWER"
         notes.append("The question asks for something outside the request catalogue (counts and means by approved breakdowns only).")
+        trace.append({"step": "catalogue", "result": "stop", "detail": "Not a catalogue measure: no row-level data, names or dates."})
     elif measure not in allowed_m:
         status = "CANNOT_ANSWER"
         notes.append(f"{MEASURE_TEXT[measure]} is not allowed for this partner.")
+        trace.append({"step": "catalogue", "result": "pass", "detail": MEASURE_TEXT[measure]})
+        trace.append({"step": "measure", "result": "stop", "detail": f"{measure} is not in this partner's allowed measures."})
     else:
+        trace.append({"step": "catalogue", "result": "pass", "detail": MEASURE_TEXT[measure]})
+        trace.append({"step": "measure", "result": "pass", "detail": f"{measure} is allowed for this partner."})
         # 2. the rules: drop what this partner or this measure can't have
+        dropped_partner, dropped_fit = [], []
         for d in asked:
             if d not in allowed_d:
-                notes.append(f"{d} removed: not allowed for this partner.")
+                dropped_partner.append(d); notes.append(f"{d} removed: not allowed for this partner.")
             elif d in ONLY_WITH and measure not in ONLY_WITH[d]:
-                notes.append(f"{d} removed: it doesn't apply to {MEASURE_TEXT[measure]}.")
+                dropped_fit.append(d); notes.append(f"{d} removed: it doesn't apply to {MEASURE_TEXT[measure]}.")
             else:
                 dims.append(d)
+        trace.append({"step": "breakdowns", "result": "change" if dropped_partner else "pass",
+                      "detail": f"Removed {', '.join(dropped_partner)}." if dropped_partner else "All asked breakdowns are allowed."})
+        trace.append({"step": "fit", "result": "change" if dropped_fit else "pass",
+                      "detail": f"Removed {', '.join(dropped_fit)}." if dropped_fit else "Every breakdown applies to the measure."})
         age_level = "decade" if "AGE_BAND" in dims else "none"
         # 3. coarsen until every group holds at least min_group subjects
+        coarsened = []
         while True:
             check = build(measure, dims, age_level, study, min_group, with_value=False)
             stats = session.sql(f"SELECT MIN(K) AS MN, COUNT_IF(K < {min_group}) AS SMALL, COUNT(*) AS N FROM ({check})").collect()[0]
@@ -180,41 +216,57 @@ def submit(session, partner_role, channel, question):
             if smallest is not None and smallest >= min_group:
                 break
             if "AGE_BAND" in dims and age_level == "decade":
-                age_level = "wide"; notes.append(f"Age band widened to under 30, 30s, 40s, 50s, 60 and over: {small} groups had fewer than {min_group} subjects.")
+                age_level = "wide"; msg = "Age band widened to under 30, 30s, 40s, 50s, 60 and over"
             elif "SITE_ID" in dims:
-                dims.remove("SITE_ID"); notes.append(f"Site removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("SITE_ID"); msg = "Site removed"
             elif "VISIT" in dims:
-                dims.remove("VISIT"); notes.append(f"Visit removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("VISIT"); msg = "Visit removed"
             elif "AGE_BAND" in dims:
-                dims.remove("AGE_BAND"); age_level = "none"; notes.append(f"Age band removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("AGE_BAND"); age_level = "none"; msg = "Age band removed"
             elif "SEX" in dims:
-                dims.remove("SEX"); notes.append(f"Sex removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("SEX"); msg = "Sex removed"
             elif "AESEV" in dims:
-                dims.remove("AESEV"); notes.append(f"Severity removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("AESEV"); msg = "Severity removed"
             elif "ARM" in dims:
-                dims.remove("ARM"); notes.append(f"Arm removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("ARM"); msg = "Arm removed"
             elif "STUDY_ID" in dims:
-                dims.remove("STUDY_ID"); notes.append(f"Study breakdown removed: {small} groups had fewer than {min_group} subjects.")
+                dims.remove("STUDY_ID"); msg = "Study breakdown removed"
             else:
                 status = "CANNOT_ANSWER"
                 notes.append(f"Even the total covers fewer than {min_group} subjects, so it can't be shared safely.")
+                trace.append({"step": "small", "result": "stop", "detail": f"Even the total has fewer than {min_group} subjects."})
                 break
+            notes.append(f"{msg}: {small} groups had fewer than {min_group} subjects.")
+            coarsened.append(f"{msg} ({small} small groups)")
         if status == "PENDING_APPROVAL":
+            trace.append({"step": "small", "result": "change" if coarsened else "pass",
+                          "detail": "; ".join(coarsened) if coarsened else f"Every group holds at least {min_group} subjects."})
             if not notes:
                 notes.append(f"No changes needed: every group holds at least {min_group} subjects.")
             sql = build(measure, dims, age_level, study, min_group)
             preview = [r.as_dict() for r in session.sql(f"SELECT * FROM ({sql}) LIMIT 20").collect()]
+            trace.append({"step": "approval", "result": "pass", "detail": f"{groups} groups, smallest {smallest}. Waiting for a steward."})
 
-    # readable ids (1, 2, 3) for the lab; a sequence caches ahead and jumps by 100
-    rid = session.sql("SELECT COALESCE(MAX(REQUEST_ID), 0) + 1 AS ID FROM PHARMA_HOL.LAB.DATA_REQUESTS").collect()[0]["ID"]
-    session.sql(
-        "INSERT INTO PHARMA_HOL.LAB.DATA_REQUESTS (REQUEST_ID, PARTNER_ROLE, CHANNEL, QUESTION, LOGGED_BY, SUBMITTED_AT, SPEC, "
-        "FINAL_BREAKDOWNS, AGE_LEVEL, RULE_NOTES, SMALLEST_GROUP, GROUPS_RETURNED, PREVIEW, BUILD_SQL, STATUS) "
-        "SELECT ?, ?, ?, ?, CURRENT_USER(), CURRENT_TIMESTAMP(), PARSE_JSON(?), PARSE_JSON(?), ?, PARSE_JSON(?), TRY_TO_NUMBER(?), ?, PARSE_JSON(?), ?, ?",
-        params=[rid, partner_role, channel, question, json.dumps(spec), json.dumps(dims), age_level, json.dumps(notes),
-                "" if smallest is None else str(smallest), groups, json.dumps(preview, default=str), sql, status]).collect()
+    vals = [json.dumps(spec), json.dumps(dims), age_level, json.dumps(notes), "" if smallest is None else str(smallest), groups,
+            json.dumps(preview, default=str), sql, status, json.dumps(trace)]
+    if revise_id is not None:
+        rid = int(revise_id)
+        session.sql(
+            "UPDATE PHARMA_HOL.LAB.DATA_REQUESTS SET SPEC = PARSE_JSON(?), FINAL_BREAKDOWNS = PARSE_JSON(?), AGE_LEVEL = ?, "
+            "RULE_NOTES = PARSE_JSON(?), SMALLEST_GROUP = TRY_TO_NUMBER(?), GROUPS_RETURNED = ?, PREVIEW = PARSE_JSON(?), "
+            "BUILD_SQL = ?, STATUS = ?, RULE_TRACE = PARSE_JSON(?), REVISED_BY = CURRENT_USER() WHERE REQUEST_ID = ?",
+            params=vals + [rid]).collect()
+    else:
+        # readable ids (1, 2, 3) for the lab; a sequence caches ahead and jumps by 100
+        rid = session.sql("SELECT COALESCE(MAX(REQUEST_ID), 0) + 1 AS ID FROM PHARMA_HOL.LAB.DATA_REQUESTS").collect()[0]["ID"]
+        session.sql(
+            "INSERT INTO PHARMA_HOL.LAB.DATA_REQUESTS (REQUEST_ID, PARTNER_ROLE, CHANNEL, QUESTION, LOGGED_BY, SUBMITTED_AT, SPEC, "
+            "FINAL_BREAKDOWNS, AGE_LEVEL, RULE_NOTES, SMALLEST_GROUP, GROUPS_RETURNED, PREVIEW, BUILD_SQL, STATUS, RULE_TRACE) "
+            "SELECT ?, ?, ?, ?, CURRENT_USER(), CURRENT_TIMESTAMP(), PARSE_JSON(?), PARSE_JSON(?), ?, PARSE_JSON(?), "
+            "TRY_TO_NUMBER(?), ?, PARSE_JSON(?), ?, ?, PARSE_JSON(?)",
+            params=[rid, partner_role, channel, question] + vals).collect()
     return {"request_id": rid, "status": status, "spec": spec, "breakdowns": dims, "age_level": age_level,
-            "notes": notes, "smallest_group": smallest, "groups": groups, "preview": preview[:5]}
+            "notes": notes, "smallest_group": smallest, "groups": groups, "preview": preview[:5], "trace": trace}
 $$;
 
 -- Approve (creates the dynamic Iceberg table and grants it to the partner role), reject, or revoke a request.
@@ -356,6 +408,6 @@ END;
 $$;
 
 -- In the lab the attendee plays the data steward, so HOL_PARTICIPANT may submit, log, approve, reject and revoke.
-GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(VARCHAR, VARCHAR, VARCHAR) TO ROLE HOL_PARTICIPANT;
+GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(VARCHAR, VARCHAR, VARCHAR, VARIANT, NUMBER) TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.DECIDE_DATA_REQUEST(NUMBER, VARCHAR, NUMBER, VARCHAR) TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.EXPIRE_DATA_REQUESTS() TO ROLE HOL_PARTICIPANT;

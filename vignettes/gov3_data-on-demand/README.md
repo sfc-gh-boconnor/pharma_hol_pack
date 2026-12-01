@@ -12,6 +12,7 @@
 ## What you'll build
 - An approved partner request, shared as a dynamic Iceberg table in `PHARMA_HOL.PARTNER_PRODUCTS` that only the partner's role can read, until it expires.
 - A rejected phone request with the reason recorded.
+- A phone request the rules couldn't answer, revised by you into one they can.
 
 ## Steps
 ### See how a request is answered
@@ -23,6 +24,14 @@ Media: gov3_request_flow.html | From a partner's question to an expiring Iceberg
 - **A person approves:** nothing is shared until a data steward approves it, for a set number of days.
 - **One table, one partner:** each approved answer is its own Iceberg table, granted only to that partner's role.
 Expect: you can say who asks, who decides, and what the partner receives.
+
+### Read the rules
+Where: the **Requests** page, **Rules** tab
+The rules are data, one row per partner in `PHARMA_HOL.LAB.REQUEST_RULES`. Every request runs through the same seven checks in order.
+1. Open **Requests** in the top bar, then the **Rules** tab.
+2. Compare **Partner A** and **Partner B**: which breakdowns does each one have?
+3. Pick each partner in the table and read the flow on the right.
+Expect: partner A can't break down by `SITE_ID`, partner B can, and both need at least 5 subjects in every group.
 
 ### Ask a question as the partner
 Where: the partner console, opened from the **Playground** tab
@@ -40,7 +49,8 @@ You see everything the partner asked and everything the rules did, before anythi
 1. Open **Requests** in the top bar.
 2. Pick the request you just sent.
 3. Read **What the AI understood**, then **What the rules allow**.
-4. Read the **Preview** of what the partner would receive.
+4. Read **Path through the rules**: green passed, amber changed, red stopped.
+5. Read the **Preview** of what the partner would receive.
 - Compare the breakdowns asked for with the breakdowns allowed. Each change has a reason, with the number of groups that were too small.
 Expect: fewer breakdowns than asked for, and a smallest group of at least 5.
 
@@ -64,6 +74,15 @@ Not every question arrives through a portal. A phone request goes through the sa
 4. Read what the rules did, then type a reason such as `Birth dates and site-level data are never shared` and press **Reject**.
 Expect: **Can't be answered safely**, because birth dates aren't in the request catalogue, and the rejection recorded with your reason.
 Check: gov3_request_rejected
+
+### Revise a request the rules couldn't answer
+Where: the **Requests** page
+A request the rules stop can't be approved as asked. After a call back to the partner, a steward can rewrite it into something the rules can answer. The rules run again; the steward can't skip them.
+1. Log a phone request for **Partner B**: `Can we have a list of the anonymous samples and their results?`
+2. Open it. The path stops in red at **In the catalogue?**, because it asks for row-level data.
+3. In **Revise and re-check**, choose **Samples consented for sharing**, tick `STUDY_ID`, `ARM` and `SITE_ID`, and press **Re-check with the rules**.
+4. Read the new path, then press **Approve and share**.
+Expect: the request moves to **Waiting for you**, with site removed because too many groups were small, then **Approved**.
 
 ### See the partner's read in the access history
 Where: the **Executive demo** tab, stop **Who read what**

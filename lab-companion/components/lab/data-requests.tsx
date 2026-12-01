@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Phone, RotateCcw, X } from "lucide-react"
+import { ArrowDown, Check, Pencil, Phone, RotateCcw, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,8 +14,37 @@ type Request = {
   FINAL_BREAKDOWNS: string[] | null; AGE_LEVEL: string | null; RULE_NOTES: string[] | null; SMALLEST_GROUP: number | null
   GROUPS_RETURNED: number | null; PREVIEW: Record<string, unknown>[] | null; STATUS: string; TABLE_NAME: string | null
   DECIDED_BY: string | null; DECIDED_AT: string | null; DECISION_REASON: string | null; DAYS: number | null
-  EXPIRES_AT: string | null; MAX_DAYS: number | null
+  EXPIRES_AT: string | null; MAX_DAYS: number | null; RULE_TRACE: Trace[] | null; REVISED_BY: string | null
 }
+type Trace = { step: string; result: "pass" | "change" | "stop"; detail: string }
+type Rule = { PARTNER_ROLE: string; PARTNER_LABEL: string; ALLOWED_MEASURES: string[]; ALLOWED_BREAKDOWNS: string[]; MIN_GROUP: number; MAX_DAYS: number }
+type Data = { requests: Request[]; rules: Rule[]; studies: string[] }
+
+const MEASURE_LABEL: Record<string, string> = {
+  subjects: "Subjects", ae_events: "Adverse events", ae_subjects: "Subjects with an adverse event",
+  mean_alt: "Mean ALT (liver test)", consented_samples: "Samples consented for sharing",
+}
+const ALL_BREAKDOWNS = ["STUDY_ID", "ARM", "SEX", "AGE_BAND", "SITE_ID", "AESEV", "VISIT"]
+const ONLY_WITH: Record<string, string[]> = { AESEV: ["ae_events", "ae_subjects"], VISIT: ["mean_alt"] }
+
+/** The rules engine, in the order SUBMIT_DATA_REQUEST runs it. `rule` describes the check for one partner. */
+const FLOW: { step: string; title: string; rule: (r?: Rule) => string }[] = [
+  { step: "understand", title: "Understand the question", rule: () => "AI maps plain English to a measure, breakdowns and a study, chosen from the catalogue only. A steward can revise it." },
+  { step: "catalogue", title: "In the catalogue?", rule: () => "Counts and means only. Names, dates, free text and row-level records stop here." },
+  { step: "measure", title: "Measure allowed?", rule: (r) => r ? `Allowed: ${r.ALLOWED_MEASURES.map((m) => MEASURE_LABEL[m] ?? m).join(", ")}.` : "Each partner has a list of allowed measures." },
+  { step: "breakdowns", title: "Breakdowns allowed?", rule: (r) => r ? `Allowed: ${r.ALLOWED_BREAKDOWNS.join(", ")}. Anything else is removed.` : "Breakdowns the partner can't have are removed." },
+  { step: "fit", title: "Breakdowns fit the measure?", rule: () => "Severity only with adverse events; visit only with ALT. Others are removed." },
+  { step: "small", title: "Small numbers", rule: (r) => `Every group needs at least ${r?.MIN_GROUP ?? 5} subjects. If not: widen age bands, then remove site, visit, age, sex, severity, arm, study in turn.` },
+  { step: "approval", title: "Steward approval", rule: (r) => `A person approves or rejects. Approved answers become a dynamic Iceberg table for up to ${r?.MAX_DAYS ?? 30} days.` },
+]
+const TONE: Record<string, string> = {
+  pass: "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40",
+  change: "border-amber-500 bg-amber-50 dark:bg-amber-950/40",
+  stop: "border-red-500 bg-red-50 dark:bg-red-950/40",
+  idle: "border-border bg-card",
+  skipped: "border-dashed border-border bg-muted/40 text-muted-foreground",
+}
+const RESULT_TEXT: Record<string, string> = { pass: "Passed", change: "Changed", stop: "Stopped", skipped: "Not reached" }
 
 const STATUS: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
   PENDING_APPROVAL: { label: "Waiting for you", variant: "default" },
@@ -48,7 +77,75 @@ function Preview({ rows }: { rows: Record<string, unknown>[] }) {
   )
 }
 
-function Detail({ r, onDone }: { r: Request; onDone: () => void }) {
+/** The rules as a flow. With a trace, each box shows what happened to that request; without one, the rule itself. */
+function RuleFlow({ rule, trace }: { rule?: Rule; trace?: Trace[] | null }) {
+  const byStep = new Map((trace ?? []).map((t) => [t.step, t]))
+  const stopped = trace?.some((t) => t.result === "stop")
+  return (
+    <ol className="space-y-1">
+      {FLOW.map((f, i) => {
+        const t = byStep.get(f.step)
+        const state = !trace ? "idle" : t ? t.result : stopped ? "skipped" : "idle"
+        return (
+          <li key={f.step}>
+            {i > 0 && <ArrowDown className={`mx-auto size-4 ${state === "skipped" ? "text-muted-foreground/40" : "text-muted-foreground"}`} aria-hidden />}
+            <div className={`rounded-md border-2 px-3 py-2 text-sm ${TONE[state]}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">{i + 1}. {f.title}</span>
+                {trace && <span className="text-xs font-medium">{RESULT_TEXT[state] ?? ""}</span>}
+              </div>
+              <p className="text-xs">{t ? t.detail : f.rule(rule)}</p>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function ReviseForm({ r, rule, studies, onDone }: { r: Request; rule?: Rule; studies: string[]; onDone: () => void }) {
+  const spec = r.SPEC ?? {}
+  const allowedM = rule?.ALLOWED_MEASURES ?? Object.keys(MEASURE_LABEL)
+  const [measure, setMeasure] = React.useState(spec.measure && allowedM.includes(spec.measure) ? spec.measure : allowedM[0])
+  const [dims, setDims] = React.useState<string[]>((spec.breakdowns ?? []).filter((b) => ALL_BREAKDOWNS.includes(b)))
+  const [study, setStudy] = React.useState(spec.study_id && studies.includes(spec.study_id) ? spec.study_id : "ALL")
+  const [busy, setBusy] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const usable = (b: string) => (rule?.ALLOWED_BREAKDOWNS ?? ALL_BREAKDOWNS).includes(b) && (!ONLY_WITH[b] || ONLY_WITH[b].includes(measure))
+  async function run() {
+    setBusy(true); setError(null)
+    try { await post({ action: "revise", id: r.REQUEST_ID, measure, breakdowns: dims.filter(usable), study }); onDone() }
+    catch (e) { setError(e instanceof Error ? e.message : "Failed") }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="space-y-2 rounded-md border p-3">
+      <p className="text-sm font-semibold">Revise and re-check</p>
+      <p className="text-xs text-muted-foreground">Turn the question into something the rules can answer, for example after a call back to the partner. Only this partner&apos;s allowed options are shown; the rules run again.</p>
+      <div className="flex flex-wrap gap-2">
+        <select className="rounded-md border px-2 py-1 text-sm" value={measure} onChange={(e) => setMeasure(e.target.value)}>
+          {allowedM.map((m) => <option key={m} value={m}>{MEASURE_LABEL[m] ?? m}</option>)}
+        </select>
+        <select className="rounded-md border px-2 py-1 text-sm" value={study} onChange={(e) => setStudy(e.target.value)}>
+          <option value="ALL">All studies</option>
+          {studies.map((st) => <option key={st} value={st}>{st}</option>)}
+        </select>
+      </div>
+      <div className="flex flex-wrap gap-3 text-sm">
+        {ALL_BREAKDOWNS.filter(usable).map((b) => (
+          <label key={b} className="flex items-center gap-1">
+            <input type="checkbox" checked={dims.includes(b)} onChange={(e) => setDims(e.target.checked ? [...dims, b] : dims.filter((x) => x !== b))} />
+            <code>{b}</code>
+          </label>
+        ))}
+      </div>
+      <Button size="sm" variant="secondary" onClick={run} disabled={busy}><Pencil className="size-4" /> {busy ? "Checking the rules..." : "Re-check with the rules"}</Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  )
+}
+
+function Detail({ r, rule, studies, onDone }: { r: Request; rule?: Rule; studies: string[]; onDone: () => void }) {
   const [days, setDays] = React.useState(7)
   const [reason, setReason] = React.useState("")
   const [busy, setBusy] = React.useState(false)
@@ -75,7 +172,7 @@ function Detail({ r, onDone }: { r: Request; onDone: () => void }) {
       <CardContent className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1 text-sm">
-            <p className="font-semibold">What the AI understood</p>
+            <p className="font-semibold">{r.REVISED_BY ? `Revised by ${r.REVISED_BY}` : "What the AI understood"}</p>
             <p>Measure: <code>{spec.measure ?? "-"}</code>{spec.study_id ? <> in <code>{spec.study_id}</code></> : null}</p>
             <p>Asked to break down by: {(spec.breakdowns ?? []).length ? (spec.breakdowns ?? []).map((b) => <code key={b} className="mr-1">{b}</code>) : "nothing"}</p>
             {spec.purpose && <p className="text-muted-foreground">{spec.purpose}</p>}
@@ -87,6 +184,12 @@ function Detail({ r, onDone }: { r: Request; onDone: () => void }) {
             <ul className="list-disc space-y-0.5 pl-5">{(r.RULE_NOTES ?? []).map((n, i) => <li key={i}>{n}</li>)}</ul>
           </div>
         </div>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold">Path through the rules</p>
+          {r.RULE_TRACE ? <RuleFlow rule={rule} trace={r.RULE_TRACE} /> : <p className="text-sm text-muted-foreground">This request was checked before the rule path was recorded. Revise it to see the path.</p>}
+        </div>
+        {r.STATUS === "CANNOT_ANSWER" && <p className="text-sm">The rules can&apos;t answer this as asked, so it can&apos;t be approved yet. Revise it below into something they can answer, or reject it.</p>}
+        {(r.STATUS === "PENDING_APPROVAL" || r.STATUS === "CANNOT_ANSWER") && <ReviseForm key={JSON.stringify(r.SPEC)} r={r} rule={rule} studies={studies} onDone={onDone} />}
         {r.PREVIEW && r.PREVIEW.length > 0 && <div className="space-y-1"><p className="text-sm font-semibold">Preview of what the partner would receive</p><Preview rows={r.PREVIEW} /></div>}
         {r.STATUS === "APPROVED" && <p className="text-sm">Shared as <code>{r.TABLE_NAME}</code> until {r.EXPIRES_AT}. The partner reads it through the Iceberg REST catalogue.</p>}
         {r.DECISION_REASON && r.STATUS !== "PENDING_APPROVAL" && <p className="text-sm text-muted-foreground">{r.DECIDED_BY ? `${r.DECIDED_BY}: ` : ""}{r.DECISION_REASON}</p>}
@@ -149,14 +252,35 @@ function PhoneForm({ onDone }: { onDone: (id: number) => void }) {
 export function DataRequests() {
   const qc = useQueryClient()
   const [selected, setSelected] = React.useState<number | null>(null)
-  const q = useQuery<Request[]>({
+  const [tab, setTab] = React.useState<"queue" | "rules">("queue")
+  const q = useQuery<Data>({
     queryKey: ["data-requests"], refetchInterval: 20000,
     queryFn: async () => { const r = await fetch("/api/requests"); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Failed"); return j },
   })
   const refresh = () => qc.invalidateQueries({ queryKey: ["data-requests"] })
-  const rows = q.data ?? []
+  const rows = q.data?.requests ?? []
+  const rules = q.data?.rules ?? []
+  const studies = q.data?.studies ?? []
+  const ruleFor = (role: string) => rules.find((x) => x.PARTNER_ROLE === role)
   const current = rows.find((r) => r.REQUEST_ID === selected) ?? rows.find((r) => r.STATUS === "PENDING_APPROVAL") ?? rows[0]
+  const tabs = (
+    <div className="mb-4 inline-flex rounded-md border p-0.5" role="tablist">
+      {(["queue", "rules"] as const).map((t) => (
+        <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded px-3 py-1 text-sm ${tab === t ? "bg-muted font-semibold" : "text-muted-foreground"}`}>
+          {t === "queue" ? "Requests" : "Rules"}
+        </button>
+      ))}
+    </div>
+  )
+  if (tab === "rules") return (
+    <div>
+      {tabs}
+      {q.isPending ? <Skeleton className="h-60" /> : <RulesView rules={rules} />}
+    </div>
+  )
   return (
+    <div>
+    {tabs}
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-4">
         <Card>
@@ -178,7 +302,50 @@ export function DataRequests() {
         </Card>
         <PhoneForm onDone={(id) => { setSelected(id); refresh() }} />
       </div>
-      <div>{current ? <Detail key={current.REQUEST_ID} r={current} onDone={refresh} /> : !q.isPending && <p className="text-sm text-muted-foreground">Pick a request to review it.</p>}</div>
+      <div>{current ? <Detail key={current.REQUEST_ID} r={current} rule={ruleFor(current.PARTNER_ROLE)} studies={studies} onDone={refresh} /> : !q.isPending && <p className="text-sm text-muted-foreground">Pick a request to review it.</p>}</div>
+    </div>
+    </div>
+  )
+}
+
+/** Each partner's rules, as data (LAB.REQUEST_RULES) and as the flow every request goes through. */
+function RulesView({ rules }: { rules: Rule[] }) {
+  const [role, setRole] = React.useState(rules[0]?.PARTNER_ROLE)
+  const rule = rules.find((r) => r.PARTNER_ROLE === role)
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Request rules</CardTitle>
+          <CardDescription>One row per partner in <code>PHARMA_HOL.LAB.REQUEST_RULES</code>. Change a row and the next request follows the new rule.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto rounded-md border">
+            <table className="w-full text-sm">
+              <thead><tr>{["Partner", "Measures", "Breakdowns", "Smallest group", "Longest share"].map((h) => <th key={h} className="border-b bg-muted px-2 py-1 text-left font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {rules.map((r) => (
+                  <tr key={r.PARTNER_ROLE} onClick={() => setRole(r.PARTNER_ROLE)} className={`cursor-pointer align-top hover:bg-muted ${r.PARTNER_ROLE === role ? "bg-muted" : ""}`}>
+                    <td className="border-b px-2 py-1"><span className="font-semibold">{r.PARTNER_LABEL}</span><br /><code className="text-xs">{r.PARTNER_ROLE}</code></td>
+                    <td className="border-b px-2 py-1">{r.ALLOWED_MEASURES.map((m) => MEASURE_LABEL[m] ?? m).join(", ")}</td>
+                    <td className="border-b px-2 py-1">{r.ALLOWED_BREAKDOWNS.map((b) => <code key={b} className="mr-1">{b}</code>)}{ALL_BREAKDOWNS.filter((b) => !r.ALLOWED_BREAKDOWNS.includes(b)).map((b) => <s key={b} className="mr-1 text-xs text-muted-foreground">{b}</s>)}</td>
+                    <td className="border-b px-2 py-1">{r.MIN_GROUP} subjects</td>
+                    <td className="border-b px-2 py-1">{r.MAX_DAYS} days</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Crossed out: breakdowns this partner can&apos;t have. Fixed rules for everyone: severity only with adverse events, visit only with ALT, and no row-level data.</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">How a request flows: {rule?.PARTNER_LABEL ?? ""}</CardTitle>
+          <CardDescription>Pick a partner in the table. Open a request to see the path it took: green passed, amber changed, red stopped.</CardDescription>
+        </CardHeader>
+        <CardContent><RuleFlow rule={rule} /></CardContent>
+      </Card>
     </div>
   )
 }
