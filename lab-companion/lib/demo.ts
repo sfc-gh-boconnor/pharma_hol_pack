@@ -19,12 +19,31 @@ const ACCESS_LATEST = `SELECT TO_VARCHAR(ah.QUERY_START_TIME, 'MM-DD HH24:MI') A
   COALESCE(NULLIF(REGEXP_REPLACE(ARRAY_TO_STRING(ARRAY_DISTINCT(REGEXP_SUBSTR_ALL(TO_VARCHAR(ah.POLICIES_REFERENCED), '"policyName":"([^"]+)"', 1, 1, 'e')), ', '), '[A-Z_]+[.][A-Z_]+[.]', ''), ''), 'none') AS POLICIES_APPLIED
   ${ACCESS_FROM} ORDER BY ah.QUERY_START_TIME DESC LIMIT 8`
 
+// Partner onboarding (share-demo/onboard_partner.sh writes PARTNER_REGISTRY; the token itself is never stored there).
+const S = "PHARMA_HOL.SHARE_APPS"
+const PARTNERS = `SELECT PARTNER, ROLE_NAME AS ROLE, TABLES, DAYS AS TOKEN_DAYS, TO_VARCHAR(EXPIRES_AT, 'YYYY-MM-DD') AS TOKEN_EXPIRES FROM ${S}.PARTNER_REGISTRY
+  UNION ALL SELECT 'Partner A (analytics)', 'PARTNER_READER', 'all seven', DAYS, TO_VARCHAR(EXPIRES_AT, 'YYYY-MM-DD') FROM ${S}.PARTNER_PAT_STATUS
+  UNION ALL SELECT 'Partner B (collaborator)', 'PARTNER_COLLAB', 'all seven, once granted', DAYS, TO_VARCHAR(EXPIRES_AT, 'YYYY-MM-DD') FROM ${S}.PARTNER_COLLAB_PAT_STATUS`
+const ACCESS_PACK = `WITH p AS (SELECT * FROM ${S}.PARTNER_REGISTRY ORDER BY ISSUED_AT DESC LIMIT 1),
+  h AS (SELECT 'https://' || LOWER(REPLACE(CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME(), '_', '-')) || '.snowflakecomputing.com/polaris/api/catalog' AS URI)
+  SELECT SETTING, VALUE FROM (
+    SELECT 1 AS N, 'Partner' AS SETTING, PARTNER AS VALUE FROM p
+    UNION ALL SELECT 2, 'Iceberg REST catalogue', URI FROM h
+    UNION ALL SELECT 3, 'Token endpoint', URI || '/v1/oauth/tokens' FROM h
+    UNION ALL SELECT 4, 'Warehouse and namespace', 'PHARMA_HOL, RAW_DATA'
+    UNION ALL SELECT 5, 'Tables', TABLES FROM p
+    UNION ALL SELECT 6, 'Role scope', 'session:role:' || ROLE_NAME FROM p
+    UNION ALL SELECT 7, 'Service user', USER_NAME FROM p
+    UNION ALL SELECT 8, 'Token', '•••• sent separately, shown once when issued' FROM p
+    UNION ALL SELECT 9, 'Token valid', DAYS || ' days, until ' || TO_VARCHAR(EXPIRES_AT, 'YYYY-MM-DD') FROM p
+  ) ORDER BY N`
+
 export const STOP_QUERIES: Record<string, Record<string, string>> = {
   "research-estate": { estate: `SELECT * FROM ${I}.RESEARCH_ESTATE ORDER BY RECORDS DESC` },
   "research-engines": { results: `SELECT * FROM ${I}.ENGINE_RESULTS ORDER BY ENGINE` },
   "research-privacy": { controls: `SELECT * FROM ${I}.PRIVACY_RESULTS ORDER BY CONTROL` },
   "research-access": { who_read_what: ACCESS_SUMMARY, latest_reads: ACCESS_LATEST },
-  "research-onboarding": { next: `SELECT * FROM ${E}.NEXT_STEPS WHERE STEP_NO <= 3 ORDER BY STEP_NO` },
+  "research-onboarding": { partners_with_access: PARTNERS, access_pack_for_the_newest_partner: ACCESS_PACK },
   "research-next-steps": { next: `SELECT * FROM ${E}.NEXT_STEPS ORDER BY STEP_NO` },
 }
 export async function stopData(stop: string): Promise<Record<string, Record<string, unknown>[]> | null> {

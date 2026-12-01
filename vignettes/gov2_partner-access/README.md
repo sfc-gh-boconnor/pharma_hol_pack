@@ -53,6 +53,15 @@ Every token carries one role, fixed when it is issued. Grants to that role choos
 **Tip:** to change what a partner sees, change its role's grants or the policy, not the token. Leave **Grant partner B access** to your facilitator: it changes the shared account.
 Expect: partner A's birth date is hidden, and partner B sees the birth year only once it has been granted.
 
+### Write the onboarding for a new partner
+Where: the **CoCo** tab, same session
+Onboarding a partner is four decisions: which tables, which role, which user, and how long the token lasts. Write them down as SQL before anyone runs them.
+```prompt
+Write, but do not run, the Snowflake SQL to onboard a new research partner called CRO_NOVA101 for 30 days. It must: create the role PARTNER_CRO_NOVA101; grant it USAGE on database PHARMA_HOL and schema PHARMA_HOL.RAW_DATA; grant SELECT on the Iceberg tables PHARMA_HOL.RAW_DATA.STUDY, SITE and AE only; create the service user PARTNER_CRO_NOVA101_SVC with TYPE = SERVICE and that default role; set its network policy to PARTNER_SVC_POLICY; and issue a programmatic access token with ROLE_RESTRICTION = 'PARTNER_CRO_NOVA101' and DAYS_TO_EXPIRY = 30. Then list what the partner must receive to connect, and say how the token is revoked early. Do not ask source-selection questions.
+```
+Expect: the statements in that order, a list of the catalogue address, warehouse, namespace, role scope, tables and token expiry, and `ALTER USER ... REMOVE PROGRAMMATIC ACCESS TOKEN` for early revocation.
+**Important:** don't run it. Creating users and tokens needs an administrator; your facilitator runs `share-demo/onboard_partner.sh`, which does the same and writes the access pack.
+
 ### Build a summary a partner can safely receive
 Where: the **CoCo** tab, same session
 A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.

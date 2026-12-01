@@ -344,6 +344,16 @@
      "pasteInto": ""
     },
     {
+     "title": "Write the onboarding for a new partner",
+     "body": "Onboarding a partner is four decisions: which tables, which role, which user, and how long the token lasts. Write them down as SQL before anyone runs them.\n**Important:** don't run it. Creating users and tokens needs an administrator; your facilitator runs `share-demo/onboard_partner.sh`, which does the same and writes the access pack.",
+     "where": "the **CoCo** tab, same session",
+     "prompt": "Write, but do not run, the Snowflake SQL to onboard a new research partner called CRO_NOVA101 for 30 days. It must: create the role PARTNER_CRO_NOVA101; grant it USAGE on database PHARMA_HOL and schema PHARMA_HOL.RAW_DATA; grant SELECT on the Iceberg tables PHARMA_HOL.RAW_DATA.STUDY, SITE and AE only; create the service user PARTNER_CRO_NOVA101_SVC with TYPE = SERVICE and that default role; set its network policy to PARTNER_SVC_POLICY; and issue a programmatic access token with ROLE_RESTRICTION = 'PARTNER_CRO_NOVA101' and DAYS_TO_EXPIRY = 30. Then list what the partner must receive to connect, and say how the token is revoked early. Do not ask source-selection questions.",
+     "sql": "",
+     "expect": "the statements in that order, a list of the catalogue address, warehouse, namespace, role scope, tables and token expiry, and `ALTER USER ... REMOVE PROGRAMMATIC ACCESS TOKEN` for early revocation.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
      "title": "Build a summary a partner can safely receive",
      "body": "A partner usually needs counts, not rows about named people. Holding back small groups stops a count of one or two from pointing at an individual.",
      "where": "the **CoCo** tab, same session",
