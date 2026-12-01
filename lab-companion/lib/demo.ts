@@ -3,10 +3,11 @@ import { querySnowflake } from "@/lib/snowflake"
 
 const I = "PHARMA_DEMO.INSIGHTS"
 const E = "PHARMA_DEMO.EXEC"
-// Access history for the research Iceberg tables (SNOWFLAKE.ACCOUNT_USAGE, up to a few hours behind). Reads by an outside
+// Access history for the research Iceberg tables (SNOWFLAKE.ACCOUNT_USAGE, a few minutes behind). Reads by an outside
 // engine through the catalogue have no SQL query behind them, which is how they are told apart from Snowflake SQL.
+// QUERY_HISTORY is cut to the same window before the join: unfiltered, the two queries took about 15 seconds.
 const ACCESS_FROM = `FROM SNOWFLAKE.ACCOUNT_USAGE.ACCESS_HISTORY ah
-  LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY qh ON qh.QUERY_ID = ah.QUERY_ID,
+  LEFT JOIN (SELECT QUERY_ID FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY WHERE START_TIME > DATEADD(day, -8, CURRENT_TIMESTAMP())) qh ON qh.QUERY_ID = ah.QUERY_ID,
   LATERAL FLATTEN(ah.BASE_OBJECTS_ACCESSED) f
   WHERE ah.QUERY_START_TIME > DATEADD(day, -7, CURRENT_TIMESTAMP()) AND f.value:objectName::VARCHAR ILIKE 'PHARMA_HOL.RAW_DATA.%'`
 const ACCESS_HOW = `IFF(qh.QUERY_ID IS NULL, 'Iceberg REST catalogue (outside engine)', 'Snowflake SQL')`
@@ -46,7 +47,46 @@ export const STOP_QUERIES: Record<string, Record<string, string>> = {
   "research-onboarding": { partners_with_access: PARTNERS, access_pack_for_the_newest_partner: ACCESS_PACK },
   "research-next-steps": { next: `SELECT * FROM ${E}.NEXT_STEPS ORDER BY STEP_NO` },
 }
-export async function stopData(stop: string): Promise<Record<string, Record<string, unknown>[]> | null> {
+
+// The access stop shows a snapshot, so it opens at once: new reads take minutes to reach ACCESS_HISTORY anyway.
+// A snapshot older than ACCESS_STALE_MIN is refreshed in the background; Refresh on the stop reads it again now.
+const ACCESS_SNAPSHOT = `${E}.ACCESS_SNAPSHOT`
+const ACCESS_STALE_MIN = 5
+let accessRefresh: Promise<Record<string, Record<string, unknown>[]>> | null = null
+
+function refreshAccess() {
+  accessRefresh ??= (async () => {
+    try {
+      const [summary, latest] = await Promise.all([querySnowflake(ACCESS_SUMMARY), querySnowflake(ACCESS_LATEST)])
+      const data = { who_read_what: summary, latest_reads: latest }
+      await querySnowflake(`CREATE TABLE IF NOT EXISTS ${ACCESS_SNAPSHOT} (TAKEN_AT TIMESTAMP_LTZ, DATA VARIANT)`)
+      await querySnowflake(`DELETE FROM ${ACCESS_SNAPSHOT}`)
+      await querySnowflake(`INSERT INTO ${ACCESS_SNAPSHOT} SELECT CURRENT_TIMESTAMP(), PARSE_JSON(?)`, { binds: [JSON.stringify(data)] })
+      return { ...data, as_of: [{ TAKEN_AT: "just now" }] }
+    } finally {
+      accessRefresh = null
+    }
+  })()
+  return accessRefresh
+}
+
+async function accessData(refresh: boolean) {
+  if (refresh) return refreshAccess()
+  let rows: Record<string, unknown>[] = []
+  try {
+    rows = await querySnowflake(`SELECT DATA, TO_VARCHAR(TAKEN_AT, 'HH24:MI') AS TAKEN, DATEDIFF(minute, TAKEN_AT, CURRENT_TIMESTAMP()) AS AGE_MIN FROM ${ACCESS_SNAPSHOT}`)
+  } catch {
+    // no snapshot table yet: the first visit builds it
+  }
+  if (!rows[0]) return refreshAccess()
+  const age = Number(rows[0].AGE_MIN)
+  if (age >= ACCESS_STALE_MIN) refreshAccess().catch((e) => console.error(new Date().toISOString(), "[demo] access refresh failed", e))
+  const data = typeof rows[0].DATA === "string" ? JSON.parse(rows[0].DATA) : rows[0].DATA
+  return { ...data, as_of: [{ TAKEN_AT: `${rows[0].TAKEN} (${age} min ago${age >= ACCESS_STALE_MIN ? ", refreshing in the background" : ""})` }] }
+}
+
+export async function stopData(stop: string, opts: { refresh?: boolean } = {}): Promise<Record<string, Record<string, unknown>[]> | null> {
+  if (stop === "research-access") return accessData(Boolean(opts.refresh))
   const queries = STOP_QUERIES[stop]
   if (!queries) return null
   const entries = await Promise.all(Object.entries(queries).map(async ([k, sql]) => [k, await querySnowflake(sql)] as const))

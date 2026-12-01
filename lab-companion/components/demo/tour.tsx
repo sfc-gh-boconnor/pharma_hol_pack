@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowLeft, ArrowRight, ExternalLink, FlaskConical, RefreshCw } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -52,8 +52,19 @@ export function Tour({ initialStop }: { initialTour?: string; initialStop?: stri
   const start = Math.max(0, STOPS.findIndex((s) => s.id === initialStop))
   const [i, setI] = React.useState(start < 0 ? 0 : start)
   const stop = STOPS[i]; const q = useStop(`research-${stop.id}`, !stop.custom)
+  const qc = useQueryClient()
+  const [refreshing, setRefreshing] = React.useState(false)
+  async function refreshAccess() {
+    setRefreshing(true)
+    try {
+      const r = await fetch("/api/demo/research-access?refresh=1"); const j = await r.json()
+      if (r.ok) qc.setQueryData(["demo", "research-access"], j)
+    } finally {
+      setRefreshing(false)
+    }
+  }
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center gap-2"><Button><FlaskConical className="size-4" /> Research data sharing</Button><div className="ml-auto flex gap-1">{STOPS.map((s, n) => <button key={s.id} onClick={() => setI(n)} aria-label={s.title} className={cn("h-2.5 rounded-full", n === i ? "w-6 bg-primary" : "w-2.5 bg-muted-foreground/30")} />)}</div></div>
-    <Card><CardContent className="space-y-4 p-5 sm:p-6"><p className="text-xs font-medium uppercase tracking-wider text-primary">Research data sharing · {i + 1} of {STOPS.length} · {stop.title}</p><h2 className="text-xl font-semibold sm:text-2xl">{stop.headline}</h2><p className="max-w-3xl text-sm text-muted-foreground">{stop.soWhat}</p>{stop.id === "access" && <AccessToolbar onRefresh={() => q.refetch()} refreshing={q.isFetching} />}{stop.custom === "flow" ? <AccessFlow /> : stop.custom === "partner" ? <SecondPartner /> : q.isPending ? <Skeleton className="h-[300px]" /> : q.isError ? <EmptyState variant="error" title="Couldn't load this stop" description={q.error.message} /> : <Result data={q.data} />}<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"><div className="flex gap-1.5 text-xs text-muted-foreground">How it's built: {stop.modules.map((m) => <Link key={m} href={`/module/${m}`}><Badge variant="outline">{m}</Badge></Link>)}</div><div className="flex gap-2"><Button variant="outline" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}><ArrowLeft className="size-4" /> Back</Button><Button onClick={() => setI(Math.min(STOPS.length - 1, i + 1))} disabled={i === STOPS.length - 1}>Next <ArrowRight className="size-4" /></Button></div></div></CardContent></Card><p className="text-xs text-muted-foreground">All data is synthetic. The executive view runs from PHARMA_DEMO and does not change attendee lab work; the Add a second partner stop changes only partner B's grants, and Reset to default puts them back.</p>
+    <Card><CardContent className="space-y-4 p-5 sm:p-6"><p className="text-xs font-medium uppercase tracking-wider text-primary">Research data sharing · {i + 1} of {STOPS.length} · {stop.title}</p><h2 className="text-xl font-semibold sm:text-2xl">{stop.headline}</h2><p className="max-w-3xl text-sm text-muted-foreground">{stop.soWhat}</p>{stop.id === "access" && <AccessToolbar onRefresh={refreshAccess} refreshing={refreshing} />}{stop.custom === "flow" ? <AccessFlow /> : stop.custom === "partner" ? <SecondPartner /> : q.isPending ? <Skeleton className="h-[300px]" /> : q.isError ? <EmptyState variant="error" title="Couldn't load this stop" description={q.error.message} /> : <Result data={q.data} />}<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"><div className="flex gap-1.5 text-xs text-muted-foreground">How it's built: {stop.modules.map((m) => <Link key={m} href={`/module/${m}`}><Badge variant="outline">{m}</Badge></Link>)}</div><div className="flex gap-2"><Button variant="outline" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0}><ArrowLeft className="size-4" /> Back</Button><Button onClick={() => setI(Math.min(STOPS.length - 1, i + 1))} disabled={i === STOPS.length - 1}>Next <ArrowRight className="size-4" /></Button></div></div></CardContent></Card><p className="text-xs text-muted-foreground">All data is synthetic. The executive view runs from PHARMA_DEMO and does not change attendee lab work; the Add a second partner stop changes only partner B's grants, and Reset to default puts them back.</p>
   </div>
 }

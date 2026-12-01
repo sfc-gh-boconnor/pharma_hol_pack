@@ -3,10 +3,10 @@ import { stopData } from "@/lib/demo"
 
 export const dynamic = "force-dynamic"
 
-export async function GET(_req: Request, { params }: { params: Promise<{ stop: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ stop: string }> }) {
   const { stop } = await params
   try {
-    const data = await stopData(stop)
+    const data = await stopData(stop, { refresh: new URL(req.url).searchParams.get("refresh") === "1" })
     if (!data) return Response.json({ error: "Unknown tour stop" }, { status: 404 })
     return Response.json(data)
   } catch (e) {
