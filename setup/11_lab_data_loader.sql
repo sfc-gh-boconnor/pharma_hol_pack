@@ -110,6 +110,7 @@ BEGIN
         -- Facilitator reset: drop what attendees built, keep the data and app
         ARRAY_CONSTRUCT('Remove attendee work',           'RESET',           'CALL PHARMA_HOL.LAB.RESET_ATTENDEE_WORK()'),
         ARRAY_CONSTRUCT('Remove each attendee''s lab database', 'RESET',     'CALL PHARMA_HOL.LAB.RESET_ATTENDEE(''*'', FALSE)'),
+        ARRAY_CONSTRUCT('Clear partner data requests',    'RESET',           'CALL PHARMA_HOL.LAB.RESET_DATA_REQUESTS()'),
         ARRAY_CONSTRUCT('Clear catch-up history',         'RESET',           'DELETE FROM PHARMA_HOL.LAB.CATCHUP_LOG'),
         ARRAY_CONSTRUCT('Lab wake schedule',              'PROVISION',       'CALL PHARMA_HOL.LAB.SCHEDULE_LAB_FROM_CONFIG()'));
     FOR i IN 0 TO ARRAY_SIZE(all_steps) - 1 DO

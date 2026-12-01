@@ -329,6 +329,32 @@ BEGIN
 END;
 $$;
 
+-- The facilitator reset (LOAD_LAB_DATA('RESET')): drop every request table and clear the request log, keeping the rules.
+CREATE OR REPLACE PROCEDURE PHARMA_HOL.LAB.RESET_DATA_REQUESTS()
+RETURNS VARCHAR
+LANGUAGE SQL
+EXECUTE AS OWNER
+AS
+$$
+DECLARE
+    n INTEGER DEFAULT 0;
+    c CURSOR FOR SELECT TABLE_NAME FROM PHARMA_HOL.INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'PARTNER_PRODUCTS';
+BEGIN
+    FOR t IN c DO
+        LET fqn VARCHAR := 'PHARMA_HOL.PARTNER_PRODUCTS."' || t.TABLE_NAME || '"';
+        -- request tables are dynamic tables; DROP TABLE refuses those, so try that first and fall back for anything else
+        BEGIN
+            EXECUTE IMMEDIATE 'DROP DYNAMIC TABLE IF EXISTS ' || :fqn;
+        EXCEPTION
+            WHEN OTHER THEN EXECUTE IMMEDIATE 'DROP TABLE IF EXISTS ' || :fqn;
+        END;
+        n := n + 1;
+    END FOR;
+    DELETE FROM PHARMA_HOL.LAB.DATA_REQUESTS;
+    RETURN 'Dropped ' || n || ' request table(s) and cleared the request log';
+END;
+$$;
+
 -- In the lab the attendee plays the data steward, so HOL_PARTICIPANT may submit, log, approve, reject and revoke.
 GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST(VARCHAR, VARCHAR, VARCHAR) TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.DECIDE_DATA_REQUEST(NUMBER, VARCHAR, NUMBER, VARCHAR) TO ROLE HOL_PARTICIPANT;
