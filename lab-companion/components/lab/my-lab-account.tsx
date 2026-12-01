@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { ExternalLink, Loader2, Undo2, UserRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { openSnowsightWindow } from "@/components/snowsight-button"
 
 type Defaults = { eligible: boolean; attendee?: boolean; can_restore?: boolean; default_role?: string; user?: string; snowsight?: string | null }
 
@@ -34,7 +35,7 @@ export function MyLabAccount() {
   if (!d?.eligible) return null
   const signIn = d.snowsight && (
     <Button asChild size="sm" variant="outline">
-      <a href={d.snowsight} target="_blank" rel="noreferrer"><ExternalLink className="h-3.5 w-3.5" />Open Snowsight</a>
+      <a href={d.snowsight} target="_blank" rel="noreferrer" onClick={(e) => openSnowsightWindow(e, d.snowsight!)}><ExternalLink className="h-3.5 w-3.5" />Open Snowsight</a>
     </Button>
   )
 
