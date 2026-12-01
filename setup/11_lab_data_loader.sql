@@ -104,6 +104,7 @@ BEGIN
         ARRAY_CONSTRUCT('Industry source data',           'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/01_seed_synthetic_data.sql'),
         ARRAY_CONSTRUCT('Publish sources as Iceberg',     'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/02_publish_iceberg.sql'),
         ARRAY_CONSTRUCT('Configure research sharing',      'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03_research_sharing.sql'),
+        ARRAY_CONSTRUCT('Partner data requests',           'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03b_data_requests.sql'),
         ARRAY_CONSTRUCT('Demo: research-sharing tour',    'DEMO,DEMO_PROVISION', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/12a_demo_research_sharing.sql'),
         -- Optional dbt project object: add a dbt/ folder, then a step running setup/13_lab_objects.sql
         -- Facilitator reset: drop what attendees built, keep the data and app

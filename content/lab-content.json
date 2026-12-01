@@ -544,6 +544,89 @@
    "track": "Governance",
    "sqlPath": "vignettes/gov2_partner-access/gov2.sql",
    "sql": "-- GOV2: fallback SQL for attendees who skip the Cortex Code prompt.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Check the de-identified subject table is ready\nSELECT COUNT(*) AS ROW_COUNT FROM PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED;\n\n-- Build a summary a partner can safely receive: a dynamic Iceberg table, so the partner's engine can read it\n-- earlier versions of the lab built a view; DROP VIEW fails once it is a dynamic table, so ignore that\nEXECUTE IMMEDIATE $$ BEGIN DROP VIEW IF EXISTS PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY; EXCEPTION WHEN OTHER THEN NULL; END; $$;\nCREATE OR REPLACE DYNAMIC ICEBERG TABLE PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY\n  TARGET_LAG = '1 hour' WAREHOUSE = PHARMA_WH CATALOG = 'SNOWFLAKE'\nAS\nSELECT d.STUDY_ID, d.ARM, a.AESEV,\n       COUNT(*) AS EVENTS,\n       COUNT(DISTINCT a.USUBJID) AS SUBJECTS_AFFECTED\nFROM PHARMA_HOL.RAW_DATA.AE a\nJOIN PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED d ON d.USUBJID = a.USUBJID\nGROUP BY d.STUDY_ID, d.ARM, a.AESEV\nHAVING COUNT(DISTINCT a.USUBJID) >= 5;\n"
+  },
+  {
+   "code": "GOV3",
+   "title": "Answer a partner's question on demand",
+   "persona": "Research Data Steward",
+   "minutes": 30,
+   "prerequisites": "P0 (partner setup)",
+   "optional": "",
+   "question": "A partner has a new research question. How do we give them exactly what our rules allow, approved by a person, without building an extract by hand?",
+   "build": [
+    "An approved partner request, shared as a dynamic Iceberg table in `PHARMA_HOL.PARTNER_PRODUCTS` that only the partner's role can read, until it expires.",
+    "A rejected phone request with the reason recorded."
+   ],
+   "steps": [
+    {
+     "title": "See how a request is answered",
+     "body": "It works like a clean room: the pharma company controls what can be asked and what comes out. The partner only needs an Iceberg engine and a token, not a Snowflake account.\n- **The AI understands, the rules decide:** Cortex AI turns the question into a spec from a fixed list. The rules, not the AI, decide what is safe.\n- **As detailed as allowed:** the rules start with what was asked, then widen or drop breakdowns until every group holds at least 5 subjects.\n- **A person approves:** nothing is shared until a data steward approves it, for a set number of days.\n- **One table, one partner:** each approved answer is its own Iceberg table, granted only to that partner's role.",
+     "where": "here in the Lab Companion",
+     "prompt": "",
+     "sql": "",
+     "expect": "you can say who asks, who decides, and what the partner receives.",
+     "checkId": "",
+     "pasteInto": "",
+     "media": "gov3_request_flow.html",
+     "mediaCaption": "From a partner's question to an expiring Iceberg table"
+    },
+    {
+     "title": "Ask a question as the partner",
+     "body": "The partner asks in plain English, as they would in an email or on a call.\n1. Open the **Ask the data team** tab.\n2. Type `How many adverse events by arm, sex and age band in NOVA-101?`\n3. Press **Send request**.\n4. Read **Your requests**: the status and what the rules changed.\n**Tip:** if the console says it can't reach the data team, log the same question on the **Requests** page instead, choosing **Partner A**. It goes through the same rules.",
+     "where": "the partner console, opened from the **Playground** tab",
+     "prompt": "",
+     "sql": "",
+     "expect": "the request shows **Waiting for approval**, with notes such as \"Age band widened\" or \"Age band removed\".",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Review the request as the data steward",
+     "body": "You see everything the partner asked and everything the rules did, before anything is shared.\n1. Open **Requests** in the top bar.\n2. Pick the request you just sent.\n3. Read **What the AI understood**, then **What the rules allow**.\n4. Read the **Preview** of what the partner would receive.\n- Compare the breakdowns asked for with the breakdowns allowed. Each change has a reason, with the number of groups that were too small.",
+     "where": "the **Requests** page in the Lab Companion",
+     "prompt": "",
+     "sql": "",
+     "expect": "fewer breakdowns than asked for, and a smallest group of at least 5.",
+     "checkId": "",
+     "pasteInto": ""
+    },
+    {
+     "title": "Approve it and read it as the partner",
+     "body": "Approving creates the answer as its own Iceberg table. The partner reads it with the same token and catalogue as everything else.\n1. On the request, choose **Share for 7 days** and press **Approve and share**.\n2. In the partner console, open **Ask the data team** and press **Refresh**.\n3. Press **Query it** on your request, then **Run**.\n4. On the **Query** tab, run `SHOW TABLES IN PARTNER_PRODUCTS`.\n**Important:** partner B can't see this table. Each answer is granted only to the role of the partner who asked.",
+     "where": "the **Requests** page, then the partner console",
+     "prompt": "",
+     "sql": "",
+     "expect": "the request shows **Approved** with a table name like `PARTNER_PRODUCTS.REQ_0001`, and the query returns the preview rows.",
+     "checkId": "gov3_request_delivered",
+     "pasteInto": ""
+    },
+    {
+     "title": "Log a phone request the rules have to cut down",
+     "body": "Not every question arrives through a portal. A phone request goes through the same rules, and is marked as phone.\n1. Choose **Partner A (analytics partner)**.\n2. Type `Can we have the birth dates of the subjects who had a severe adverse event, by site?`\n3. Press **Log request**, then open it.\n4. Read what the rules did, then type a reason such as `Birth dates and site-level data are never shared` and press **Reject**.",
+     "where": "the **Requests** page, **Log a phone request**",
+     "prompt": "",
+     "sql": "",
+     "expect": "**Can't be answered safely**, because birth dates aren't in the request catalogue, and the rejection recorded with your reason.",
+     "checkId": "gov3_request_rejected",
+     "pasteInto": ""
+    },
+    {
+     "title": "See the partner's read in the access history",
+     "body": "Every read of an approved table is recorded, like every other partner read.\n1. Wait a few minutes after the partner's query.\n2. Open the **Who read what** stop and press **Refresh**.",
+     "where": "the **Executive demo** tab, stop **Who read what**",
+     "prompt": "",
+     "sql": "",
+     "expect": "`PARTNER_SVC` reading `REQ_...` through the Iceberg REST catalogue.",
+     "checkId": "",
+     "pasteInto": ""
+    }
+   ],
+   "check": "You've answered a partner's question with exactly what the rules allow, approved it, and seen the partner read it. Each request is recorded with who asked, how, what the rules changed, and who decided.",
+   "note": "",
+   "kind": "vignette",
+   "track": "Governance",
+   "sqlPath": "vignettes/gov3_data-on-demand/gov3.sql",
+   "sql": "-- GOV3: fallback SQL for attendees who skip the console and the Requests page. The steward's actions are procedures\n-- from setup/03b_data_requests.sql; in the lab you play the steward, so HOL_PARTICIPANT may call them.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- Ask a question as the partner (here logged as the partner console would send it)\nCALL PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST('PARTNER_READER', 'portal', 'How many adverse events by arm, sex and age band in NOVA-101?');\n\n-- Review the request as the data steward\nSELECT REQUEST_ID, STATUS, SPEC, FINAL_BREAKDOWNS, AGE_LEVEL, RULE_NOTES, SMALLEST_GROUP, PREVIEW\nFROM PHARMA_HOL.LAB.DATA_REQUESTS ORDER BY REQUEST_ID DESC LIMIT 1;\n\n-- Approve it for 7 days: the newest request waiting for approval\nSET REQ = (SELECT MAX(REQUEST_ID) FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE STATUS = 'PENDING_APPROVAL');\nCALL PHARMA_HOL.LAB.DECIDE_DATA_REQUEST($REQ, 'approve', 7, 'Aggregate counts, every group at least 5 subjects');\nSELECT REQUEST_ID, STATUS, TABLE_NAME, EXPIRES_AT FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE REQUEST_ID = $REQ;\n\n-- Log a phone request the rules have to cut down, then reject it with a reason\nCALL PHARMA_HOL.LAB.SUBMIT_DATA_REQUEST('PARTNER_READER', 'phone', 'Can we have the birth dates of the subjects who had a severe adverse event, by site?');\nSET PHONE_REQ = (SELECT MAX(REQUEST_ID) FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE CHANNEL = 'phone');\nCALL PHARMA_HOL.LAB.DECIDE_DATA_REQUEST($PHONE_REQ, 'reject', NULL, 'Birth dates and site-level data are never shared');\n"
   }
  ],
  "catchups": [
@@ -645,13 +728,6 @@
     "summary": "Least-privilege access for people outside Snowflake",
     "items": [
      {
-      "name": "Partner role",
-      "detail": "read-only, no Snowflake seat",
-      "modules": [
-       "GOV2"
-      ]
-     },
-     {
       "name": "Partner summary",
       "detail": "counts with small groups held back",
       "modules": [
@@ -671,6 +747,13 @@
       "detail": "service user, read-only role, expiring token",
       "modules": [
        "GOV2"
+      ]
+     },
+     {
+      "name": "Data on demand",
+      "detail": "a partner's question, answered as an expiring Iceberg table after approval",
+      "modules": [
+       "GOV3"
       ]
      }
     ]
@@ -700,10 +783,11 @@
   "governance": {
    "name": "Govern",
    "icon": "ShieldCheck",
-   "detail": "roles and read-only sources, masking and consent filters, least-privilege partner access and an audit trail of what partners read",
+   "detail": "roles and read-only sources, masking and consent filters, least-privilege partner access, partner data requests that a steward approves, and an audit trail of what partners read",
    "modules": [
     "GOV1",
-    "GOV2"
+    "GOV2",
+    "GOV3"
    ]
   },
   "intro": "A guided look at the end state everyone will be building towards, so each pathway knows where its work fits.",
@@ -738,7 +822,8 @@
     "C1",
     "P0",
     "GOV1",
-    "GOV2"
+    "GOV2",
+    "GOV3"
    ]
   },
   "Platform Engineer": {
@@ -749,6 +834,7 @@
     "P0",
     "GOV1",
     "GOV2",
+    "GOV3",
     "DE1",
     "DE2"
    ]
@@ -853,6 +939,20 @@
     "hint": "Create PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY with study, arm, severity, events and subjects affected, and without USUBJID."
    }
   ],
+  "GOV3": [
+   {
+    "id": "gov3_request_delivered",
+    "label": "An approved request is shared as a dynamic Iceberg table the partner can read",
+    "sql": "SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' approved request table(s) in PARTNER_PRODUCTS' AS DETAIL\n            FROM PHARMA_HOL.LAB.DATA_REQUESTS r\n            JOIN PHARMA_HOL.INFORMATION_SCHEMA.TABLES t\n              ON 'PHARMA_HOL.' || t.TABLE_SCHEMA || '.' || t.TABLE_NAME = r.TABLE_NAME AND t.IS_DYNAMIC = 'YES' AND t.IS_ICEBERG = 'YES'\n            WHERE r.STATUS = 'APPROVED'",
+    "hint": "On the **Requests** page, open a request that is waiting for you and press **Approve and share**."
+   },
+   {
+    "id": "gov3_request_rejected",
+    "label": "A phone request was rejected with a reason",
+    "sql": "SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' rejected phone request(s)' AS DETAIL\n            FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE CHANNEL = 'phone' AND STATUS = 'REJECTED' AND TRIM(COALESCE(DECISION_REASON, '')) <> ''",
+    "hint": "Log a phone request on the **Requests** page, then press **Reject** with a reason."
+   }
+  ],
   "DE1": [
    {
     "id": "de1_arm_counts",
@@ -930,6 +1030,14 @@
   "DE2": [
    {
     "id": "de2_partner_prerequisite",
+    "label": "The partner side is set up (P0)",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."
+   }
+  ],
+  "GOV3": [
+   {
+    "id": "gov3_partner_prerequisite",
     "label": "The partner side is set up (P0)",
     "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."

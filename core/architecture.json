@@ -17,14 +17,14 @@
         { "name": "De-identified view", "detail": "age band instead of birth date", "modules": ["GOV1"] } ] },
     { "lane": "Share", "icon": "Share2", "summary": "Least-privilege access for people outside Snowflake",
       "items": [
-        { "name": "Partner role", "detail": "read-only, no Snowflake seat", "modules": ["GOV2"] },
         { "name": "Partner summary", "detail": "counts with small groups held back", "modules": ["GOV2"] },
         { "name": "Iceberg REST endpoint", "detail": "/polaris/api/catalog, one governed address", "modules": ["GOV2", "DE1"] },
-        { "name": "Partner identity", "detail": "service user, read-only role, expiring token", "modules": ["GOV2"] } ] },
+        { "name": "Partner identity", "detail": "service user, read-only role, expiring token", "modules": ["GOV2"] },
+        { "name": "Data on demand", "detail": "a partner's question, answered as an expiring Iceberg table after approval", "modules": ["GOV3"] } ] },
     { "lane": "Consume", "icon": "Sparkles", "summary": "Partners answer research questions with their own tools",
       "items": [
         { "name": "Spark", "detail": "reads the same tables, policies enforced", "modules": ["DE1"] },
         { "name": "Research answers", "detail": "liver signal and safety events", "modules": ["DA1"] } ] }
   ],
-  "governance": { "name": "Govern", "icon": "ShieldCheck", "detail": "roles and read-only sources, masking and consent filters, least-privilege partner access and an audit trail of what partners read", "modules": ["GOV1", "GOV2"] }
+  "governance": { "name": "Govern", "icon": "ShieldCheck", "detail": "roles and read-only sources, masking and consent filters, least-privilege partner access, partner data requests that a steward approves, and an audit trail of what partners read", "modules": ["GOV1", "GOV2", "GOV3"] }
 }

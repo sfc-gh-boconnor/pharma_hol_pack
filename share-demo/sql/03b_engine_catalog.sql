@@ -49,7 +49,7 @@ ALTER SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI
 spec:
   containers:
   - name: ui
-    image: /pharma_hol/share_apps/partner_images/partner-ui:v5
+    image: /pharma_hol/share_apps/partner_images/partner-ui:v7
     env:
       ENGINE_URL: http://partner-engine:8000
     readinessProbe: {port: 8080, path: /}

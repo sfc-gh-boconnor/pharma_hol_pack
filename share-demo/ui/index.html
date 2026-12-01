@@ -68,6 +68,7 @@
 </header>
 <nav>
   <button id="tabQuery" class="on" onclick="show('query')">Query</button>
+  <button id="tabAsk" onclick="show('ask')">Ask the data team</button>
   <button id="tabAdmin" onclick="show('admin')">Spark admin</button>
   <button id="tabArch" onclick="show('arch')">Architecture</button>
 </nav>
@@ -128,6 +129,17 @@
     <div id="settings"><p class="note">Start the session to see its settings.</p></div>
     <h3>Recent queries</h3>
     <div id="history"><p class="note">No queries yet.</p></div>
+  </section>
+</main>
+
+<main id="askView" class="admin hide">
+  <section>
+    <h2>Ask the data team a question</h2>
+    <p class="note">Ask in plain English, as you would on a call. The pharma company's rules decide how detailed the answer can be: every group in it holds at least five people. A data steward reviews each request. Once approved, the answer appears as a new Iceberg table that only your role can read, until it expires.</p>
+    <textarea id="askText" style="height:80px;font-family:Lato,Arial,sans-serif;font-size:14px" placeholder="How many adverse events by arm, sex and age band in NOVA-101?"></textarea>
+    <div class="row"><button id="btnAsk" onclick="ask()">Send request</button><button class="alt" onclick="loadRequests()">Refresh</button><span id="askMsg" class="note"></span></div>
+    <h3>Your requests</h3>
+    <div id="requests"><p class="note">Loading...</p></div>
   </section>
 </main>
 
@@ -237,9 +249,41 @@ $("engine").onchange = fillPresets;
 fillPresets();
 
 function show(tab) {
-  $("queryView").classList.toggle("hide", tab !== "query"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
-  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAdmin").classList.toggle("on", tab === "admin"); $("tabArch").classList.toggle("on", tab === "arch");
+  $("queryView").classList.toggle("hide", tab !== "query"); $("askView").classList.toggle("hide", tab !== "ask"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
+  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAsk").classList.toggle("on", tab === "ask"); $("tabAdmin").classList.toggle("on", tab === "admin"); $("tabArch").classList.toggle("on", tab === "arch");
   if (tab === "admin") refresh();
+  if (tab === "ask") loadRequests();
+}
+const STATUS_TEXT = {PENDING_APPROVAL: "Waiting for approval", CANNOT_ANSWER: "Can't be answered safely", APPROVED: "Approved", REJECTED: "Rejected", REVOKED: "Access ended early", EXPIRED: "Expired"};
+async function loadRequests() {
+  try {
+    const r = await fetch("/ui/requests"); const rows = await r.json();
+    if (!r.ok) throw new Error(rows.detail || "Couldn't load your requests");
+    $("requests").innerHTML = rows.length
+      ? "<table><tr><th>#</th><th>Asked</th><th>Question</th><th>Status</th><th>What the rules changed</th><th>Answer</th></tr>" + rows.map(q => {
+          const notes = Array.isArray(q.RULE_NOTES) ? q.RULE_NOTES.map(esc).join("<br>") : "";
+          const answer = q.STATUS === "APPROVED" && q.TABLE_NAME
+            ? `<code>${esc(q.TABLE_NAME)}</code><br>until ${esc(q.EXPIRES_AT)}<br><button class="alt" data-table="${esc(q.TABLE_NAME).replace(/"/g, "&quot;")}" onclick="queryIt(this.dataset.table)">Query it</button>`
+            : esc(q.DECISION_REASON || "");
+          return `<tr><td>${esc(q.REQUEST_ID)}</td><td>${esc(q.SUBMITTED_AT)}<br>${esc(q.CHANNEL)}</td><td>${esc(q.QUESTION)}</td><td>${esc(STATUS_TEXT[q.STATUS] || q.STATUS)}</td><td>${notes}</td><td>${answer}</td></tr>`;
+        }).join("") + "</table>"
+      : '<p class="note">No requests yet.</p>';
+  } catch (e) { $("requests").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+async function ask() {
+  const question = $("askText").value.trim();
+  if (question.length < 8) { $("askMsg").textContent = "Ask a question in a sentence or two."; return; }
+  $("btnAsk").disabled = true; $("askMsg").textContent = "Sending. The data team's rules check it straight away...";
+  try {
+    const r = await fetch("/ui/requests", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
+    const j = await r.json(); if (!r.ok || j.error) throw new Error(j.detail || j.error || "The request wasn't sent");
+    $("askMsg").textContent = `Request ${j.request_id} sent: ${STATUS_TEXT[j.status] || j.status}.`; $("askText").value = "";
+  } catch (e) { $("askMsg").textContent = e.message; }
+  $("btnAsk").disabled = false; loadRequests();
+}
+function queryIt(table) {
+  $("engine").value = "spark"; $("engine").dispatchEvent(new Event("change"));
+  $("sql").value = `SELECT * FROM ${table}`; $("dfBox").classList.add("hide"); show("query");
 }
 async function api(path, body) {
   const r = await fetch("/api/" + path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});

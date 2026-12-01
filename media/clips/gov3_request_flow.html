@@ -1,0 +1,39 @@
+<!-- GOV3 step diagram: a partner's question answered on demand. Facts from setup/03b_data_requests.sql, tested on the
+     test account 2026-12-01: AI_COMPLETE maps the question to a spec from a fixed catalogue; the rules widen or drop
+     breakdowns until every group holds at least 5 subjects ("age band widened", "site removed"); a request for birth
+     dates and initials came back "cannot answer"; approval created PARTNER_PRODUCTS.REQ_0001, a dynamic Iceberg table
+     only partner A's role could read through Spark; the hourly task dropped it after its end date. -->
+<style>
+  :root { color-scheme: light dark; --ink: light-dark(#1f2933, #e6edf3); --muted: light-dark(#52606d, #9fb0c0);
+          --card: light-dark(#f4f8fa, #1b2530); --line: light-dark(#29b5e8, #29b5e8); --navy: light-dark(#11567f, #7cc7ee);
+          --rule: light-dark(#fff4e0, #3a2f1a); --amber: light-dark(#9a5b00, #ffc46b); --ok: light-dark(#eaf8ee, #17301f); --green: light-dark(#1f7a3a, #7fd89a); }
+  body { color: var(--ink); font-family: Lato, Texta, system-ui, sans-serif; font-size: 14px; }
+  .flow { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: stretch; }
+  .box { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 8px;
+         padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+  .box.rule { background: var(--rule); border-color: var(--amber); }
+  .box.rule b { color: var(--amber); }
+  .box.ok { background: var(--ok); border-color: var(--green); }
+  .box.ok b { color: var(--green); }
+  .box b { color: var(--navy); }
+  .box p { margin: 6px 0 0; color: var(--muted); }
+  .n { display: inline-block; background: var(--navy); color: light-dark(#fff, #0d1117); border-radius: 50%; width: 22px; height: 22px;
+       line-height: 22px; text-align: center; font-weight: 700; margin-right: 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+  .who { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 12px; }
+  .who div { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; min-width: 0; overflow-wrap: anywhere; }
+  .who b { color: var(--navy); }
+</style>
+<div class="flow">
+  <div class="box"><span class="n">1</span><b>Ask</b><p>The partner types a question in the console, or the steward logs one from a phone call.</p></div>
+  <div class="box"><span class="n">2</span><b>Understand</b><p>Cortex AI maps it to a spec from a fixed list: a measure, breakdowns and a study. It never writes SQL.</p></div>
+  <div class="box rule"><span class="n">3</span><b>Apply the rules</b><p>Start as detailed as asked, then widen the age band, drop the site, and so on, until every group holds 5 or more subjects.</p></div>
+  <div class="box rule"><span class="n">4</span><b>Approve</b><p>The steward sees the question, what the rules changed and a preview, then approves for a set number of days, or rejects with a reason.</p></div>
+  <div class="box ok"><span class="n">5</span><b>Deliver</b><p>A new dynamic Iceberg table in <code>PARTNER_PRODUCTS</code>, granted to that partner's role only.</p></div>
+  <div class="box ok"><span class="n">6</span><b>Read, then expire</b><p>The partner reads it through the Iceberg REST catalogue. When the days run out, it is dropped.</p></div>
+</div>
+<div class="who">
+  <div><b>Partner</b><br>asks, waits, then reads one table with Spark or the console</div>
+  <div><b>Rules</b><br>who may ask for what, the smallest group allowed, the longest a table may live</div>
+  <div><b>Data steward</b><br>reviews and decides; every request and decision is recorded</div>
+</div>

@@ -101,6 +101,25 @@ export const CHECKS: Record<string, Check[]> = {
       hint: "Create PHARMA_HOL.GOVERNANCE.PARTNER_AE_SUMMARY with study, arm, severity, events and subjects affected, and without USUBJID.",
     },
   ],
+  GOV3: [
+    {
+      id: "gov3_request_delivered",
+      label: "An approved request is shared as a dynamic Iceberg table the partner can read",
+      sql: `SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' approved request table(s) in PARTNER_PRODUCTS' AS DETAIL
+            FROM PHARMA_HOL.LAB.DATA_REQUESTS r
+            JOIN PHARMA_HOL.INFORMATION_SCHEMA.TABLES t
+              ON 'PHARMA_HOL.' || t.TABLE_SCHEMA || '.' || t.TABLE_NAME = r.TABLE_NAME AND t.IS_DYNAMIC = 'YES' AND t.IS_ICEBERG = 'YES'
+            WHERE r.STATUS = 'APPROVED'`,
+      hint: "On the **Requests** page, open a request that is waiting for you and press **Approve and share**.",
+    },
+    {
+      id: "gov3_request_rejected",
+      label: "A phone request was rejected with a reason",
+      sql: `SELECT COUNT(*) > 0 AS OK, COUNT(*) || ' rejected phone request(s)' AS DETAIL
+            FROM PHARMA_HOL.LAB.DATA_REQUESTS WHERE CHANNEL = 'phone' AND STATUS = 'REJECTED' AND TRIM(COALESCE(DECISION_REASON, '')) <> ''`,
+      hint: "Log a phone request on the **Requests** page, then press **Reject** with a reason.",
+    },
+  ],
   DE1: [
     {
       id: "de1_arm_counts",
@@ -162,5 +181,6 @@ export const PREREQS: Record<string, Check[]> = {
   GOV2: [deidentifiedReady("gov2_prerequisite"), partnerReady("gov2_partner_prerequisite")],
   DE1: [deidentifiedReady("de1_prerequisite"), partnerReady("de1_partner_prerequisite")],
   DE2: [partnerReady("de2_partner_prerequisite")],
+  GOV3: [partnerReady("gov3_partner_prerequisite")],
   DA1: [deidentifiedReady("da1_prerequisite")],
 }

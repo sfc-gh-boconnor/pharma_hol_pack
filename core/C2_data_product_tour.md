@@ -24,10 +24,10 @@ flowchart LR
   end
   subgraph L4["4. Share"]
     direction TB
-    L4_1["<b>Partner role</b><br/>GOV2"]
-    L4_2["<b>Partner summary</b><br/>GOV2"]
-    L4_3["<b>Iceberg REST endpoint</b><br/>GOV2, DE1"]
-    L4_4["<b>Partner identity</b><br/>GOV2"]
+    L4_1["<b>Partner summary</b><br/>GOV2"]
+    L4_2["<b>Iceberg REST endpoint</b><br/>GOV2, DE1"]
+    L4_3["<b>Partner identity</b><br/>GOV2"]
+    L4_4["<b>Data on demand</b><br/>GOV3"]
   end
   subgraph L5["5. Consume"]
     direction TB
@@ -35,7 +35,7 @@ flowchart LR
     L5_2["<b>Research answers</b><br/>DA1"]
   end
   L1 --> L2 --> L3 --> L4 --> L5
-  GOV["<b>Govern, across every step</b><br/>GOV1, GOV2"]
+  GOV["<b>Govern, across every step</b><br/>GOV1, GOV2, GOV3"]
   GOV -.- L1
   GOV -.- L2
   GOV -.- L3

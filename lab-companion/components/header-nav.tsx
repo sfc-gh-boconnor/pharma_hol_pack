@@ -14,6 +14,7 @@ const SECTIONS = [
   { href: "/architecture", label: "Architecture", match: (p: string) => p.startsWith("/architecture") },
   { href: "/data", label: "Data map", match: (p: string) => p.startsWith("/data") },
   { href: "/playground", label: "Playground", match: (p: string) => p.startsWith("/playground") },
+  { href: "/requests", label: "Requests", match: (p: string) => p.startsWith("/requests") },
   ...(DEMO_ENABLED ? [{ href: "/demo", label: "Executive demo", match: (p: string) => p.startsWith("/demo") }] : []),
 ]
 

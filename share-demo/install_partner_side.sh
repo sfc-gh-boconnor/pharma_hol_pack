@@ -24,7 +24,7 @@ fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENGINE_TAG=v9
-UI_TAG=v5
+UI_TAG=v7
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
