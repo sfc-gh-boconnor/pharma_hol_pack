@@ -18,7 +18,7 @@ CREATE OR REPLACE STREAMLIT PHARMA_HOL.LAB.LAB_GUIDE
   FROM '@PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/guide'
   MAIN_FILE = 'streamlit_app.py'
   QUERY_WAREHOUSE = PHARMA_WH
-  TITLE = 'Banking HOL lab guide'
+  TITLE = 'Pharma research data sharing HOL lab guide'
   COMMENT = 'The written lab guide (guide/index.html); works on trial accounts too';
 
 -- Viewers with only USAGE see the live version, so publish one
@@ -29,4 +29,4 @@ GRANT USAGE ON STREAMLIT PHARMA_HOL.LAB.LAB_GUIDE TO ROLE HOL_RESTRICTED;
 
 DELETE FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'GUIDE';
 INSERT INTO PHARMA_HOL.LAB.SETUP_CONFIG (KEY, VALUE)
-  VALUES ('GUIDE', 'Projects > Streamlit > Banking HOL lab guide (PHARMA_HOL.LAB.LAB_GUIDE)');
+  VALUES ('GUIDE', 'Projects > Streamlit > Pharma research data sharing HOL lab guide (PHARMA_HOL.LAB.LAB_GUIDE)');

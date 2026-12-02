@@ -8,10 +8,10 @@ import streamlit.components.v1 as components
 
 HERE = Path(__file__).parent
 
-st.set_page_config(page_title="Banking HOL lab guide", page_icon=str(HERE / "snowflake-bug-color-rgb.svg"), layout="wide")
+st.set_page_config(page_title="Pharma research data sharing HOL lab guide", page_icon=str(HERE / "snowflake-bug-color-rgb.svg"), layout="wide")
 st.logo(str(HERE / "snowflake-logo-color-rgb.svg"))
 
-st.title("Banking HOL lab guide")
+st.title("Pharma research data sharing HOL lab guide")
 st.caption("Every module's steps, prompts and reference SQL. Check my work is in the Lab Companion, where your account supports it.")
 
 components.html((HERE / "index.html").read_text(encoding="utf-8"), height=1800, scrolling=True)

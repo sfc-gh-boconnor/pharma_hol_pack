@@ -6,7 +6,7 @@
 -- provisioning needs one CALL instead of a CLI upload and script per data set:
 --
 --   CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('ALL');      -- everything (DataOps, INSTALL.sql)
---   CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('RETAIL');   -- retail banking + text and evidence
+--   CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('RETAIL');   -- the RETAIL scope, kept from the framework (unused in this pack)
 --   CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('TEXT');     -- text and evidence only (AI4, AI5, DS)
 --   CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('DEMO');     -- rebuild the executive demo (PHARMA_DEMO) from the lab data
 --

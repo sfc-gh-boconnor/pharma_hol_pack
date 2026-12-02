@@ -9,4 +9,4 @@ USE ROLE HOL_PARTICIPANT;
 USE WAREHOUSE PHARMA_WH;
 CREATE OR REPLACE DBT PROJECT PHARMA_HOL.ANALYTICS.PHARMA_DBT
     FROM '@PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/dbt'
-    COMMENT = 'Banking HOL pack dbt project';
+    COMMENT = 'Pharma research data sharing HOL dbt project';

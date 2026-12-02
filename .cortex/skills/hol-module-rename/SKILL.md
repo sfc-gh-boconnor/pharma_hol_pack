@@ -1,9 +1,9 @@
 ---
 name: hol-module-rename
-description: Swap or rename Banking HOL module codes (for example DA1 <-> DA2) across folders, files, text, media clips, check ids and saved manual-test results, then regenerate and redeploy the Lab Companion. Use when a module code, folder or order must change.
+description: Swap or rename Pharma research data sharing HOL module codes (for example DA1 <-> DA2) across folders, files, text, media clips, check ids and saved manual-test results, then regenerate and redeploy the Lab Companion. Use when a module code, folder or order must change.
 ---
 
-# Banking HOL: rename or reshuffle module codes
+# Pharma research data sharing HOL: rename or reshuffle module codes
 
 A module's code comes from its folder prefix (`vignettes/da1_aisql_feedback` is `DA1`). The Lab Companion sorts modules by folder name, so renaming folders is what changes the app order. Text, clips, check ids and saved results all point at the codes, so a rename touches all of them.
 

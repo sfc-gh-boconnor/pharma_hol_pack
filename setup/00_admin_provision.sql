@@ -20,9 +20,9 @@ USE ROLE ACCOUNTADMIN;
 --   HOL_PARTICIPANT : lab attendee  - reads RAW_DATA, builds in ANALYTICS
 --   HOL_RESTRICTED  : used in GOV1 to demonstrate masking (no PII access)
 -- -----------------------------------------------------
-CREATE ROLE IF NOT EXISTS HOL_ADMIN       COMMENT = 'Banking HOL - platform/data owner role';
-CREATE ROLE IF NOT EXISTS HOL_PARTICIPANT COMMENT = 'Banking HOL - attendee role (read raw, build analytics)';
-CREATE ROLE IF NOT EXISTS HOL_RESTRICTED  COMMENT = 'Banking HOL - restricted consumer role for governance demos';
+CREATE ROLE IF NOT EXISTS HOL_ADMIN       COMMENT = 'Pharma research data sharing HOL - platform/data owner role';
+CREATE ROLE IF NOT EXISTS HOL_PARTICIPANT COMMENT = 'Pharma research data sharing HOL - attendee role (read raw, build analytics)';
+CREATE ROLE IF NOT EXISTS HOL_RESTRICTED  COMMENT = 'Pharma research data sharing HOL - restricted consumer role for governance demos';
 
 GRANT ROLE HOL_RESTRICTED  TO ROLE HOL_PARTICIPANT;
 GRANT ROLE HOL_PARTICIPANT TO ROLE HOL_ADMIN;
@@ -36,7 +36,7 @@ CREATE WAREHOUSE IF NOT EXISTS PHARMA_WH
     AUTO_SUSPEND = 60
     AUTO_RESUME = TRUE
     INITIALLY_SUSPENDED = TRUE
-    COMMENT = 'Warehouse for the Banking HOL pack';
+    COMMENT = 'Warehouse for the Pharma research data sharing HOL';
 GRANT USAGE, OPERATE ON WAREHOUSE PHARMA_WH TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON WAREHOUSE PHARMA_WH TO ROLE HOL_RESTRICTED;
 GRANT ALL ON WAREHOUSE PHARMA_WH TO ROLE HOL_ADMIN;
@@ -47,7 +47,7 @@ CREATE WAREHOUSE IF NOT EXISTS PHARMA_SETUP_WH
     AUTO_SUSPEND = 60
     AUTO_RESUME = TRUE
     INITIALLY_SUSPENDED = TRUE
-    COMMENT = 'Banking HOL: builds the Lab Companion during setup';
+    COMMENT = 'Pharma research data sharing HOL: builds the Lab Companion during setup';
 GRANT ALL ON WAREHOUSE PHARMA_SETUP_WH TO ROLE HOL_ADMIN;
 
 -- Give the installing user the admin role (attendees: 03_add_participants.sql).
@@ -65,7 +65,7 @@ $$;
 -- 0.3 Database and schemas
 -- -----------------------------------------------------
 CREATE DATABASE IF NOT EXISTS PHARMA_HOL
-    COMMENT = 'Banking HOL pack - hands-on labs (synthetic data)';
+    COMMENT = 'Pharma research data sharing HOL - hands-on labs (synthetic data)';
 GRANT OWNERSHIP ON DATABASE PHARMA_HOL TO ROLE HOL_ADMIN COPY CURRENT GRANTS;
 -- Accounts can be reused (or hold an earlier version of the lab): take over any
 -- schemas that already exist so the IF NOT EXISTS creates below are owned by HOL_ADMIN
@@ -160,7 +160,7 @@ $$;
 CREATE COMPUTE POOL IF NOT EXISTS HOL_COMPUTE_POOL_CPU
   MIN_NODES = 1 MAX_NODES = 10 INSTANCE_FAMILY = CPU_X64_XS
   AUTO_RESUME = TRUE AUTO_SUSPEND_SECS = 3600
-  COMMENT = 'Banking HOL: Streamlit container runtime (DA3)';
+  COMMENT = 'Pharma research data sharing HOL: Streamlit container runtime (DA3)';
 GRANT USAGE, MONITOR ON COMPUTE POOL HOL_COMPUTE_POOL_CPU TO ROLE HOL_PARTICIPANT;
 -- DS1/DS2: model training runs as an ML Job on its own pool. The notebook kernel stays on the small
 -- NOTEBOOK_POOL (1 XS node, 6 GiB, shared by every open notebook); training gets 13 GiB to itself.

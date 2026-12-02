@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================
-# BANKING HOL PACK - INSTALL THE LAB COMPANION
+# PHARMA RESEARCH DATA SHARING HOL - INSTALL THE LAB COMPANION
 #
 # Builds and deploys the Lab Companion (React app on Snowflake App Runtime),
 # shares it with attendees and prints its URL. Run after the lab objects

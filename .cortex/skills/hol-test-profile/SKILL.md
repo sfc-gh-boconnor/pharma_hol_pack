@@ -1,9 +1,9 @@
 ---
 name: hol-test-profile
-description: "Maintain the non-secret account profile captured by the Banking HOL manual test checklist. Use when adding, changing or reviewing cloud, region, Snowflake edition, account restrictions or tester-environment notes."
+description: "Maintain the non-secret account profile captured by the Pharma research data sharing HOL manual test checklist. Use when adding, changing or reviewing cloud, region, Snowflake edition, account restrictions or tester-environment notes."
 ---
 
-# Banking HOL Test Profile
+# Pharma research data sharing HOL Test Profile
 
 Capture the environment used for a manual lab test so failures can be reproduced and account limitations are not mistaken for lab defects.
 

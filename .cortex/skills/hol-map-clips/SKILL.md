@@ -1,9 +1,9 @@
 ---
 name: hol-map-clips
-description: "Record step clips of the Snowsight notebook Map chart (Chart > Chart type: Map > Geo type Lat / Lon, Geography or H3 > Color by > Full screen) for Banking HOL lab steps, by having the user drive the clicks in a visible Playwright window while it records, then trimming the take. Use when a lab step turns a SQL result into a map, a map clip is missing or stale, or a module is being moved from Python/altair/pydeck/Streamlit maps to the notebook Map chart. Triggers: record a map clip, map video, geospatial clip, H3 map, catchment map, notebook map chart."
+description: "Record step clips of the Snowsight notebook Map chart (Chart > Chart type: Map > Geo type Lat / Lon, Geography or H3 > Color by > Full screen) for Pharma research data sharing HOL lab steps, by having the user drive the clicks in a visible Playwright window while it records, then trimming the take. Use when a lab step turns a SQL result into a map, a map clip is missing or stale, or a module is being moved from Python/altair/pydeck/Streamlit maps to the notebook Map chart. Triggers: record a map clip, map video, geospatial clip, H3 map, catchment map, notebook map chart."
 ---
 
-# Banking HOL: notebook map clips
+# Pharma research data sharing HOL: notebook map clips
 
 The notebook result viewer's **Map** chart draws a SQL result on a basemap with no Python. Clips of it are recorded **by hand**: the viewer ignores synthetic Playwright clicks and remembers each cell's chart settings, so scripted runs were fragile. Instead, the user clicks in a visible recording window, and you trim the take.
 

@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - ONE-SCRIPT INSTALL FOR ANY ACCOUNT
+-- PHARMA RESEARCH DATA SHARING HOL - ONE-SCRIPT INSTALL FOR ANY ACCOUNT
 --
 -- For any Snowflake account, including a free trial: open a Snowsight SQL
 -- worksheet, paste this whole file, pick the ACCOUNTADMIN role and press
@@ -14,7 +14,7 @@
 -- few modules that need it (DE3 Postgres, GOV3 AI Gateway, the DA3 map app)
 -- show as optional with the reason. The Lab Companion runs on Snowflake App
 -- Runtime, which trials don't support: the install checks, skips it and carries
--- on, and you follow the written guide (Projects > Streamlit > Banking HOL lab
+-- on, and you follow the written guide (Projects > Streamlit > Pharma research data sharing HOL lab
 -- guide) instead, without Check my work.
 -- =====================================================
 
@@ -24,18 +24,18 @@ USE ROLE ACCOUNTADMIN;
 -- 1. Connect the account to the lab repository
 -- -----------------------------------------------------
 CREATE DATABASE IF NOT EXISTS PHARMA_HOL_SETUP
-    COMMENT = 'Banking HOL - Git repository the lab is installed from';
+    COMMENT = 'Pharma research data sharing HOL - Git repository the lab is installed from';
 
 CREATE API INTEGRATION IF NOT EXISTS PHARMA_HOL_GITHUB
     API_PROVIDER = GIT_HTTPS_API
     API_ALLOWED_PREFIXES = ('https://github.com/')
     ENABLED = TRUE
-    COMMENT = 'Banking HOL - read the public lab repository';
+    COMMENT = 'Pharma research data sharing HOL - read the public lab repository';
 
 CREATE GIT REPOSITORY IF NOT EXISTS PHARMA_HOL_SETUP.PUBLIC.HOL_REPO
     API_INTEGRATION = PHARMA_HOL_GITHUB
     ORIGIN = 'https://github.com/sfc-gh-boconnor/pharma_hol_pack.git'
-    COMMENT = 'Banking HOL pack source';
+    COMMENT = 'Pharma research data sharing HOL source';
 
 ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH;
 
@@ -139,6 +139,6 @@ $$;
 SELECT CASE
          WHEN (SELECT MAX(VALUE) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'APP_URL') IS NOT NULL
            THEN 'Installed. Open the Lab Companion: ' || (SELECT MAX(VALUE) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'APP_URL')
-         ELSE 'Installed without the Lab Companion (this account cannot run Snowflake App Runtime apps). Follow the lab guide in Projects > Streamlit > Banking HOL lab guide'
+         ELSE 'Installed without the Lab Companion (this account cannot run Snowflake App Runtime apps). Follow the lab guide in Projects > Streamlit > Pharma research data sharing HOL lab guide'
        END
        || '. The lab opens when its data has loaded (about 4 minutes); the executive demo and the DS1/DS4 reference models finish about 10 minutes later, and the app shows what is still building (SELECT * FROM PHARMA_HOL.LAB.SETUP_SUMMARY).' AS NEXT_STEP;

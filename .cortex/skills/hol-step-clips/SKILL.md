@@ -1,9 +1,9 @@
 ---
 name: hol-step-clips
-description: "Record, re-record, audit or add the short looping MP4 screen recordings (step clips) that play in the Banking HOL Lab Companion for Snowsight and CoWork UI steps: opening the Workspace, notebooks and notebook services, + Add new (Agent, Streamlit, Next.js App, Semantic view, Dashboard), Agent Studio, Cortex Analyst, CoWork, Monitoring > Spark, dynamic tables, Catalog lineage, ML experiments and models, Marketplace, Cortex Code sessions and automations. Use whenever a lab step needs a video, animation, GIF, screen recording or walkthrough; a clip is stale, shows the wrong module or old names; Snowsight's UI changed; or the user asks which steps still lack clips. Triggers: record a clip, screen recording, redo the videos, mp4 for this step, add a video, clip is out of date."
+description: "Record, re-record, audit or add the short looping MP4 screen recordings (step clips) that play in the Pharma research data sharing HOL Lab Companion for Snowsight and CoWork UI steps: opening the Workspace, notebooks and notebook services, + Add new (Agent, Streamlit, Next.js App, Semantic view, Dashboard), Agent Studio, Cortex Analyst, CoWork, Monitoring > Spark, dynamic tables, Catalog lineage, ML experiments and models, Marketplace, Cortex Code sessions and automations. Use whenever a lab step needs a video, animation, GIF, screen recording or walkthrough; a clip is stale, shows the wrong module or old names; Snowsight's UI changed; or the user asks which steps still lack clips. Triggers: record a clip, screen recording, redo the videos, mp4 for this step, add a video, clip is out of date."
 ---
 
-# Banking HOL: step clips
+# Pharma research data sharing HOL: step clips
 
 Clips are Playwright recordings of the real Snowsight UI, made against a test account (`media/config.json`), trimmed and encoded by `media/record.mjs`, and shown in the Lab Companion through a `Media:` line in the module README. Each clip answers one question for a first-time attendee: *where do I click?*
 
@@ -49,14 +49,14 @@ Sign in again when a recording fails on a sign-in or "Session expired" page. **C
 A script in `media/scripts/<module>_<what>.mjs` exports `name`, `viewport`, `outputWidth`, `crop` and `run`. Prefer a one-line call to a shared flow in `media/flows.mjs`, and read prompts from the README with `promptOf(module, stepTitle)` so clips never drift from the guide:
 
 ```js
-// OPS1: + Add new > Agent > name it corporate_payments_360 > Create with CoCo > paste the brief.
-import { createAgentRun, promptOf } from "../flows.mjs"
+// DA2: + Add new > Semantic view > name it research_sv, then the brief in the Cortex Code sidebar.
+import { workspaceAddRun, promptOf, nameAfter } from "../flows.mjs"
 
-export const name = "ops1_create_agent"
+export const name = "da2_create_sv"
 export const viewport = { width: 1024, height: 640 }
 export const outputWidth = 720
 export const crop = undefined
-export const run = createAgentRun("corporate_payments_360", promptOf("ops1_payments_360_agent", "Create the agent"))
+export const run = workspaceAddRun("Semantic view", { after: nameAfter("research_sv"), prompt: promptOf("da2_research-semantic-view", "Build a semantic view from it") })
 ```
 
 **New screen?** Probe before writing: a throwaway script that opens the page and writes `page.screenshot()` plus the visible buttons, tabs, rows and inputs (with their roles and labels) to `/tmp`. One probe is cheaper than five failed recordings. Put any new reusable step into `snowsight.mjs` or `flows.mjs` with a comment on the quirk it handles, so the next clip gets it for free.
@@ -74,7 +74,7 @@ On `FAILED`, read `out/<name>.failed.png` and the `.mjs:` line in the error. The
 **Clips that create files** (agents, semantic views, dashboards) leave them in the Workspace, and the agent-creation chat can re-save them after deletion. The Workspace flows delete earlier clips' files during setup; after a batch also run:
 
 ```bash
-node cleanup.mjs <file-prefix> [<file-prefix>...]   # e.g. corporate_payments_360 payments_ops
+node cleanup.mjs <file-prefix> [<file-prefix>...]   # e.g. research_sv
 ```
 
 ### 5. Check every clip

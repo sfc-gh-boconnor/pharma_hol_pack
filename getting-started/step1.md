@@ -1,10 +1,10 @@
 # Getting Started
 
-Welcome to the **Banking HOL pack hands-on labs**.
+Welcome to the **Pharma research data sharing HOL**.
 
-In this half-day lab you build a Corporate Banking Payments Operations data product on Snowflake, from Snowflake-managed Iceberg sources to governed AI agents. You follow a pathway for your role: Data Engineer, Data Analyst, Payments Ops, AI Builder or Governance.
+In this lab you share governed clinical research data with outside partners on Snowflake: Snowflake-managed Iceberg tables, privacy protection, least-privilege partner access through the Horizon Iceberg REST API, partner data requests a steward approves, and the audit trail. You follow a pathway for your role: Research Data Steward, Platform Engineer, Partner Data Scientist or Data Protection Officer.
 
-> All data is entirely synthetic. No real customer, transaction or bank data is used.
+> All data is entirely synthetic. No real participant, patient, study or company data is used.
 
 ---
 
@@ -34,7 +34,7 @@ In Snowsight go to **Projects > Workspaces**, click the **My Workspace** dropdow
 
 ## Pathways
 
-Everyone does the shared core (C0 and C1) first, then two blocks of modules for their pathway: **Data Engineer**, **Data Analyst**, **Payments Ops**, **Data Scientist**, **AI Builder** or **Governance**. The lab ends with everyone asking the **Corporate Payments 360** agent about what they built.
+Everyone does the shared core (C0 and C1) first, then the modules for their pathway: **Research Data Steward**, **Platform Engineer**, **Partner Data Scientist** or **Data Protection Officer**. All but the Data Protection Officer pathway go on to **P0** next, which sets up the partner side.
 
 The Lab Companion shows the modules, order and timings for your pathway.
 

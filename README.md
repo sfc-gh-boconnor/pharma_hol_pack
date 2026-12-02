@@ -1,12 +1,13 @@
-# Industry HOL pack template
+# Pharma research data sharing HOL
 
-A framework for hands-on lab packs on Snowflake, extracted from the [banking HOL pack](https://github.com/sfc-gh-boconnor/banking_hol_pack). One engine, many industries.
+A hands-on lab on Snowflake: share governed clinical research data with outside partners. Snowflake-managed Iceberg
+tables, privacy protection, least-privilege partner access through the Horizon Iceberg REST API, partner data requests
+a steward approves, and the audit trail. All data is synthetic, for a fictional company, Novara Therapeutics.
 
-```bash
-python3 tools/new_pack.py --config pack.yaml --out ../my_pharma_hol_pack
-```
+Install it with `INSTALL.sql` (one account) or `setup/provision_account.sh`; the partner side is
+`share-demo/install_partner_side.sh` (needs Docker for the partner's Spark engine).
 
-See [docs/BUILD_A_PACK.md](docs/BUILD_A_PACK.md).
+The pack is built on the industry HOL pack framework, first extracted from the [banking HOL pack](https://github.com/sfc-gh-boconnor/banking_hol_pack): one engine, many industries. See [docs/BUILD_A_PACK.md](docs/BUILD_A_PACK.md) for how the engine and the industry layer fit together.
 
 | Engine (reuse as is) | Industry layer (you author) |
 |---|---|

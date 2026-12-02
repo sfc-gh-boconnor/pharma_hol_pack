@@ -12,19 +12,19 @@
 USE ROLE ACCOUNTADMIN;
 
 CREATE DATABASE IF NOT EXISTS PHARMA_HOL_SETUP
-    COMMENT = 'Banking HOL - Git repository the lab is installed from';
+    COMMENT = 'Pharma research data sharing HOL - Git repository the lab is installed from';
 
 CREATE API INTEGRATION IF NOT EXISTS PHARMA_HOL_GITHUB
     API_PROVIDER = GIT_HTTPS_API
     API_ALLOWED_PREFIXES = ('https://github.com/')
     ENABLED = TRUE
-    COMMENT = 'Banking HOL - read the public lab repository';
+    COMMENT = 'Pharma research data sharing HOL - read the public lab repository';
 
 -- Change the URL here (and in INSTALL.sql) if the lab is published elsewhere
 CREATE GIT REPOSITORY IF NOT EXISTS PHARMA_HOL_SETUP.PUBLIC.HOL_REPO
     API_INTEGRATION = PHARMA_HOL_GITHUB
     ORIGIN = 'https://github.com/sfc-gh-boconnor/pharma_hol_pack.git'
-    COMMENT = 'Banking HOL pack source';
+    COMMENT = 'Pharma research data sharing HOL source';
 
 ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH;
 

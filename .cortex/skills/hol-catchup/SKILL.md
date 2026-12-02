@@ -1,9 +1,9 @@
 ---
 name: hol-catchup
-description: "Add or change a Fast-forward catch-up for a Banking HOL module: the script in setup/catchup/, its plain-English progress steps, the runner allow-list, the Lab Companion card, the module's Prerequisites row and its prerequisite check. Use whenever a module builds on an earlier module's output, when a module is blocked because a prerequisite object is missing, or when a catch-up is slow and needs progress. Triggers: catch-up, fast-forward, skip ahead, prerequisite missing, blocked, progress bar."
+description: "Add or change a Fast-forward catch-up for a Pharma research data sharing HOL module: the script in setup/catchup/, its plain-English progress steps, the runner allow-list, the Lab Companion card, the module's Prerequisites row and its prerequisite check. Use whenever a module builds on an earlier module's output, when a module is blocked because a prerequisite object is missing, or when a catch-up is slow and needs progress. Triggers: catch-up, fast-forward, skip ahead, prerequisite missing, blocked, progress bar."
 ---
 
-# Banking HOL: Fast-forward catch-ups
+# Pharma research data sharing HOL: Fast-forward catch-ups
 
 Every module that builds on an earlier module's output gets a **Fast-forward**, so an attendee who skipped the earlier module is never blocked. The Lab Companion shows it as a card on the module page: one button, a progress bar and the current step in plain English. It runs the catch-up as the attendee, so what it builds is theirs.
 

@@ -20,7 +20,7 @@ CREATE USER IF NOT EXISTS IDENTIFIER($ATTENDEE)
     DEFAULT_WAREHOUSE = PHARMA_WH
     DEFAULT_NAMESPACE = PHARMA_HOL
     MUST_CHANGE_PASSWORD = TRUE
-    COMMENT = 'Banking HOL attendee';
+    COMMENT = 'Pharma research data sharing HOL attendee';
 GRANT ROLE HOL_PARTICIPANT TO USER IDENTIFIER($ATTENDEE);
 
 -- Let the Lab Companion (owned by HOL_ADMIN, runs with restricted caller's rights)

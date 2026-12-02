@@ -10,13 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PATHWAYS = {
-    "Data Engineer":   ["DE1", "DE2", "GOV2"],
-    "Data Analyst":    ["DA1", "DA2"],
-    "Payments Ops":    ["OPS1", "OPS2", "DA1"],
-    "AI Builder":      ["AI1", "AI3", "AI2"],
-    "Governance":      ["GOV1", "GOV2", "AI3"],
-}
+# the pathways the Lab Companion shows (core/pathways.json): pathway name -> module codes, in order
+PATHWAYS = {name: p["modules"] for name, p in json.loads((ROOT / "core/pathways.json").read_text()).items()}
 
 
 def md_to_html(md: str) -> str:
@@ -223,7 +218,7 @@ def main():
 TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Banking HOL pack - Lab Guide</title>
+<title>Pharma research data sharing HOL - Lab Guide</title>
 <style>
 :root{--blue:#29B5E8;--navy:#11567F;--ink:#1F2937;--muted:#6B7280;--line:#E5E7EB;--bg:#F7FAFC}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
@@ -254,8 +249,8 @@ pre{background:#0F172A;color:#E2E8F0;padding:16px;border-radius:8px;overflow:aut
 .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}.ref{color:var(--navy);font-weight:600}
 .muted{color:var(--muted);font-size:13px}
 </style></head><body>
-<header><h1>Banking HOL pack - Hands-on Labs</h1>
-<p>Corporate banking payments data product on Snowflake - Iceberg to governed AI agents. Synthetic data only.</p></header>
+<header><h1>Pharma research data sharing HOL - Hands-on Labs</h1>
+<p>Sharing governed clinical research data with partners on Snowflake - Iceberg, privacy, partner access and audit. Synthetic data only.</p></header>
 <div class="wrap"><nav>
 <h3>Choose your pathway</h3><div class="persona" id="personas"></div>
 <h3>Shared core</h3><div id="core"></div>

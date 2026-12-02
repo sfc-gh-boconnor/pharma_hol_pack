@@ -112,7 +112,7 @@ export async function openTreeItem(page, name) {
 // removed afterwards with `node cleanup.mjs <fileBase>`.
 // Agent files earlier clips created. Create with CoCo starts a Cortex Code session that can
 // re-save its file after cleanup.mjs deletes it, so every agent clip removes them all in setup.
-const CLIP_FILES = ["corporate_payments_360", "payments_investigator", "payments_platform_copilot", "branch_network_advisor", "sv_client_360", "payments_ops", "customer_value_clip"]
+const CLIP_FILES = ["research_sv", "corporate_payments_360", "payments_investigator", "payments_platform_copilot", "branch_network_advisor", "sv_client_360", "payments_ops", "customer_value_clip"]
 
 export function createAgentRun(fileBase, brief) {
   return async ({ page, mark }) => {

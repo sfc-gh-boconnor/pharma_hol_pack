@@ -1,9 +1,9 @@
 ---
 name: hol-architecture
-description: "Update the Banking HOL architecture diagram, its talking points, the HTML diagrams inside module steps (APP2), and the Lab Companion's top-level navigation (Labs, Architecture, Data map, Executive demo). Use whenever the platform the lab builds changes (a new module, layer, data product, AI surface or governance control), the diagram is out of date or wrong, the C2 data product tour or the Architecture page needs changing, a step needs a diagram, or a top-bar section is added, renamed or reordered. Triggers: update the architecture, redraw the diagram, add DE5 to the diagram, APP2 diagram, HTML diagram in a step, diagram scroll bars or overflow, architecture page, data product tour, add a tab to the header, navigation."
+description: "Update the Pharma research data sharing HOL architecture diagram, its talking points, the HTML diagrams inside module steps (APP2), and the Lab Companion's top-level navigation (Labs, Architecture, Data map, Executive demo). Use whenever the platform the lab builds changes (a new module, layer, data product, AI surface or governance control), the diagram is out of date or wrong, the C2 data product tour or the Architecture page needs changing, a step needs a diagram, or a top-bar section is added, renamed or reordered. Triggers: update the architecture, redraw the diagram, add DE5 to the diagram, APP2 diagram, HTML diagram in a step, diagram scroll bars or overflow, architecture page, data product tour, add a tab to the header, navigation."
 ---
 
-# Banking HOL: architecture diagram and navigation
+# Pharma research data sharing HOL: architecture diagram and navigation
 
 The architecture has **two sources** and shows in four places. Edit only the sources; the rest is generated, so the guide, the Lab Companion and GitHub never drift apart.
 

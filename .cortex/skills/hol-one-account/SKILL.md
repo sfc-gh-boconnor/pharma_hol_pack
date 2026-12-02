@@ -1,9 +1,9 @@
 ---
 name: hol-one-account
-description: "Deploy the Banking HOL lab to one Snowflake account (not a DataOps event), check it is ready, and create a test attendee to sign in as. Use when the HOL team wants a single account to test or demo the lab. Always asks which account to use: it never assumes a default connection. Offers a new account (for example a trial) every time, and helps create its connection with a service user and token. For many attendee accounts use pharma-hol-event."
+description: "Deploy the Pharma research data sharing HOL lab to one Snowflake account (not a DataOps event), check it is ready, and create a test attendee to sign in as. Use when the HOL team wants a single account to test or demo the lab. Always asks which account to use: it never assumes a default connection. Offers a new account (for example a trial) every time, and helps create its connection with a service user and token. For many attendee accounts use pharma-hol-event."
 ---
 
-# Banking HOL: one-account deployment
+# Pharma research data sharing HOL: one-account deployment
 
 Builds the full lab in one account you control, the same way a DataOps event does, so you can test it as an attendee before an event. Nothing here uses DataOps.
 
@@ -41,11 +41,11 @@ The install runs from the Snowflake CLI, so it needs a user that signs in withou
      AUTO_SUSPEND = 60
      AUTO_RESUME = TRUE
      INITIALLY_SUSPENDED = TRUE
-     COMMENT = 'Warehouse for the Banking HOL pack';
+     COMMENT = 'Warehouse for the Pharma research data sharing HOL';
 
    CREATE USER IF NOT EXISTS HOL_DEPLOY
      TYPE = SERVICE
-     COMMENT = 'Banking HOL: installs the lab from the Snowflake CLI';
+     COMMENT = 'Pharma research data sharing HOL: installs the lab from the Snowflake CLI';
    -- Set the defaults separately, so they also apply if HOL_DEPLOY already exists.
    ALTER USER HOL_DEPLOY SET
      DEFAULT_ROLE = ACCOUNTADMIN
@@ -65,7 +65,7 @@ The install runs from the Snowflake CLI, so it needs a user that signs in withou
 
    ALTER USER HOL_DEPLOY ADD PROGRAMMATIC ACCESS TOKEN HOL_DEPLOY_PAT
      DAYS_TO_EXPIRY = 30
-     COMMENT = 'Banking HOL install';
+     COMMENT = 'Pharma research data sharing HOL install';
    ```
    - Show this SQL to the user exactly as written. It has no placeholders to fill in, so don't add any `<...>` values.
    - The last statement shows the token **once**. Tell them to copy it straight away, and not to paste it into the chat.
@@ -136,7 +136,7 @@ CREATE USER IF NOT EXISTS <USERNAME>
     DEFAULT_WAREHOUSE = PHARMA_WH
     DEFAULT_NAMESPACE = PHARMA_HOL
     MUST_CHANGE_PASSWORD = TRUE
-    COMMENT = 'Banking HOL test attendee';
+    COMMENT = 'Pharma research data sharing HOL test attendee';
 GRANT ROLE HOL_PARTICIPANT TO USER <USERNAME>;
 ```
 

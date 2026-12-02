@@ -9,7 +9,7 @@
 USE ROLE ACCOUNTADMIN;
 
 CREATE WORKSPACE IF NOT EXISTS PHARMA_HOL_SETUP.PUBLIC."pharma-hol-pack"
-    COMMENT = 'Banking HOL pack: notebooks, module files and the dbt project, shared by every attendee';
+    COMMENT = 'Pharma research data sharing HOL: notebooks, module files and the dbt project, shared by every attendee';
 
 -- attendees edit and run the notebooks; HOL_ADMIN's facilitator reset puts them back to the defaults
 GRANT USAGE ON DATABASE PHARMA_HOL_SETUP TO ROLE HOL_PARTICIPANT;

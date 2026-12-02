@@ -1,9 +1,9 @@
 ---
 name: hol-install
-description: "Install the Banking HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, pre-trains the reference models and creates a test attendee. Use when someone asks to install or set up the hands-on lab from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
+description: "Install the Pharma research data sharing HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, pre-trains the reference models and creates a test attendee. Use when someone asks to install or set up the hands-on lab from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
 ---
 
-# Banking HOL: install from Cortex Code in Snowsight
+# Pharma research data sharing HOL: install from Cortex Code in Snowsight
 
 Installs the whole lab into **the account you are signed in to**, using SQL only. This is the Snowsight version of the `hol-one-account` skill: there is no connection to choose, and no service user or token.
 
@@ -112,7 +112,7 @@ CREATE USER IF NOT EXISTS <USERNAME>
     DEFAULT_ROLE = HOL_PARTICIPANT
     DEFAULT_WAREHOUSE = PHARMA_WH
     DEFAULT_NAMESPACE = PHARMA_HOL
-    COMMENT = 'Banking HOL test attendee';
+    COMMENT = 'Pharma research data sharing HOL test attendee';
 GRANT ROLE HOL_PARTICIPANT TO USER <USERNAME>;
 ```
 - Run the statements separately.

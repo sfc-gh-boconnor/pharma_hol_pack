@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================
-# BANKING HOL PACK - PROVISION ONE ACCOUNT
+# PHARMA RESEARCH DATA SHARING HOL - PROVISION ONE ACCOUNT
 #
 # Run from a clone of this GitHub repo, once per account, before the event:
 #   ./setup/provision_account.sh <snow-connection-name> [--wait-all] [--with-reference-build]
@@ -18,7 +18,7 @@
 #
 #   --wait-all              also wait for the whole setup (demo and models too) to finish
 #   --with-reference-build  (implies --wait-all) then pre-build the analytics layer, semantic
-#                           views and agents (Payments Ops pathway or demos)
+#                           views and agents, ahead of the lab
 #   --with-partner-side     (implies --wait-all) then install the partner side of research sharing
 #                           (share-demo/install_partner_side.sh): partner identities, tokens, engine
 #                           and console. Needs Docker on this machine and an AWS account.

@@ -26,8 +26,8 @@
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE PHARMA_WH;
 
-CREATE ROLE IF NOT EXISTS HOL_LAB_OPS COMMENT = 'Banking HOL: owns the multi-user procedures (create attendees, resize compute). Held by ACCOUNTADMIN only';
-CREATE ROLE IF NOT EXISTS HOL_HELPER  COMMENT = 'Banking HOL: lab helpers - the Lab Companion helper console and messages';
+CREATE ROLE IF NOT EXISTS HOL_LAB_OPS COMMENT = 'Pharma research data sharing HOL: owns the multi-user procedures (create attendees, resize compute). Held by ACCOUNTADMIN only';
+CREATE ROLE IF NOT EXISTS HOL_HELPER  COMMENT = 'Pharma research data sharing HOL: lab helpers - the Lab Companion helper console and messages';
 GRANT ROLE HOL_LAB_OPS TO ROLE ACCOUNTADMIN;
 GRANT ROLE HOL_HELPER  TO ROLE HOL_ADMIN;
 
@@ -216,7 +216,7 @@ def exists(session, sql):
 def ensure_dbt(session, db, role):
     # DE1's dbt project, the attendee's own: the shared one runs as HOL_PARTICIPANT, which can't build into LAB_<USER>
     session.sql(f"CREATE DBT PROJECT IF NOT EXISTS {db}.ANALYTICS.PHARMA_DBT FROM '@PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/dbt'"
-                " COMMENT = 'Banking HOL dbt project (this attendee''s copy)'").collect()
+                " COMMENT = 'Pharma research data sharing HOL dbt project (this attendee''s copy)'").collect()
     session.sql(f"GRANT OWNERSHIP ON DBT PROJECT {db}.ANALYTICS.PHARMA_DBT TO ROLE {role} COPY CURRENT GRANTS").collect()
 
 
@@ -255,14 +255,14 @@ def ensure_pool(session, i, size):
             session.sql(
                 f"CREATE COMPUTE POOL IF NOT EXISTS {name} MIN_NODES = 1 MAX_NODES = {size + 2} INSTANCE_FAMILY = {fam}"
                 " AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE AUTO_SUSPEND_SECS = 3600"
-                f" COMMENT = 'Banking HOL: Workspace notebooks for attendee group {i}'").collect()
+                f" COMMENT = 'Pharma research data sharing HOL: Workspace notebooks for attendee group {i}'").collect()
             last = None
             break
         except Exception as e:
             last = e
     if last:
         raise last
-    session.sql(f"CREATE ROLE IF NOT EXISTS {role} COMMENT = 'Banking HOL: may run notebooks on {name}'").collect()
+    session.sql(f"CREATE ROLE IF NOT EXISTS {role} COMMENT = 'Pharma research data sharing HOL: may run notebooks on {name}'").collect()
     session.sql(f"GRANT USAGE, MONITOR ON COMPUTE POOL {name} TO ROLE {role}").collect()
     session.sql(f"GRANT ROLE {role} TO ROLE HOL_ADMIN").collect()   # the facilitator can use (and see) every pool
     if i > 1:
@@ -306,11 +306,11 @@ class Pools:
 def ensure_lab(session, user, k):
     db, role = f"LAB_{k}", f"HOL_U_{k}"
     run = lambda s: session.sql(s).collect()
-    run(f"CREATE ROLE IF NOT EXISTS {role} COMMENT = 'Banking HOL attendee {user}: owns LAB_{k}'")
+    run(f"CREATE ROLE IF NOT EXISTS {role} COMMENT = 'Pharma research data sharing HOL attendee {user}: owns LAB_{k}'")
     run(f"GRANT ROLE HOL_PARTICIPANT TO ROLE {role}")
     run(f"GRANT ROLE {role} TO ROLE HOL_ADMIN")       # the Lab Companion's checks and Fast-forward
     run(f"GRANT ROLE {role} TO ROLE HOL_LAB_OPS")     # RESET_ATTENDEE can drop what they built
-    run(f"CREATE DATABASE IF NOT EXISTS {db} COMMENT = 'Banking HOL: {user}''s lab work'")
+    run(f"CREATE DATABASE IF NOT EXISTS {db} COMMENT = 'Pharma research data sharing HOL: {user}''s lab work'")
     for s in SCHEMAS:
         run(f"CREATE SCHEMA IF NOT EXISTS {db}.{s}")
     run(f"GRANT OWNERSHIP ON DATABASE {db} TO ROLE {role} COPY CURRENT GRANTS")
@@ -318,7 +318,7 @@ def ensure_lab(session, user, k):
     # the attendee's own restricted consumer (GOV1, GOV5, APP0): HOL_RESTRICTED's shared grants plus their own
     # database only, so testing a masking policy never shows them anyone else's data
     restricted = f"HOL_R_{k}"
-    run(f"CREATE ROLE IF NOT EXISTS {restricted} COMMENT = 'Banking HOL attendee {user}: restricted consumer of LAB_{k}'")
+    run(f"CREATE ROLE IF NOT EXISTS {restricted} COMMENT = 'Pharma research data sharing HOL attendee {user}: restricted consumer of LAB_{k}'")
     run(f"GRANT ROLE HOL_RESTRICTED TO ROLE {restricted}")
     run(f"GRANT ROLE {restricted} TO ROLE {role}")
     run(f"GRANT ROLE {restricted} TO ROLE HOL_ADMIN")
@@ -382,7 +382,7 @@ def run(session, rows_json):
                     f" FIRST_NAME = {lit(r.get('first_name', ''))} LAST_NAME = {lit(r.get('last_name', ''))}"
                     + (f" EMAIL = {lit(email)}" if email else "")
                     + f" DEFAULT_WAREHOUSE = PHARMA_WH DEFAULT_ROLE = HOL_U_{k} DEFAULT_NAMESPACE = LAB_{k}"
-                    f" DEFAULT_SECONDARY_ROLES = () COMMENT = 'Banking HOL attendee (multi-user lab)'"
+                    f" DEFAULT_SECONDARY_ROLES = () COMMENT = 'Pharma research data sharing HOL attendee (multi-user lab)'"
                 ).collect()
                 status, message = "created", "Created"
             db, role = ensure_lab(session, user, k)

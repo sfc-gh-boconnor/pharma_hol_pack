@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - TEARDOWN (facilitator)
+-- PHARMA RESEARCH DATA SHARING HOL - TEARDOWN (facilitator)
 -- Removes everything the lab created. Run as ACCOUNTADMIN.
 -- First remove the Lab Companion app (from the repo root):
 --   (cd lab-companion && snow app teardown --force --connection <conn> --role HOL_ADMIN)
