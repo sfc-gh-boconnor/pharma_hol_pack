@@ -1,0 +1,99 @@
+<!doctype html>
+<!--
+ APP2 diagram: one framework, many industry packs (2 Dec 2026). Sources: pack.lock.json, docs/BUILD_A_PACK.md,
+     .cortex/skills/hol-new-pack, and a file-by-file comparison with banking_hol_pack after renaming
+     (PHARMA_HOL to PHARMA_HOL): the framework files below were identical. No scripts. Edit directly. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<title>One framework, many industry packs</title>
+<style>
+  @font-face { font-family: "Texta"; src: url("/fonts/Texta-Black.otf"); font-weight: 900; }
+  @font-face { font-family: "Texta"; src: url("/fonts/Texta-Bold.otf"); font-weight: 700; }
+  @font-face { font-family: "Lato"; src: url("/fonts/Lato-Regular.ttf"); font-weight: 400; }
+  :root {
+    color-scheme: light dark;
+    --blue: #29b5e8; --mid: light-dark(#11567f, #7fd3f2);
+    --ink: light-dark(#111, #e8eef0); --muted: light-dark(#4a5a60, #a9b8bd);
+    --bg: light-dark(#fff, #0e1b22); --card: light-dark(#fff, #16262e);
+    --line: light-dark(#c9d3d6, #2f4650); --pale: light-dark(#eaf7fc, #10303d);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  h2, b, code { overflow-wrap: anywhere; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 "Lato", system-ui, sans-serif; padding: 4px 2px; overflow: hidden; }
+  header { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font: 900 clamp(22px, 3vw, 32px)/1.05 "Texta", sans-serif; text-transform: uppercase; color: var(--mid); }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 72ch; font-size: 15px; }
+  header img { height: 30px; }
+  .hero { margin: 18px 0; border-radius: 14px; padding: 16px 18px; background: var(--mid); color: light-dark(#fff, #0e1b22); display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+  .hero strong { font: 900 clamp(18px, 2.4vw, 24px) "Texta", sans-serif; text-transform: uppercase; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+  .stat b { display: block; font: 900 26px "Texta", sans-serif; color: var(--blue); }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1100px) { .loop { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .loop { grid-template-columns: 1fr; } }
+  .step { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); }
+  .step.agent { border-color: var(--blue); background: var(--pale); }
+  .step .n { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: var(--blue); color: #fff; font: 900 13px "Texta", sans-serif; }
+  .step h2 { font: 900 15px/1.15 "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin: 7px 0 5px; }
+  .step p { font-size: 12.8px; color: var(--muted); }
+  h3 { font: 900 15px "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin: 22px 0 10px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .panel { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--card); }
+  .panel h4 { font: 900 14px "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 12px ui-monospace, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1.5px solid light-dark(#9fdcf2, #2a6f8a); background: var(--pale); color: var(--mid); }
+  ul { padding-left: 18px; font-size: 13px; color: var(--muted); }
+  li { margin-bottom: 4px; }
+  li b { color: var(--ink); }
+  code { font: 12px ui-monospace, Menlo, monospace; color: var(--mid); }
+  a { color: var(--mid); font-weight: 700; }
+  .quote { margin-top: 18px; border-left: 5px solid var(--blue); padding: 10px 14px; background: var(--pale); border-radius: 0 10px 10px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="hero"><strong>Generated, then tailored</strong><span>This pack started as a copy of a shared framework, filled in for pharma. The framework is the same in every industry pack; only the industry layer changes.</span></div>
+
+<div class="cols">
+  <div class="panel">
+    <h4>Framework: the same in every pack</h4>
+    <ul>
+      <li><b>The Lab Companion</b>: modules, checks, Fast-forward, search and Ask, helper console</li>
+      <li><b>Multi-user</b>: <code>setup/17_multi_user.sql</code>, a role and database per attendee, notebook pools per 100</li>
+      <li><b>Setup</b>: one install, a background task graph, wake and sleep schedule</li>
+      <li><b>Content</b>: <code>sync-content</code>, <code>LOAD_CONTENT</code>, Cortex Search over every step</li>
+      <li><b>Tests</b>: run every answer key and check as an attendee (<code>setup/tools/e2e_run.sh</code>)</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>Industry layer: pharma only</h4>
+    <ul>
+      <li><b>Data</b>: trials, the research registry, medical history, biosamples</li>
+      <li><b>Modules</b>: GOV1 to GOV5, REG1, DE1, DE2, DA1, DA2, P0, APP2</li>
+      <li><b>Rules</b>: partner data requests and the research ontology</li>
+      <li><b>Story</b>: use cases, pathways, architecture, the partner console</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>How a pack is made</h4>
+    <ul>
+      <li><code>pack.lock.json</code> holds the names: <code>PHARMA_HOL</code>, <code>PHARMA_WH</code>, the repo and workspace</li>
+      <li>The <code>hol-new-pack</code> skill asks for the industry, priorities and personas, generates the pack, then tailors each file from the banking example</li>
+      <li>Switches in <code>lib/pack.ts</code> turn framework parts on or off, such as the executive demo or reference models</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>How fixes travel</h4>
+    <ul>
+      <li>A fix made in one pack's framework (multi-user, Fast-forward, the architecture page) is copied to the others by comparing the files after renaming</li>
+      <li>Pharma brought in banking's platform diagram and test tools; banking can take pharma's Fast-forward and Snowsight-window fixes</li>
+    </ul>
+  </div>
+</div>
+<p class="quote"><b>Why it matters:</b> each new industry lab starts with a working, governed, multi-user app on day one, and spends its effort on the science and the story.</p>
+</body>
+</html>

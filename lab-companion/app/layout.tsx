@@ -16,7 +16,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t==="dark"||((!
 
 export const metadata: Metadata = {
   title: APP_TITLE,
-  description: "Guided pathways and live Check my work validation hands-on labs for sharing research data beyond Snowflake",
+  description: "Guided pathways and live Check my work validation for the pharma hands-on lab: research, clinical operations and manufacturing on Snowflake",
   icons: { icon: LOGO_SRC },
 }
 

@@ -1,0 +1,255 @@
+{
+  "a": [
+    {
+      "api": "research.ae_events",
+      "description": "Number of adverse events",
+      "measure": "ae_events",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.ae_subjects",
+      "description": "Number of subjects with at least one adverse event",
+      "measure": "ae_subjects",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.consented_samples",
+      "description": "Number of biosamples consented for external sharing",
+      "measure": "consented_samples",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.eligible_people",
+      "description": "Registry people eligible for a trial (feasibility)",
+      "measure": "eligible_people",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.mean_alt",
+      "description": "Mean ALT (liver enzyme) lab value",
+      "measure": "mean_alt",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.subjects",
+      "description": "Number of subjects",
+      "measure": "subjects",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    },
+    {
+      "api": "research.subjects_with_condition",
+      "description": "Number of subjects with a comorbidity at screening",
+      "measure": "subjects_with_condition",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE"
+      ]
+    }
+  ],
+  "b": [
+    {
+      "api": "research.ae_events",
+      "description": "Number of adverse events",
+      "measure": "ae_events",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.ae_subjects",
+      "description": "Number of subjects with at least one adverse event",
+      "measure": "ae_subjects",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.consented_samples",
+      "description": "Number of biosamples consented for external sharing",
+      "measure": "consented_samples",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.eligible_people",
+      "description": "Registry people eligible for a trial (feasibility)",
+      "measure": "eligible_people",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.mean_alt",
+      "description": "Mean ALT (liver enzyme) lab value",
+      "measure": "mean_alt",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.recruited_vs_eligible",
+      "description": "Share of eligible registry people recruited (recruitment equity)",
+      "measure": "recruited_vs_eligible",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.subjects",
+      "description": "Number of subjects",
+      "measure": "subjects",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    },
+    {
+      "api": "research.subjects_with_condition",
+      "description": "Number of subjects with a comorbidity at screening",
+      "measure": "subjects_with_condition",
+      "breakdowns": [
+        "STUDY_ID",
+        "ARM",
+        "SEX",
+        "AGE_BAND",
+        "SITE_ID",
+        "AESEV",
+        "VISIT",
+        "REGION",
+        "IMD_QUINTILE",
+        "ETHNIC_GROUP",
+        "COMORBIDITY"
+      ]
+    }
+  ]
+}

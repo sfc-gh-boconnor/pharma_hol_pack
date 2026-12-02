@@ -38,7 +38,7 @@ export function Welcome() {
           Everything runs in your own Snowflake account, on realistic synthetic clinical research data, so experiment freely.
         </p>
         {DEMO_ENABLED && <Link href="/demo" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-heading text-xs font-extrabold uppercase tracking-wide text-[var(--sf-mid-blue)] hover:bg-white/90">
-          See it finished first: the executive demo <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          See it finished first: the external sharing demo <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>}
       </div>
       <CardContent className="space-y-6 pt-6">
@@ -55,21 +55,10 @@ export function Welcome() {
           </div>
         </div>
         <div>
-          <h3 className="text-sm">Data products you&apos;ll touch</h3>
+          <h3 className="text-sm">How to use the lab</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Participant privacy is the worked example. Every pattern carries over to the others, and to your own.{" "}
-            <Link href="/architecture" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">See the architecture <ArrowRight className="h-3 w-3" aria-hidden /></Link>{" "}
-            <Link href="/data" className="ml-3 inline-flex items-center gap-1 font-semibold text-primary hover:underline">See the data map <ArrowRight className="h-3 w-3" aria-hidden /></Link>
+            Choose a role, use case or leader view below. The research data products are the worked examples; each module stands alone when you need to go deeper.
           </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {PRODUCTS.map((p) => (
-              <div key={p.name} className="flex flex-col rounded-lg border border-t-4 border-t-primary p-4">
-                <div className="text-sm font-semibold">{p.name}</div>
-                <div className="mt-0.5 text-[11px] text-muted-foreground">{p.business} &middot; {p.modules}</div>
-                <p className="mt-2 text-xs leading-relaxed"><span className="font-semibold">Also works for:</span> {p.elsewhere}</p>
-              </div>
-            ))}
-          </div>
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
           <div>

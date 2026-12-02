@@ -10,31 +10,41 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 type Request = {
   REQUEST_ID: number; PARTNER_ROLE: string; PARTNER_LABEL: string | null; CHANNEL: string; QUESTION: string; LOGGED_BY: string
-  SUBMITTED_AT: string; SPEC: { measure?: string; breakdowns?: string[]; study_id?: string; purpose?: string } | null
+  SUBMITTED_AT: string; SPEC: { measure?: string; breakdowns?: string[]; study_id?: string; purpose?: string; product?: string; needs_reason?: string[] } | null
   FINAL_BREAKDOWNS: string[] | null; AGE_LEVEL: string | null; RULE_NOTES: string[] | null; SMALLEST_GROUP: number | null
   GROUPS_RETURNED: number | null; PREVIEW: Record<string, unknown>[] | null; STATUS: string; TABLE_NAME: string | null
   DECIDED_BY: string | null; DECIDED_AT: string | null; DECISION_REASON: string | null; DAYS: number | null
   EXPIRES_AT: string | null; MAX_DAYS: number | null; RULE_TRACE: Trace[] | null; REVISED_BY: string | null
+  KIND: string | null; GRANTED_HERE: boolean | null; REUSE_TABLE: string | null
 }
-type Trace = { step: string; result: "pass" | "change" | "stop"; detail: string }
-type Rule = { PARTNER_ROLE: string; PARTNER_LABEL: string; ALLOWED_MEASURES: string[]; ALLOWED_BREAKDOWNS: string[]; MIN_GROUP: number; MAX_DAYS: number }
+export type Trace = { step: string; result: "pass" | "change" | "stop"; detail: string }
+export type Rule = { PARTNER_ROLE: string; PARTNER_LABEL: string; ALLOWED_MEASURES: string[]; ALLOWED_BREAKDOWNS: string[]; MIN_GROUP: number; MAX_DAYS: number; REGISTRY_MIN_GROUP?: number; MAX_QUASI?: number }
 type Data = { requests: Request[]; rules: Rule[]; studies: string[] }
 
 const MEASURE_LABEL: Record<string, string> = {
   subjects: "Subjects", ae_events: "Adverse events", ae_subjects: "Subjects with an adverse event",
   mean_alt: "Mean ALT (liver test)", consented_samples: "Samples consented for sharing",
+  eligible_people: "Eligible registry people (feasibility)", recruited_vs_eligible: "Recruited as a share of eligible (equity)",
+  subjects_with_condition: "Subjects with a comorbidity",
 }
-const ALL_BREAKDOWNS = ["STUDY_ID", "ARM", "SEX", "AGE_BAND", "SITE_ID", "AESEV", "VISIT"]
-const ONLY_WITH: Record<string, string[]> = { AESEV: ["ae_events", "ae_subjects"], VISIT: ["mean_alt"] }
+const ALL_BREAKDOWNS = ["STUDY_ID", "ARM", "SEX", "AGE_BAND", "SITE_ID", "REGION", "IMD_QUINTILE", "ETHNIC_GROUP", "COMORBIDITY", "AESEV", "VISIT"]
+const ONLY_WITH: Record<string, string[]> = { AESEV: ["ae_events", "ae_subjects"], VISIT: ["mean_alt"], COMORBIDITY: ["subjects_with_condition"] }
+// registry measures count people in the recruitment pool, so trial-only breakdowns don't apply
+const REGISTRY_MEASURES = ["eligible_people", "recruited_vs_eligible"]
+const NOT_FOR_REGISTRY = ["ARM", "AESEV", "VISIT", "COMORBIDITY"]
 
 /** The rules engine, in the order SUBMIT_DATA_REQUEST runs it. `rule` describes the check for one partner. */
 const FLOW: { step: string; title: string; rule: (r?: Rule) => string }[] = [
+  { step: "terms", title: "Understood terms", rule: () => "Words the research ontology knows (PHARMA_HOL.ONTOLOGY), such as \"heart problems\" for the heart and circulation body system, are passed to the AI as hints." },
   { step: "understand", title: "Understand the question", rule: () => "AI maps plain English to a measure, breakdowns and a study, chosen from the catalogue only. A steward can revise it." },
   { step: "catalogue", title: "In the catalogue?", rule: () => "Counts and means only. Names, dates, free text and row-level records stop here." },
   { step: "measure", title: "Measure allowed?", rule: (r) => r ? `Allowed: ${r.ALLOWED_MEASURES.map((m) => MEASURE_LABEL[m] ?? m).join(", ")}.` : "Each partner has a list of allowed measures." },
   { step: "breakdowns", title: "Breakdowns allowed?", rule: (r) => r ? `Allowed: ${r.ALLOWED_BREAKDOWNS.join(", ")}. Anything else is removed.` : "Breakdowns the partner can't have are removed." },
-  { step: "fit", title: "Breakdowns fit the measure?", rule: () => "Severity only with adverse events; visit only with ALT. Others are removed." },
-  { step: "small", title: "Small numbers", rule: (r) => `Every group needs at least ${r?.MIN_GROUP ?? 5} subjects. If not: widen age bands, then remove site, visit, age, sex, severity, arm, study in turn.` },
+  { step: "fit", title: "Breakdowns fit the measure?", rule: () => "Severity only with adverse events; visit only with ALT; condition only with comorbidities; no arm, severity or visit for registry measures. Others are removed." },
+  { step: "quasi", title: "Too much about people?", rule: (r) => `At most ${r?.MAX_QUASI ?? 3} breakdowns that describe people (sex, age, site, region, deprivation, ethnic group, condition). Site, then region, go first.` },
+  { step: "small", title: "Small numbers", rule: (r) => `Every group needs at least ${r?.MIN_GROUP ?? 5} subjects, or ${r?.REGISTRY_MIN_GROUP ?? 10} with registry data. If not: widen age, merge ethnic group, conditions, region and deprivation, then remove breakdowns in turn.` },
+  { step: "special", title: "Special category data?", rule: () => "Ethnic group and health conditions are special category data (UK GDPR Article 9). They can be shared in aggregate, but the steward must record why." },
+  { step: "differencing", title: "Combines with an earlier answer?", rule: () => "Compared with answers the partner already holds: if subtracting one from the other leaves a small group, the steward must record why." },
   { step: "approval", title: "Steward approval", rule: (r) => `A person approves or rejects. Approved answers become a dynamic Iceberg table for up to ${r?.MAX_DAYS ?? 30} days.` },
 ]
 const TONE: Record<string, string> = {
@@ -63,7 +73,7 @@ async function post(body: object) {
   return j
 }
 
-function Preview({ rows }: { rows: Record<string, unknown>[] }) {
+export function Preview({ rows }: { rows: Record<string, unknown>[] }) {
   if (!rows.length) return null
   const cols = Object.keys(rows[0])
   return (
@@ -78,7 +88,7 @@ function Preview({ rows }: { rows: Record<string, unknown>[] }) {
 }
 
 /** The rules as a flow. With a trace, each box shows what happened to that request; without one, the rule itself. */
-function RuleFlow({ rule, trace }: { rule?: Rule; trace?: Trace[] | null }) {
+export function RuleFlow({ rule, trace }: { rule?: Rule; trace?: Trace[] | null }) {
   const byStep = new Map((trace ?? []).map((t) => [t.step, t]))
   const stopped = trace?.some((t) => t.result === "stop")
   return (
@@ -112,6 +122,7 @@ function ReviseForm({ r, rule, studies, onDone }: { r: Request; rule?: Rule; stu
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const usable = (b: string) => (rule?.ALLOWED_BREAKDOWNS ?? ALL_BREAKDOWNS).includes(b) && (!ONLY_WITH[b] || ONLY_WITH[b].includes(measure))
+    && !(REGISTRY_MEASURES.includes(measure) && NOT_FOR_REGISTRY.includes(b))
   async function run() {
     setBusy(true); setError(null)
     try { await post({ action: "revise", id: r.REQUEST_ID, measure, breakdowns: dims.filter(usable), study }); onDone() }
@@ -145,31 +156,44 @@ function ReviseForm({ r, rule, studies, onDone }: { r: Request; rule?: Rule; stu
   )
 }
 
-function Detail({ r, rule, studies, onDone }: { r: Request; rule?: Rule; studies: string[]; onDone: () => void }) {
+function Detail({ r, rule, studies, others, onDone }: { r: Request; rule?: Rule; studies: string[]; others: Request[]; onDone: () => void }) {
   const [days, setDays] = React.useState(7)
   const [reason, setReason] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const max = r.MAX_DAYS ?? 30
+  const needsReason = r.SPEC?.needs_reason ?? []
   async function act(action: "approve" | "reject" | "revoke") {
     if (action !== "approve" && !reason.trim()) { setError("Give a reason, so the partner knows why."); return }
+    if (action === "approve" && needsReason.length && !reason.trim()) { setError(`This answer includes ${needsReason.join(" and ")}: give a reason to approve it.`); return }
     setBusy(true); setError(null)
     try { await post({ action, id: r.REQUEST_ID, days, reason }); setReason(""); onDone() }
     catch (e) { setError(e instanceof Error ? e.message : "Failed") }
     finally { setBusy(false) }
   }
   const spec = r.SPEC ?? {}
+  const isProduct = r.KIND === "product"
+  const sharedWith = others.filter((o) => o.REQUEST_ID !== r.REQUEST_ID && o.STATUS === "APPROVED" && o.TABLE_NAME && o.TABLE_NAME === r.TABLE_NAME).map((o) => o.PARTNER_LABEL ?? o.PARTNER_ROLE)
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           <CardTitle className="text-base">Request {r.REQUEST_ID}: {r.PARTNER_LABEL ?? r.PARTNER_ROLE}</CardTitle>
           <Badge variant={STATUS[r.STATUS]?.variant ?? "outline"}>{STATUS[r.STATUS]?.label ?? r.STATUS}</Badge>
+          {isProduct && <Badge variant="outline">Data product</Badge>}
           <Badge variant="outline">{r.CHANNEL === "phone" ? "Phone, logged by " + r.LOGGED_BY : "Partner console"}</Badge>
         </div>
         <CardDescription>&ldquo;{r.QUESTION}&rdquo;</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {isProduct ? (
+          <div className="space-y-1 text-sm">
+            <p className="font-semibold">An existing governed table</p>
+            <p>Product: <code>{spec.product ?? "-"}</code></p>
+            <p>Table: <code>{r.TABLE_NAME ?? "-"}</code></p>
+            <p className="text-muted-foreground">Nothing is built. Approving gives the partner read access to this table until the end date, and revoking takes that access back.</p>
+          </div>
+        ) : (<>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1 text-sm">
             <p className="font-semibold">{r.REVISED_BY ? `Revised by ${r.REVISED_BY}` : "What the AI understood"}</p>
@@ -188,14 +212,16 @@ function Detail({ r, rule, studies, onDone }: { r: Request; rule?: Rule; studies
           <p className="text-sm font-semibold">Path through the rules</p>
           {r.RULE_TRACE ? <RuleFlow rule={rule} trace={r.RULE_TRACE} /> : <p className="text-sm text-muted-foreground">This request was checked before the rule path was recorded. Revise it to see the path.</p>}
         </div>
+        </>)}
         {r.STATUS === "CANNOT_ANSWER" && <p className="text-sm">The rules can&apos;t answer this as asked, so it can&apos;t be approved yet. Revise it below into something they can answer, or reject it.</p>}
-        {(r.STATUS === "PENDING_APPROVAL" || r.STATUS === "CANNOT_ANSWER") && <ReviseForm key={JSON.stringify(r.SPEC)} r={r} rule={rule} studies={studies} onDone={onDone} />}
+        {!isProduct && r.STATUS === "PENDING_APPROVAL" && r.REUSE_TABLE && <p className="text-sm">An identical answer already exists as <code>{r.REUSE_TABLE}</code>. Approving shares it with this partner and builds no new table.</p>}
+        {!isProduct && (r.STATUS === "PENDING_APPROVAL" || r.STATUS === "CANNOT_ANSWER") && <ReviseForm key={JSON.stringify(r.SPEC)} r={r} rule={rule} studies={studies} onDone={onDone} />}
         {r.PREVIEW && r.PREVIEW.length > 0 && <div className="space-y-1"><p className="text-sm font-semibold">Preview of what the partner would receive</p><Preview rows={r.PREVIEW} /></div>}
-        {r.STATUS === "APPROVED" && <p className="text-sm">Shared as <code>{r.TABLE_NAME}</code> until {r.EXPIRES_AT}. The partner reads it through the Iceberg REST catalogue.</p>}
+        {r.STATUS === "APPROVED" && <p className="text-sm">{isProduct ? "Access to" : "Shared as"} <code>{r.TABLE_NAME}</code> until {r.EXPIRES_AT}. The partner reads it through the Iceberg REST catalogue.{!isProduct && sharedWith.length > 0 ? ` The same answer is also shared with ${sharedWith.join(", ")}.` : ""}</p>}
         {r.DECISION_REASON && r.STATUS !== "PENDING_APPROVAL" && <p className="text-sm text-muted-foreground">{r.DECIDED_BY ? `${r.DECIDED_BY}: ` : ""}{r.DECISION_REASON}</p>}
         {(r.STATUS === "PENDING_APPROVAL" || r.STATUS === "CANNOT_ANSWER" || r.STATUS === "APPROVED") && (
           <div className="space-y-2 border-t pt-3">
-            <input className="w-full rounded-md border px-3 py-2 text-sm" placeholder={r.STATUS === "PENDING_APPROVAL" ? "Note or reason (needed to reject)" : "Reason (needed)"} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <input className="w-full rounded-md border px-3 py-2 text-sm" placeholder={r.STATUS === "PENDING_APPROVAL" ? (needsReason.length ? "Reason (needed: " + needsReason.join(" and ") + ")" : "Note or reason (needed to reject)") : "Reason (needed)"} value={reason} onChange={(e) => setReason(e.target.value)} />
             <div className="flex flex-wrap items-center gap-2">
               {r.STATUS === "PENDING_APPROVAL" && (
                 <>
@@ -204,7 +230,7 @@ function Detail({ r, rule, studies, onDone }: { r: Request; rule?: Rule; studies
                       {[1, 3, 7, 14, 30].filter((d) => d <= max).map((d) => <option key={d} value={d}>{d} day{d > 1 ? "s" : ""}</option>)}
                     </select>
                   </label>
-                  <Button size="sm" onClick={() => act("approve")} disabled={busy}><Check className="size-4" /> Approve and share</Button>
+                  <Button size="sm" onClick={() => act("approve")} disabled={busy}><Check className="size-4" /> {isProduct ? "Approve access" : r.REUSE_TABLE ? "Approve and reuse" : "Approve and share"}</Button>
                 </>
               )}
               {(r.STATUS === "PENDING_APPROVAL" || r.STATUS === "CANNOT_ANSWER") && <Button size="sm" variant="outline" onClick={() => act("reject")} disabled={busy}><X className="size-4" /> Reject</Button>}
@@ -291,7 +317,7 @@ export function DataRequests() {
                 {rows.map((r) => (
                   <li key={r.REQUEST_ID}>
                     <button onClick={() => setSelected(r.REQUEST_ID)} className={`w-full space-y-1 px-2 py-2 text-left text-sm hover:bg-muted ${current?.REQUEST_ID === r.REQUEST_ID ? "bg-muted" : ""}`}>
-                      <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">#{r.REQUEST_ID}</span><Badge variant={STATUS[r.STATUS]?.variant ?? "outline"}>{STATUS[r.STATUS]?.label ?? r.STATUS}</Badge><span className="text-xs text-muted-foreground">{r.PARTNER_LABEL ?? r.PARTNER_ROLE}, {r.CHANNEL}, {r.SUBMITTED_AT}</span></div>
+                      <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">#{r.REQUEST_ID}</span><Badge variant={STATUS[r.STATUS]?.variant ?? "outline"}>{STATUS[r.STATUS]?.label ?? r.STATUS}</Badge><span className="text-xs text-muted-foreground">{r.PARTNER_LABEL ?? r.PARTNER_ROLE}, {r.KIND === "product" ? "data product" : r.CHANNEL}, {r.SUBMITTED_AT}</span></div>
                       <p className="line-clamp-2">{r.QUESTION}</p>
                     </button>
                   </li>
@@ -302,7 +328,7 @@ export function DataRequests() {
         </Card>
         <PhoneForm onDone={(id) => { setSelected(id); refresh() }} />
       </div>
-      <div>{current ? <Detail key={current.REQUEST_ID} r={current} rule={ruleFor(current.PARTNER_ROLE)} studies={studies} onDone={refresh} /> : !q.isPending && <p className="text-sm text-muted-foreground">Pick a request to review it.</p>}</div>
+      <div>{current ? <Detail key={current.REQUEST_ID} r={current} rule={ruleFor(current.PARTNER_ROLE)} studies={studies} others={rows} onDone={refresh} /> : !q.isPending && <p className="text-sm text-muted-foreground">Pick a request to review it.</p>}</div>
     </div>
     </div>
   )

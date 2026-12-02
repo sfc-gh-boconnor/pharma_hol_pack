@@ -19,6 +19,9 @@
 #   --wait-all              also wait for the whole setup (demo and models too) to finish
 #   --with-reference-build  (implies --wait-all) then pre-build the analytics layer, semantic
 #                           views and agents (Payments Ops pathway or demos)
+#   --with-partner-side     (implies --wait-all) then install the partner side of research sharing
+#                           (share-demo/install_partner_side.sh): partner identities, tokens, engine
+#                           and console. Needs Docker on this machine and an AWS account.
 #
 # Wake schedule: set LAB_START and LAB_END (any timestamp with an offset, e.g.
 # '2026-12-01 09:30:00 +00:00'), or the DataOps EVENT_START_DATETIME / EVENT_END_DATETIME.
@@ -34,10 +37,12 @@ CONN="${1:?usage: provision_account.sh <snow-connection-name> [--wait-all] [--wi
 shift
 WAIT_ALL=0
 REFERENCE_BUILD=0
+PARTNER_SIDE=0
 for arg in "$@"; do
   case "$arg" in
     --wait-all) WAIT_ALL=1 ;;
     --with-reference-build) WAIT_ALL=1; REFERENCE_BUILD=1 ;;
+    --with-partner-side) WAIT_ALL=1; PARTNER_SIDE=1 ;;
     *) echo "Unknown option: $arg"; exit 1 ;;
   esac
 done
@@ -86,6 +91,7 @@ run_sql setup/11_lab_data_loader.sql
 run_sql setup/11b_catchup_runner.sql
 run_sql setup/04_lab_companion.sql
 run_sql setup/17_multi_user.sql
+run_sql setup/18_packs.sql
 run_sql setup/05_wake_schedule.sql
 
 step "4/5 Record the lab settings (the app shows 'Setting up your lab' from now on)"
@@ -137,6 +143,11 @@ if (( WAIT_ALL )); then
 fi
 if (( REFERENCE_BUILD )); then
   echo "Reference build requested, but no reference build is defined for this Pharma pack."
+fi
+
+if (( PARTNER_SIDE )); then
+  step "Partner side of research sharing (partner identities, tokens, engine and console)"
+  bash share-demo/install_partner_side.sh "$CONN" || { echo "FAILED: partner side (see the output above). Re-run: bash share-demo/install_partner_side.sh $CONN"; exit 1; }
 fi
 
 printf '\nDone. Lab Companion: %s\n' "$URL"

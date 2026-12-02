@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+ APP2 diagram: how one account scales to a big room (2 Dec 2026). Sources: setup/17_multi_user.sql (ADD_ATTENDEES
+     notebook pools, APPLY_CAPACITY), setup/05_wake_schedule.sql (wake, settle, sleep). Limits from the Snowflake docs
+     (Working with compute pools): 750 active or idle nodes per account, 500 per instance family. No scripts. Edit directly. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<title>How the lab scales to a big room</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --blue: #29b5e8; --mid: light-dark(#11567f, #7fd3f2);
+    --ink: light-dark(#111, #e8eef0); --muted: light-dark(#4a5a60, #a9b8bd);
+    --bg: light-dark(#fff, #0e1b22); --card: light-dark(#fff, #16262e);
+    --line: light-dark(#c9d3d6, #2f4650); --pale: light-dark(#eaf7fc, #10303d);
+    --warm: light-dark(#fff4e5, #3a2a12); --warmline: light-dark(#f0a542, #b97a24);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  h2, b, code, span, p { overflow-wrap: anywhere; min-width: 0; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 "Lato", system-ui, sans-serif; padding: 4px 2px; }
+  h3 { font: 900 15px "Texta", "Lato", sans-serif; text-transform: uppercase; color: var(--mid); margin: 22px 0 10px; }
+  h3:first-child { margin-top: 0; }
+  code { font: 12px ui-monospace, Menlo, monospace; color: var(--mid); }
+
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1000px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step { border: 2px solid var(--line); border-radius: 14px; padding: 14px; background: var(--card); }
+  .step .n { display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--blue); color: #fff; font: 900 14px "Texta", "Lato", sans-serif; }
+  .step h2 { font: 900 16px/1.15 "Texta", "Lato", sans-serif; text-transform: uppercase; color: var(--mid); margin: 8px 0 6px; }
+  .step p { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+
+  .pools { border: 2px solid var(--blue); background: var(--pale); border-radius: 14px; padding: 14px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .pool { background: var(--card); border: 1.5px solid light-dark(#9fdcf2, #2a6f8a); border-radius: 10px; padding: 10px 12px; }
+  .pool b { font: 700 15px "Texta", "Lato", sans-serif; display: block; }
+  .pool span { font-size: 12.5px; color: var(--muted); display: block; }
+  .pool.more { border-style: dashed; display: flex; align-items: center; justify-content: center; color: var(--muted); text-align: center; }
+  .limit { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+
+  .day { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .day { grid-template-columns: 1fr; } }
+  .day div { border-left: 5px solid var(--warmline); background: var(--warm); padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 13px; }
+  .day b { display: block; font: 700 15px "Texta", "Lato", sans-serif; color: var(--mid); }
+  .day i { font-style: normal; font: 700 12px ui-monospace, Menlo, monospace; color: var(--muted); display: block; margin-bottom: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  th { font: 700 13px "Texta", "Lato", sans-serif; color: var(--mid); background: var(--pale); }
+  tr:last-child td { border-bottom: 0; }
+  @media (max-width: 560px) { th:nth-child(3), td:nth-child(3) { display: none; } }
+</style>
+</head>
+<body>
+<h3>Four rules</h3>
+<div class="steps">
+  <section class="step"><span class="n">1</span><h2>A whole node per notebook</h2>
+    <p>Every Workspace notebook takes a node to itself, so one pool can't serve a big room.</p>
+    <p>Every 100 attendees get a notebook pool of their own, made the moment the 101st is added.</p></section>
+  <section class="step"><span class="n">2</span><h2>Ceilings for the room, floors at one</h2>
+    <p>A pool's maximum costs nothing until it's used, so it's set for everyone who could come.</p>
+    <p>It only goes up during the lab: lowering it could stop someone's notebook.</p></section>
+  <section class="step"><span class="n">3</span><h2>Warm before the doors open</h2>
+    <p>Twenty minutes before each session a share of each pool is already running.</p>
+    <p>An hour in, the pools settle back to one node.</p></section>
+  <section class="step"><span class="n">4</span><h2>Nothing left running</h2>
+    <p>After each session the lab goes back to auto-suspend.</p>
+    <p>You pay for what runs, by the second.</p></section>
+</div>
+
+<h3>Notebook pools, one per 100 attendees</h3>
+<div class="pools">
+  <div class="row">
+    <div class="pool"><b>NOTEBOOK_POOL</b><span>Attendees 1 to 100</span></div>
+    <div class="pool"><b>NOTEBOOK_POOL_2</b><span>Attendees 101 to 200</span></div>
+    <div class="pool"><b>NOTEBOOK_POOL_3</b><span>Attendees 201 to 300</span><span>Made automatically when needed</span></div>
+    <div class="pool more">one more pool per 100</div>
+  </div>
+  <p class="limit">Each attendee's steps name their own pool, so nobody has to choose.
+    Snowflake allows 750 running nodes per account and 500 per instance family; the Lab Companion warns when a room would come close.</p>
+</div>
+
+<h3>Everything else grows with the room</h3>
+<table>
+  <thead><tr><th>Workload</th><th>For a big room</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Lab Companion</td><td>More copies for a big room</td><td>One copy can restart without taking the room offline</td></tr>
+    <tr><td>Warehouse <code>PHARMA_WH</code></td><td>Multi-cluster</td><td>Extra clusters start only when queries queue</td></tr>
+    <tr><td>Partner engine and console</td><td>One per account</td><td>The whole room shares the two simulated partners; each attendee's requests stay their own</td></tr>
+    <tr><td>Partner answers</td><td>One dynamic Iceberg table per approved request</td><td>Identical answers reuse one table; expired ones are cleaned up</td></tr>
+  </tbody>
+</table>
+</body>
+</html>

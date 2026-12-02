@@ -46,9 +46,9 @@ Check: gov1_deidentified_view
 Where: the **CoCo** tab, same session
 If only one 70-year-old woman joined at one site, an age band and a site still identify her. The usual rule is that every group a partner can see holds at least 5 people.
 ```prompt
-In PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED, count subjects in every combination of STUDY_ID, SITE_ID, AGE_BAND and SEX, and report the smallest group and how many groups have fewer than 5 subjects. Then recreate the dynamic Iceberg table with the same settings but without SITE_ID, and with AGE_BAND merged into 'under 30', '30s', '40s', '50s' and '60 and over'. Count again by STUDY_ID, AGE_BAND and SEX and report the smallest group. Do not ask source-selection questions.
+In PHARMA_HOL.GOVERNANCE.DM_DEIDENTIFIED, count subjects in every combination of STUDY_ID, SITE_ID, AGE_BAND and SEX, and report the smallest group and how many groups have fewer than 5 subjects. Then recreate the dynamic Iceberg table with the same settings but without SITE_ID, and with AGE_BAND as 'under 40', '40 to 59', '60 to 69' and '70 and over' from the age at the first dose (DATEDIFF in years from BIRTH_DATE to RFSTDTC). Count again by STUDY_ID, AGE_BAND and SEX and report the smallest group. Do not ask source-selection questions.
 ```
-Expect: before, the smallest group is 1 person and hundreds of groups are under 5. After, the smallest group is 8 and none is under 5.
+Expect: before, the smallest group is 1 person and hundreds of groups are under 5. After, the smallest group is 5 and none is under 5.
 **Tip:** merging bands and dropping the site loses detail. That trade-off is the steward's call, and the count shows the reason for it.
 Check: gov1_small_cells
 

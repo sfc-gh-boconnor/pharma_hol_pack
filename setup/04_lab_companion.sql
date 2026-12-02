@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 04: LAB COMPANION APP PREREQUISITES
 -- Schema, progress table and grants for the Lab Companion app
 -- (React app on Snowflake App Runtime, deployed with `snow app deploy`

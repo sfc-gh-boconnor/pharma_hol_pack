@@ -1,0 +1,7618 @@
+{
+ "CLINICAL_CRM": [
+  {
+   "schema": "AI",
+   "name": "APP_KNOWLEDGE",
+   "rows": 25,
+   "columns": [
+    {
+     "name": "TOPIC",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TAGS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "AI",
+   "name": "PUBLICATIONS",
+   "rows": 52,
+   "columns": [
+    {
+     "name": "PUBLICATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AUTHORS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AUTHOR_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "JOURNAL_OR_CONGRESS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PUBLISHED_ON",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "YEAR",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "VOLUME_PAGES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DOI",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REGISTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BACKGROUND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "METHODS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RESULTS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONCLUSIONS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ABSTRACT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KEYWORDS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "AI",
+   "name": "TRIAL_REPORTS",
+   "rows": 209,
+   "columns": [
+    {
+     "name": "REPORT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION_TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION_NUMBER",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "CONTENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "ACTION_OVERRIDE",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VARIANT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPLIED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORD_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "ACTION_RUN",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "RUN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HEADLINE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROPOSED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROPOSED_VIA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLAN",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SELECTION",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPROVED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPROVED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENT_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DONE_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "UNDONE_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "UNDONE_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BOOKED_PLAN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXPECTS_REPLY",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAIL_SENT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REPLY_INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REPLY_SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REPLY_SECONDS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PATIENTS_READY",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "NEW_PROMISES",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NOTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "ACTION_STEP",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "STEP_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RUN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SEQ",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONNECTOR",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STARTED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACCEPT_DELAY_SECONDS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "IN_FLIGHT_STATE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FINAL_STATE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAYLOAD",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "UNDO",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "UNDONE_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "SPONSOR_TEAM_MEMBER",
+   "rows": 47,
+   "columns": [
+    {
+     "name": "TEAM_MEMBER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "JOB_TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REGION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRIES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "COHORT_SUGGESTION",
+   "rows": 5,
+   "columns": [
+    {
+     "name": "SUGGESTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUGGESTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXPECTED_IMPACT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "COMMITMENT",
+   "rows": 840,
+   "columns": [
+    {
+     "name": "COMMITMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWNER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DUE_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMPLETED_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "CONTACT_ATTEMPT",
+   "rows": 6432,
+   "columns": [
+    {
+     "name": "ATTEMPT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ATTEMPT_TS",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TEAM_MEMBER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SLOT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WEEKDAY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_REMINDER",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIOR_7D_CONTACTS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "OUTCOME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONNECTED",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_SYSTEM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORIGIN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "EARLY_PHASE_GEN",
+   "rows": 26,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "J",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "EARLY_PHASE_PLAN",
+   "rows": 26,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE_CODE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "END_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "HISTORICAL_PARTICIPATION",
+   "rows": 242,
+   "columns": [
+    {
+     "name": "PARTICIPATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PCT_OF_TARGET",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OUTCOME_BAND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCREEN_FAIL_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AVG_QUERY_RESOLUTION_DAYS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_DEVIATIONS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "FIRST_PATIENT_IN_DAYS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "WOULD_REENGAGE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "HISTORICAL_STUDY",
+   "rows": 34,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "END_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "INTERACTION",
+   "rows": 4790,
+   "columns": [
+    {
+     "name": "INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INTERACTION_TS",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TEAM_MEMBER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DIRECTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INTERACTION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUBJECT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NOTE_TEXT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENSITIVITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RESPONDED",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RESPONSE_HOURS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_SYSTEM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_REF",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DATA_ORIGIN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CAPTURED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACT_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACT_OUTCOME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRANSCRIPT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRANSCRIPT_SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRANSCRIPT_DURATION_SECONDS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "INVESTIGATOR_PREFERENCE",
+   "rows": 190,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_TIME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACT_TOLERANCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MAX_CONTACTS_PER_MONTH",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "LANGUAGE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INTERESTS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WHAT_WORKS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AVOID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAST_CONFIRMED_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "NBA_FEEDBACK",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "FEEDBACK_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SNOOZE_UNTIL",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "USER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "USER_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "OUTREACH_PLAN",
+   "rows": 113,
+   "columns": [
+    {
+     "name": "PLAN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TEAM_MEMBER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PURPOSE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_REF",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORIGINAL_PLANNED_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PATIENT_ENROLLMENT",
+   "rows": 302,
+   "columns": [
+    {
+     "name": "PATIENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLMENT_DATE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCREENING_OUTCOME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AGE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "GENDER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ETHNICITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEV1_BASELINE_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXACERBATION_12M",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "COMORBIDITY_COUNT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PRIMARY_COMORBIDITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PLANTED_STYLE",
+   "rows": 190,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRUE_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRUE_SLOT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRUE_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRUE_DAYS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_SLOT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DRIFTED",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROGRAMME",
+   "rows": 16,
+   "columns": [
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ASSET",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROGRAMME_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION_GROUP",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LEAD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_SEED",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROGRAMME_MILESTONE",
+   "rows": 80,
+   "columns": [
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SEQ",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "STAGE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MILESTONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DATE_ACTUAL",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROGRAMME_STORY",
+   "rows": 16,
+   "columns": [
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "J",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL",
+   "rows": 50,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_ENDPOINT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KEY_INCLUSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VISIT_SCHEDULE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_SITES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_ACTIVE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE_CODE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_APPROVAL",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EVENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STEP_IDX",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "EVENT_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPROVER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMMENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PROPOSAL",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_BASELINE",
+   "rows": 50,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_ENDPOINT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KEY_INCLUSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VISIT_SCHEDULE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_SITES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_ACTIVE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROGRAMME_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE_CODE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_DESIGN_AUDIT",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "AUDIT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "EVENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTOR_ROLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STEP_IDX",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "FIELD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEFORE_VALUE",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AFTER_VALUE",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMMENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EVENT_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_DETAIL",
+   "rows": 138,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION_ORDER",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_DETAIL_BASELINE",
+   "rows": 138,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECTION_ORDER",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_MILESTONE",
+   "rows": 494,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SEQ",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "MILESTONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DATE_ACTUAL",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_VERSION",
+   "rows": 105,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "DRAFT",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANGE_SUMMARY",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION_LABEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUBMITTED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPROVED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EFFECTIVE_FROM",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EFFECTIVE_TO",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANGE_REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_CATEGORY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_EFFECTIVE_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "PROTOCOL_VERSION_BASELINE",
+   "rows": 105,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "DRAFT",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANGE_SUMMARY",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION_LABEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERSION_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUBMITTED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPROVED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EFFECTIVE_FROM",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EFFECTIVE_TO",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANGE_REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_CATEGORY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_EFFECTIVE_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "ENGAGEMENT",
+   "name": "STUDY_OUTCOME",
+   "rows": 34,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "J",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DECISION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DECISION_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NEXT_STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "APP_AUDIT_LOG",
+   "rows": 272,
+   "columns": [
+    {
+     "name": "EVENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EVENT_TS",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APP_USER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PERSONA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAILS",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "DEMO_CLOCK",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "AS_OF_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "DEMO_RESET_LOG",
+   "rows": 26,
+   "columns": [
+    {
+     "name": "RESET_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RESET_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "DEMO_SETTINGS",
+   "rows": 8,
+   "columns": [
+    {
+     "name": "KEY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VALUE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMMENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "ENGAGEMENT_POLICY",
+   "rows": 6,
+   "columns": [
+    {
+     "name": "POLICY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RULE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENFORCED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OBJECT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SORT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "GOVERNANCE",
+   "name": "ROLE_ACCESS_RULES",
+   "rows": 8,
+   "columns": [
+    {
+     "name": "ROLE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PERSONA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VISIBLE_FUNCTIONS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MEDICAL_CONFIDENTIAL_ROWS",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MEDICAL_CONFIDENTIAL_TEXT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMMERCIAL_TEXT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NOTE_TEXT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CLINICAL_CONTENT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACT_DETAILS",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_ACCESS",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WHY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "TIP_SIGNAL",
+   "rows": 42,
+   "columns": [
+    {
+     "name": "SIGNAL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INITIATIVE_NO",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "INITIATIVE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SIGNAL_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HEADLINE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIGURE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ADDS_OPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NEXT_STEP",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_OBJECT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EVIDENCE_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STRENGTH",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AS_OF_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "COMPETITOR_SITE_ASSIGNMENT",
+   "rows": 133,
+   "columns": [
+    {
+     "name": "ASSIGNMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRIAL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_SEEN_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "COMPETITOR_TRIAL",
+   "rows": 51,
+   "columns": [
+    {
+     "name": "TRIAL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SPONSOR",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRIAL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_COMPLETION_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ESTIMATED_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "ENGAGEMENT_EFFECTIVENESS",
+   "rows": 7,
+   "columns": [
+    {
+     "name": "PATTERN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OUTCOME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_EXPOSED",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "N_COMPARISON",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RATE_EXPOSED",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RATE_COMPARISON",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DIFFERENCE_PTS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CI_LOW",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CI_HIGH",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_BOOT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "METHOD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CAVEAT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HOW_TO_TEST_CAUSE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "ENGAGEMENT_MODEL_CARD",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRAINED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_ATTEMPTS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "CONNECT_RATE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROC_AUC",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SHRINKAGE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURE_IMPORTANCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATORS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "LEARNED_DIFFERS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RECORDS_OVER_6_MONTHS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RECOVERS_PLANTED_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "METHOD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CAVEAT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "ENGAGEMENT_STYLE",
+   "rows": 190,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEST_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEST_SLOT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEST_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEST_DAYS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COORDINATOR_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STYLE_LABEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_BEST",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_RECORDED",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_USUAL",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_ATTEMPTS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "N_CONNECTED",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "BEST_N",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "BEST_CONNECTED",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "EVIDENCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_TIME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORDED_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORD_CONFIRMED",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORD_AGE_DAYS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RECORD_SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LEARNED_DIFFERS",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WAYS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MATCHES_PLANTED",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCORED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "FCT_NEXT_BEST_CLINICAL_ACTION",
+   "rows": 192,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PERFORMANCE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLED",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "PLANNED_TO_DATE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RISK_PERCENTILE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RISK_BAND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_ON_PLAN",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HEALTH_SCORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HEALTH_BAND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONFLICT_LEVEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONFLICT_FLAGS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHOSEN_OPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PARTS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACTION_TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWNER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWNER_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWNER_FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OWNER_FIRST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VIA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COORDINATOR_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CALL_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TIMING",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STYLE_LABEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STYLE_EVIDENCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LEARNED_DIFFERS",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_TIME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREFERRED_ROUTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OPTIONS_TESTED",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXPECTED_GAIN_PTS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RISK_PCT_AFTER",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "P_AFTER",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TIP_SIGNALS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DRIVERS",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLAN_CHANGES",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HOLD_PLAN_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOVE_PLAN_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAUSE_PLAN_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HOLDS_COMMERCIAL",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GUARDRAIL_CHECKS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GUARDRAILS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WHY",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EVIDENCE_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OVERDUE_LIST",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DUE_SOON",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OPEN_QUESTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAST_ASK",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_OVERDUE",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "OLDEST_DAYS",
+     "type": "NUMBER",
+     "precision": 9,
+     "scale": 0
+    },
+    {
+     "name": "CONCERN_NOTES",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTRADICTIONS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INBOUND_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INBOUND_TEXT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECENT_NOTES",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WHAT_WORKS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AVOID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACT_TOLERANCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WEEKLY_TOLERANCE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "MAX_FUNCTIONS_7D",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "PLANNED_CLASHES_48H",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "DAYS_SINCE_TWO_WAY",
+     "type": "NUMBER",
+     "precision": 9,
+     "scale": 0
+    },
+    {
+     "name": "PRIORITY_SCORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIORITY_RANK",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "HEADLINE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WHY_NOW",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STEPS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TALKING_POINTS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NOTES_SAY",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DRAFTS",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECOMMENDATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITES",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "WORDING_MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AS_OF_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FACTS",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "INVESTIGATOR_BRIEF",
+   "rows": 187,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_NOTES",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SUMMARY_LINE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CARES_ABOUT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OPEN_QUESTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITES",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GENERATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "LEADERSHIP_BRIEF",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "BRIEF_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FACTS",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTENT",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_BASELINE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAILED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAILED_TO",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "MESSAGE_CONTRADICTIONS",
+   "rows": 132,
+   "columns": [
+    {
+     "name": "PAIR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECOND_INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECOND_FUNCTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_TS",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SECOND_TS",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VERDICT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXPLANATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHECKED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NBA_ACTION_VARIANT",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VARIANT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRIGGER_FEED_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXISTING_PLAN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VIA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CALL_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FACTS",
+     "type": "OBJECT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "J",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NBA_FEATURES",
+   "rows": 2234,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SNAPSHOT_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ON_PLAN_NEXT_60D",
+     "type": "NUMBER",
+     "precision": 1,
+     "scale": 0
+    },
+    {
+     "name": "CONTACTS_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FUNCTIONS_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SEL_SHARE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REMINDERS_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INBOUND_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCIENCE_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAIL_REPLY_RATE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AVG_SENTIMENT_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NEGATIVE_NOTES_90D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DAYS_SINCE_TWO_WAY",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BUSIEST_7D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MAX_FUNCTIONS_7D",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OVERDUE_SPONSOR_COMMITMENTS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIOR_SPONSOR_STUDIES",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIOR_BEST_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NBA_MODEL_CARD",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRAINED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_TRAIN",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "N_TEST",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SPLIT_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROC_AUC",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PR_AUC_BEHIND",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BRIER",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BEHIND_RATE_TEST",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURE_IMPORTANCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURE_LABELS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ALGORITHM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CAVEAT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MONOTONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DROPPED",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GATES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREVIOUS_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PREVIOUS_ROC_AUC",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NBA_PROPENSITY_SCORES",
+   "rows": 177,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AS_OF_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_ON_PLAN",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SHORTFALL_RISK",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RISK_PERCENTILE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RISK_BAND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DRIVERS_AGAINST",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DRIVERS_FOR",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCORED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NBA_WHAT_IF",
+   "rows": 708,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "OPTION_TEXT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "APPLICABLE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANGES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_BEFORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_AFTER",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GAIN_PTS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RISK_PCT_BEFORE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RISK_PCT_AFTER",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "NOTE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SORT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "NOTE_ENRICHMENT",
+   "rows": 4789,
+   "columns": [
+    {
+     "name": "INTERACTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TOPICS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_TOPIC",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENTIMENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENTIMENT_SCORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENTIMENT_SPONSOR_COMMUNICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENTIMENT_PROTOCOL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SENTIMENT_WORKLOAD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONCERN",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ASK",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EXTRACT_DONE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENRICHED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUMMARY_LINE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "SITE_SELECTION_FEATURES",
+   "rows": 143,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ON_TARGET",
+     "type": "NUMBER",
+     "precision": 1,
+     "scale": 0
+    },
+    {
+     "name": "BEST_PAST_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_SPONSOR_STUDIES",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_SCREEN_FAIL_AVG",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_QUERY_RESOLUTION_AVG",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_DEVIATIONS_AVG",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_FIRST_PATIENT_AVG",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAST_WOULD_REENGAGE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "HEALTH_SCORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN_FIT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PUBLICATIONS",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEASIBILITY_NOTES",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTACTS_12M",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "SITE_SELECTION_MODEL_CARD",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRAINED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "N_TRAIN",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "N_TEST",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "TRAIN_STUDIES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TEST_STUDIES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROC_AUC",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PR_AUC",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BRIER",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ON_TARGET_RATE_TEST",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURE_IMPORTANCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURE_LABELS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ALGORITHM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CAVEAT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MONOTONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "GATES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "INSIGHTS",
+   "name": "SITE_SELECTION_SCORES",
+   "rows": 41,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "P_ON_TARGET",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SELECTION_PERCENTILE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SELECTION_BAND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TOP_DRIVERS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RISK_FACTORS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEATURES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MODEL_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCORED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "CONNECTOR_LOG",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "LOG_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LOGGED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STAGE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORD_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DETAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RUN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "DEMO_FEED",
+   "rows": 4,
+   "columns": [
+    {
+     "name": "FEED_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RELEASE_ON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DELAY_SECONDS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "MAILBOX",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PAYLOAD",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENRICHMENT",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DUE_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RELEASED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SORT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "OUTLOOK_EVENT",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "EVENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MAILBOX",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONNECTOR",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LANDED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEED_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROCESSED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "OUTLOOK_MESSAGE",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "MESSAGE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MAILBOX",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECEIVED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW",
+     "type": "VARIANT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONNECTOR",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LANDED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEED_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROCESSED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "OUTLOOK_OUTBOX",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "OUTBOX_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RUN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TO_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TO_ADDRESS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUBJECT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "BODY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "START_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CANCELLED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "LANDING",
+   "name": "PROCESS_BATCH",
+   "rows": 0,
+   "columns": [
+    {
+     "name": "KIND",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECORD_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SEEN_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "CITY_GEO",
+   "rows": 108,
+   "columns": [
+    {
+     "name": "CITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LON",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "COMMERCIAL_CRM_CONTACT",
+   "rows": 146,
+   "columns": [
+    {
+     "name": "COMMERCIAL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SPECIALTY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORGANISATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REGISTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ACCOUNT_MANAGER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "COMMERCIAL_CRM_XREF",
+   "rows": 141,
+   "columns": [
+    {
+     "name": "COMMERCIAL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LINK_METHOD",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LINKED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LINKED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "INSTITUTION",
+   "rows": 190,
+   "columns": [
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CTMS_ORGANIZATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REGION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_PROSPECT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "INVESTIGATOR",
+   "rows": 190,
+   "columns": [
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SPECIALTY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LICENSE_REGISTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RELATIONSHIP_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_SPONSOR_STUDY_YEAR",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "RELATIONSHIP_OWNER_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_FROM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "KOL_TIER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "INVESTIGATOR_PUBLICATION",
+   "rows": 413,
+   "columns": [
+    {
+     "name": "PUBLICATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "JOURNAL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PUBLICATION_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PUBLICATION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_FIRST_AUTHOR",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CITATION_COUNT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "INVESTIGATOR_XREF",
+   "rows": 687,
+   "columns": [
+    {
+     "name": "SOURCE_RECORD_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MATCH_RULE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MATCH_CONFIDENCE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STEWARD_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MATCHED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "MATCH_CANDIDATES",
+   "rows": 710,
+   "columns": [
+    {
+     "name": "CANDIDATE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CANDIDATE_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LEFT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RIGHT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NAME_SIMILARITY",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SAME_INSTITUTION",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SAME_COUNTRY",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SAME_REGISTRY_ID",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MATCH_SCORE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SUGGESTED_ACTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STEWARD_DECISION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DECISION_REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DECIDED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DECIDED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "PROFESSIONAL_RELATIONSHIP",
+   "rows": 103,
+   "columns": [
+    {
+     "name": "RELATIONSHIP_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_A_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_B_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RELATIONSHIP_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STRENGTH",
+     "type": "NUMBER",
+     "precision": 3,
+     "scale": 1
+    },
+    {
+     "name": "EVIDENCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FIRST_OBSERVED",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LAST_OBSERVED",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "SITE_CONTACT",
+   "rows": 544,
+   "columns": [
+    {
+     "name": "CONTACT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INVESTIGATOR_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FULL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ROLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "EMAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHONE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_CONTACT_ROUTE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NOTE_MENTIONS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "LAST_MENTIONED",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "MDM",
+   "name": "SOURCE_INVESTIGATOR_RECORD",
+   "rows": 687,
+   "columns": [
+    {
+     "name": "SOURCE_RECORD_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_SYSTEM",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_KEY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW_INSTITUTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW_COUNTRY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW_EMAIL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RAW_REGISTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LOADED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "SHARING",
+   "name": "SITE_SHARE_LOG",
+   "rows": 177,
+   "columns": [
+    {
+     "name": "SHARE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INSTITUTION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_IDS",
+     "type": "ARRAY",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SHARED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SHARED_BY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_BASELINE",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  }
+ ],
+ "CLINICAL_TRIAL_DATA": [
+  {
+   "schema": "AI",
+   "name": "FCT_NEXT_BEST_ACTION",
+   "rows": 14,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PERFORMANCE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_ENROLLMENT_TO_DATE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_ENROLLMENT_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "PROJECTED_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "COUNT_OVERDUE_TASKS",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "NEXT_BEST_ACTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RATIONALE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIORITY",
+     "type": "NUMBER",
+     "precision": 1,
+     "scale": 0
+    },
+    {
+     "name": "NBA_RAW",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "AI",
+   "name": "PROTOCOL_KNOWLEDGE",
+   "rows": 36,
+   "columns": [
+    {
+     "name": "DOC_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DOC_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONTENT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "DIM_SITE",
+   "rows": 196,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_COUNTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORGANIZATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORGANIZATION_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_FIRST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_LAST_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "DIM_STUDY",
+   "rows": 15,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLMENT_START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_ENROLLMENT_END_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOLECULE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "FCT_ENROLLMENT",
+   "rows": 3063,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOLECULE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAILURES",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "SUBJECTS_SCREENED",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "VARIANCE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "FCT_SITE_PERFORMANCE",
+   "rows": 196,
+   "columns": [
+    {
+     "name": "SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PI_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOLECULE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_ENROLLMENT_TOTAL",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PLANNED_ENROLLMENT_TO_DATE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_ENROLLMENT_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAILURES_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "SUBJECTS_SCREENED_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "L90_PATIENTS_ENROLLED",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "COUNT_OVERDUE_TASKS",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_TASKS",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "PERFORMANCE_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROJECTED_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "VW_PORTFOLIO_KPIS",
+   "rows": 1,
+   "columns": [
+    {
+     "name": "TOTAL_TRIALS",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_SITES",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_COUNTRIES",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_ENROLLED",
+     "type": "NUMBER",
+     "precision": 13,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_SCREEN_FAILURES",
+     "type": "NUMBER",
+     "precision": 13,
+     "scale": 0
+    },
+    {
+     "name": "TOTAL_SCREENED",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "PORTFOLIO_ENROLLMENT_PERCENT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PORTFOLIO_SCREEN_FAILURE_RATE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TRIALS_OFF_TRACK",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TRIALS_AT_RISK",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "COMBINED",
+   "name": "VW_TRIAL_PERFORMANCE",
+   "rows": 15,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLMENT_START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_ENROLLMENT_END_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_ENROLLMENT_TO_DATE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PLANNED_ENROLLMENT_TOTAL",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_ENROLLMENT_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAILURES_TOTAL",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "ENROLLMENT_PERCENT_COMPLETE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TOTAL_SITES",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "SITES_OFF_TRACK",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "SITES_AT_RISK",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "TRIAL_STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PATIENTS_LAST_90_DAYS",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "L90_DAILY_ENROLLMENT",
+     "type": "NUMBER",
+     "precision": 36,
+     "scale": 6
+    },
+    {
+     "name": "TRIAL_PROJECTED_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "AVG_SITE_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 1
+    },
+    {
+     "name": "MAX_SITE_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "BENCHMARKING_TRIAL_OUTCOMES",
+   "rows": 180,
+   "columns": [
+    {
+     "name": "TRIAL_REF",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ARCHETYPE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_N",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "HAD_AMENDMENT",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_COUNT",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAIL_RATE_PCT",
+     "type": "NUMBER",
+     "precision": 30,
+     "scale": 1
+    },
+    {
+     "name": "ENROLLMENT_VARIANCE_PCT",
+     "type": "NUMBER",
+     "precision": 29,
+     "scale": 1
+    },
+    {
+     "name": "DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 29,
+     "scale": 0
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "DIM_CHANNEL",
+   "rows": 6,
+   "columns": [
+    {
+     "name": "CHANNEL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CONV_RATE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCREENFAIL_RATE",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COST_PER_REACH",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "DIM_DESIGN_ARCHETYPE",
+   "rows": 12,
+   "columns": [
+    {
+     "name": "ARCHETYPE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "INDICATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TYPICAL_N",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "TYPICAL_DURATION_WKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "DESCRIPTION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "FCT_AMENDMENTS",
+   "rows": 55,
+   "columns": [
+    {
+     "name": "AMENDMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_NUMBER",
+     "type": "NUMBER",
+     "precision": 11,
+     "scale": 0
+    },
+    {
+     "name": "AMENDMENT_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CATEGORY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REASON",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COST_USD",
+     "type": "NUMBER",
+     "precision": 20,
+     "scale": 0
+    },
+    {
+     "name": "DELAY_DAYS",
+     "type": "NUMBER",
+     "precision": 20,
+     "scale": 0
+    },
+    {
+     "name": "IS_ELIGIBILITY_DRIVEN",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "FCT_AMENDMENT_RISK",
+   "rows": 16,
+   "columns": [
+    {
+     "name": "DESIGN_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ARCHETYPE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DESIGN_VARIANT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "AMENDMENT_RISK_PCT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PERCENTILE",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ELIGIBLE_POP_INDEX",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAIL_PCT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "EXPECTED_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ROOT_CAUSE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RECOMMENDATION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ELIGIBILITY_SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "FCT_CHANNEL_PERFORMANCE",
+   "rows": 90,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHANNEL_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REACHED",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PRE_SCREENED",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "SCREENED",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLED",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCREEN_FAILURES",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SCREENFAIL_RATE_PCT",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SPEND_USD",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COST_PER_ENROLLED",
+     "type": "FLOAT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "FCT_ENROLLMENT_FORECAST",
+   "rows": 465,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_N",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "MONTH_INDEX",
+     "type": "NUMBER",
+     "precision": 10,
+     "scale": 0
+    },
+    {
+     "name": "MONTH_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PLANNED_CUM",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "FORECAST_BASELINE_CUM",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "FORECAST_RECOVERED_CUM",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "ACTUAL_CUM",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "IS_ACTUAL",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "FCT_PROTOCOLS",
+   "rows": 15,
+   "columns": [
+    {
+     "name": "PROTOCOL_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TITLE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOLECULE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_N",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ARCHETYPE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "USDM_VERSION",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "IS_LEGACY",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ELIGIBILITY_SUMMARY",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRIMARY_ENDPOINT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "LOCKED_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "PROTOCOL_COMPONENT_LIBRARY",
+   "rows": 20,
+   "columns": [
+    {
+     "name": "COMPONENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMPONENT_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMPONENT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "THERAPEUTIC_AREA",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "USDM_CLASS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COMPONENT_TEXT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SOURCE_PROTOCOL",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "REUSE_COUNT",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "PRECEDENT_TRIALS",
+     "type": "NUMBER",
+     "precision": 38,
+     "scale": 0
+    },
+    {
+     "name": "IS_LEGACY",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "RISK_FLAG",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "CONSUMPTION",
+   "name": "SCENARIO_GRID",
+   "rows": 18,
+   "columns": [
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "FEV1_FLOOR",
+     "type": "NUMBER",
+     "precision": 2,
+     "scale": 0
+    },
+    {
+     "name": "ACTIVE_SITES",
+     "type": "NUMBER",
+     "precision": 2,
+     "scale": 0
+    },
+    {
+     "name": "VISIT_COUNT",
+     "type": "NUMBER",
+     "precision": 2,
+     "scale": 0
+    },
+    {
+     "name": "ELIGIBLE_POP_INDEX",
+     "type": "NUMBER",
+     "precision": 13,
+     "scale": 0
+    },
+    {
+     "name": "SCREEN_FAIL_PCT",
+     "type": "NUMBER",
+     "precision": 12,
+     "scale": 0
+    },
+    {
+     "name": "AMENDMENT_RISK_PCT",
+     "type": "NUMBER",
+     "precision": 5,
+     "scale": 0
+    },
+    {
+     "name": "EXPECTED_DELAY_WEEKS",
+     "type": "NUMBER",
+     "precision": 5,
+     "scale": 0
+    },
+    {
+     "name": "RETENTION_INDEX",
+     "type": "NUMBER",
+     "precision": 5,
+     "scale": 0
+    },
+    {
+     "name": "ON_TIME",
+     "type": "BOOLEAN",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "CLINOPS_PLAYBOOK_CHUNKS",
+   "rows": 8,
+   "columns": [
+    {
+     "name": "DOCUMENT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "DOCUMENT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHUNK_ID",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "CHUNK_TEXT",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CHUNK_LENGTH",
+     "type": "NUMBER",
+     "precision": 18,
+     "scale": 0
+    },
+    {
+     "name": "LOADED_AT",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "MONITORING_EVENT",
+   "rows": 22,
+   "columns": [
+    {
+     "name": "ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_SITE_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VISIT_TYPE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CRA_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CRA_NOTES",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "VISIT_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_DATE",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "PRODUCT",
+   "rows": 10,
+   "columns": [
+    {
+     "name": "ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "MOLECULE_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_DATE",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "STUDY",
+   "rows": 15,
+   "columns": [
+    {
+     "name": "ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PROTOCOL_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PHASE",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PRODUCT_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ENROLLMENT_START_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "TARGET_ENROLLMENT_END_DATE",
+     "type": "DATE",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_DATE",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "STUDY_COUNTRY",
+   "rows": 44,
+   "columns": [
+    {
+     "name": "ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "COUNTRY_NAME",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_DATE",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  },
+  {
+   "schema": "RAW",
+   "name": "STUDY_SITE",
+   "rows": 196,
+   "columns": [
+    {
+     "name": "ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STUDY_COUNTRY_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "SITE_NUMBER",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "STATUS",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "ORGANIZATION_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "PERSON_ID",
+     "type": "TEXT",
+     "precision": null,
+     "scale": null
+    },
+    {
+     "name": "CREATED_DATE",
+     "type": "TIMESTAMP_NTZ",
+     "precision": null,
+     "scale": null
+    }
+   ]
+  }
+ ]
+}

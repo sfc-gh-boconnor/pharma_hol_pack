@@ -65,10 +65,11 @@
 <header>
   <h1>Partner research workbench</h1>
   <p><span class="badge">No Snowflake login</span><span id="who">Connecting...</span><span id="chip" class="chip">Spark: checking</span></p>
+  <p><label>Viewing as <select id="partner" onchange="setPartner(this.value)"><option value="a">Partner A: analytics (PARTNER_READER)</option><option value="b">Partner B: research collaborator (PARTNER_COLLAB)</option></select></label></p>
 </header>
 <nav>
   <button id="tabQuery" class="on" onclick="show('query')">Query</button>
-  <button id="tabAsk" onclick="show('ask')">Ask the data team</button>
+  <button id="tabApis" onclick="show('apis')">APIs</button>
   <button id="tabAdmin" onclick="show('admin')">Spark admin</button>
   <button id="tabArch" onclick="show('arch')">Architecture</button>
 </nav>
@@ -132,14 +133,16 @@
   </section>
 </main>
 
-<main id="askView" class="admin hide">
+
+<main id="apisView" class="admin hide">
   <section>
-    <h2>Ask the data team a question</h2>
-    <p class="note">Ask in plain English, as you would on a call. The pharma company's rules decide how detailed the answer can be: every group in it holds at least five people. A data steward reviews each request. Once approved, the answer appears as a new Iceberg table that only your role can read, until it expires.</p>
-    <textarea id="askText" style="height:80px;font-family:Lato,Arial,sans-serif;font-size:14px" placeholder="How many adverse events by arm, sex and age band in NOVA-101?"></textarea>
-    <div class="row"><button id="btnAsk" onclick="ask()">Send request</button><button class="alt" onclick="loadRequests()">Refresh</button><span id="askMsg" class="note"></span></div>
-    <h3>Your requests</h3>
-    <div id="requests"><p class="note">Loading...</p></div>
+    <h2>Approved APIs</h2>
+    <p class="note">The research questions the pharma company has approved for your role. Press <b>Try it in Spark</b> to open an example of the same question in the Query tab, using only the breakdowns the API allows. Age band isn't in these examples, because birth date is masked for partners.</p>
+    <h3>How the APIs are called</h3>
+    <p class="note">Every call is made with the partner's token. The token is swapped for a short-lived access token for your role, and each table an API reads is then loaded from the catalogue with that access token. The token shows only its first and last characters.</p>
+    <div class="cards" id="apiConn"></div>
+    <h3>Approved for your role</h3>
+    <div id="apis"><p class="note">Loading...</p></div>
   </section>
 </main>
 
@@ -249,37 +252,69 @@ $("engine").onchange = fillPresets;
 fillPresets();
 
 function show(tab) {
-  $("queryView").classList.toggle("hide", tab !== "query"); $("askView").classList.toggle("hide", tab !== "ask"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
-  $("tabQuery").classList.toggle("on", tab === "query"); $("tabAsk").classList.toggle("on", tab === "ask"); $("tabAdmin").classList.toggle("on", tab === "admin"); $("tabArch").classList.toggle("on", tab === "arch");
+  $("queryView").classList.toggle("hide", tab !== "query"); $("apisView").classList.toggle("hide", tab !== "apis"); $("adminView").classList.toggle("hide", tab !== "admin"); $("archView").classList.toggle("hide", tab !== "arch");
+  $("tabQuery").classList.toggle("on", tab === "query"); $("tabApis").classList.toggle("on", tab === "apis"); $("tabAdmin").classList.toggle("on", tab === "admin"); $("tabArch").classList.toggle("on", tab === "arch");
   if (tab === "admin") refresh();
-  if (tab === "ask") loadRequests();
+  if (tab === "apis") loadApis();
 }
-const STATUS_TEXT = {PENDING_APPROVAL: "Waiting for approval", CANNOT_ANSWER: "Can't be answered safely", APPROVED: "Approved", REJECTED: "Rejected", REVOKED: "Access ended early", EXPIRED: "Expired"};
-async function loadRequests() {
-  try {
-    const r = await fetch("/ui/requests"); const rows = await r.json();
-    if (!r.ok) throw new Error(rows.detail || "Couldn't load your requests");
-    $("requests").innerHTML = rows.length
-      ? "<table><tr><th>#</th><th>Asked</th><th>Question</th><th>Status</th><th>What the rules changed</th><th>Answer</th></tr>" + rows.map(q => {
-          const notes = Array.isArray(q.RULE_NOTES) ? q.RULE_NOTES.map(esc).join("<br>") : "";
-          const answer = q.STATUS === "APPROVED" && q.TABLE_NAME
-            ? `<code>${esc(q.TABLE_NAME)}</code><br>until ${esc(q.EXPIRES_AT)}<br><button class="alt" data-table="${esc(q.TABLE_NAME).replace(/"/g, "&quot;")}" onclick="queryIt(this.dataset.table)">Query it</button>`
-            : esc(q.DECISION_REASON || "");
-          return `<tr><td>${esc(q.REQUEST_ID)}</td><td>${esc(q.SUBMITTED_AT)}<br>${esc(q.CHANNEL)}</td><td>${esc(q.QUESTION)}</td><td>${esc(STATUS_TEXT[q.STATUS] || q.STATUS)}</td><td>${notes}</td><td>${answer}</td></tr>`;
-        }).join("") + "</table>"
-      : '<p class="note">No requests yet.</p>';
-  } catch (e) { $("requests").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+const BREAKDOWN_TEXT = {STUDY_ID: "study", ARM: "arm", SEX: "sex", AGE_BAND: "age band", SITE_ID: "site", REGION: "region", IMD_QUINTILE: "deprivation", ETHNIC_GROUP: "ethnic group", COMORBIDITY: "condition", AESEV: "severity", VISIT: "visit"};
+const breakdownsOf = a => (a.BREAKDOWNS || []).map(b => BREAKDOWN_TEXT[b] || b);
+// Spark example per approved measure: the same join and value the request service uses, with the small-group rule
+const SPARK_COL = {STUDY_ID: "s.STUDY_ID", ARM: "s.ARM", SEX: "s.SEX", SITE_ID: "s.SITE_ID", AESEV: "f.AESEV", VISIT: "f.VISIT"};
+const SPARK_MEASURE = {
+  subjects: {from: "RAW_DATA.DM s", value: "COUNT(DISTINCT s.USUBJID)", col: "SUBJECTS", allows: ["STUDY_ID", "ARM", "SEX", "SITE_ID"]},
+  ae_events: {from: "RAW_DATA.DM s JOIN RAW_DATA.AE f ON f.USUBJID = s.USUBJID", value: "COUNT(*)", col: "EVENTS", allows: ["STUDY_ID", "ARM", "SEX", "SITE_ID", "AESEV"]},
+  ae_subjects: {from: "RAW_DATA.DM s JOIN RAW_DATA.AE f ON f.USUBJID = s.USUBJID", value: "COUNT(DISTINCT s.USUBJID)", col: "SUBJECTS_WITH_AE", allows: ["STUDY_ID", "ARM", "SEX", "SITE_ID", "AESEV"]},
+  mean_alt: {from: "RAW_DATA.DM s JOIN RAW_DATA.LB f ON f.USUBJID = s.USUBJID AND f.LBTESTCD = 'ALT'", value: "ROUND(AVG(f.LBSTRESN), 1)", col: "MEAN_ALT", allows: ["STUDY_ID", "ARM", "SEX", "SITE_ID", "VISIT"]},
+  consented_samples: {from: "RAW_DATA.DM s JOIN RAW_DATA.BIOSAMPLE f ON f.USUBJID = s.USUBJID AND f.CONSENT_EXTERNAL_SHARING", value: "COUNT(*)", col: "CONSENTED_SAMPLES", allows: ["STUDY_ID", "ARM", "SEX", "SITE_ID"]}
+};
+// request only: the registry and the medical history (MH) are never shared, so these are answered only through an
+// approved data request
+const REQUEST_ONLY = ["eligible_people", "recruited_vs_eligible", "subjects_with_condition"];
+function sparkSql(a) {
+  const m = SPARK_MEASURE[a.MEASURE];
+  if (!m) return null;
+  const dims = (a.BREAKDOWNS || []).filter(b => m.allows.includes(b)).map(b => SPARK_COL[b]);
+  return [`SELECT ${[...dims, `${m.value} AS ${m.col}`].join(", ")}`, `FROM ${m.from}`,
+          dims.length ? `GROUP BY ${dims.join(", ")}` : "", "HAVING COUNT(DISTINCT s.USUBJID) >= 5",
+          dims.length ? `ORDER BY ${dims.join(", ")}` : ""].filter(Boolean).join("\n");
 }
-async function ask() {
-  const question = $("askText").value.trim();
-  if (question.length < 8) { $("askMsg").textContent = "Ask a question in a sentence or two."; return; }
-  $("btnAsk").disabled = true; $("askMsg").textContent = "Sending. The data team's rules check it straight away...";
+let apiRows = [];
+let who = localStorage.getItem("partner") === "b" ? "b" : "a";
+let catalogInfo = null;
+const API_TABLES = {subjects: ["DM"], ae_events: ["DM", "AE"], ae_subjects: ["DM", "AE"], mean_alt: ["DM", "LB"], consented_samples: ["DM", "BIOSAMPLE"]};
+function callsFor(a) {
+  if (!catalogInfo) return "The catalogue connection isn't available yet. Open Spark admin to check it.";
+  if (REQUEST_ONLY.includes(a.MEASURE)) return "No tables to load: the research registry and the medical history are never shared. It is not shared with partners: the pharma company releases it through its own approved request process, outside this console.";
+  const base = `${catalogInfo.uri}/v1/${catalogInfo.warehouse}/namespaces/RAW_DATA/tables`;
+  return `Step 1: swap the partner token for an access token\nPOST ${catalogInfo.token_endpoint}\n  partner token ${catalogInfo.token}, scope ${catalogInfo.role_scope}\n\nStep 2: load each table this API reads\n`
+    + (API_TABLES[a.MEASURE] || []).map(t => `GET ${base}/${t}`).join("\n") + "\n  Authorization: Bearer <access token>";
+}
+async function loadApis() {
   try {
-    const r = await fetch("/ui/requests", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question})});
-    const j = await r.json(); if (!r.ok || j.error) throw new Error(j.detail || j.error || "The request wasn't sent");
-    $("askMsg").textContent = `Request ${j.request_id} sent: ${STATUS_TEXT[j.status] || j.status}.`; $("askText").value = "";
-  } catch (e) { $("askMsg").textContent = e.message; }
-  $("btnAsk").disabled = false; loadRequests();
+    const r = await fetch("/api/apis?who=" + who); const rows = await r.json();
+    if (!r.ok) throw new Error(rows.detail || "Couldn't load the approved APIs");
+    apiRows = rows;
+    try {
+      const st = await api("spark/status");
+      const idn = st.identities.find(i => i.catalogue === (who === "b" ? "partner_b" : "pharma"));
+      catalogInfo = idn ? {...st.catalog, role_scope: "session:role:" + idn.role, token: idn.token} : null;
+    } catch (e) { catalogInfo = null; }
+    $("apiConn").innerHTML = catalogInfo
+      ? [card("Catalogue endpoint", catalogInfo.uri), card("Token endpoint", catalogInfo.token_endpoint), card("Role scope", catalogInfo.role_scope), card("Partner token", catalogInfo.token)].join("")
+      : "";
+    $("apis").innerHTML = rows.length
+      ? "<table><tr><th>API</th><th>What it answers</th><th>Breakdowns allowed</th><th></th></tr>" + rows.map((a, i) =>
+          `<tr><td><code>${esc(a.API_NAME)}</code></td><td>${esc(a.DESCRIPTION)}</td><td>${esc(breakdownsOf(a).join(", "))}</td><td><button class="alt" onclick="toggleCalls(${i})">Show the calls</button> ${sparkSql(a) ? `<button class="alt" onclick="tryApi(${i})">Try it in Spark</button>` : '<span class="note">By request only</span>'}</td></tr>`
+          + `<tr id="calls${i}" class="hide"><td colspan="4"><pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0">${esc(callsFor(a))}</pre></td></tr>`).join("") + "</table>"
+      : '<p class="note">No APIs are approved for your role yet.</p>';
+  } catch (e) { $("apis").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function toggleCalls(i) { $("calls" + i).classList.toggle("hide"); }
+function tryApi(i) {
+  const a = apiRows[i];
+  $("engine").value = "spark"; $("engine").dispatchEvent(new Event("change"));
+  $("sql").value = sparkSql(a); $("dfBox").classList.add("hide"); show("query");
 }
 function queryIt(table) {
   $("engine").value = "spark"; $("engine").dispatchEvent(new Event("change"));
@@ -333,12 +368,21 @@ async function control(action) {
 }
 async function init() {
   try { me = await (await fetch("/ui/me")).json(); } catch (e) { /* keep defaults */ }
+  $("partner").value = who;
+  loadWho();
+  loadTree();
+  refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+}
+async function loadWho() {
   try {
-    const w = await api("whoami");
+    const w = await api("whoami?who=" + who);
     $("who").textContent = `Connected as ${w.user} with role ${w.role} to catalogue ${w.catalog} via ${w.auth}`;
   } catch (e) { $("who").textContent = "Engine not reachable"; }
+}
+async function loadTree() {
   try {
-    const t = await api("tables");
+    const t = await api("tables?who=" + who);
     $("tree").innerHTML = "";
     Object.entries(t).forEach(([ns, tabs]) => {
       $("tree").insertAdjacentHTML("beforeend", `<li class="ns">${esc(ns)}</li>`);
@@ -349,8 +393,13 @@ async function init() {
       });
     });
   } catch (e) { $("tree").innerHTML = `<li>${esc(e.message)}</li>`; }
-  refresh();
-  setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+}
+function setPartner(v) {
+  who = v === "b" ? "b" : "a";
+  localStorage.setItem("partner", who);
+  $("out").innerHTML = ""; $("msg").textContent = "";
+  loadWho(); loadTree(); refresh();
+  if (!$("apisView").classList.contains("hide")) loadApis();
 }
 async function run() {
   $("msg").className = ""; $("msg").textContent = "Running..."; $("out").innerHTML = "";
@@ -360,10 +409,10 @@ async function run() {
     let r;
     if (engine === "pyiceberg") {
       const cols = $("pyCols").value.split(",").map(c => c.trim()).filter(Boolean);
-      r = await api("pyiceberg", {op: $("pyOp").value, table: $("pyTable").value.trim(), columns: cols.length ? cols : null, limit: Number($("pyLimit").value) || 10, filter: $("pyFilter").value.trim() || null});
+      r = await api("pyiceberg", {op: $("pyOp").value, table: $("pyTable").value.trim(), columns: cols.length ? cols : null, limit: Number($("pyLimit").value) || 10, filter: $("pyFilter").value.trim() || null, who});
     } else {
       const sql = $("sql").value;
-      r = await api("query", {engine, sql, table: (sql.match(/FROM\s+([A-Za-z_.]+)/i) || [])[1]});
+      r = await api("query", {engine, sql, who, table: (sql.match(/FROM\s+([A-Za-z_.]+)/i) || [])[1]});
     }
     const head = "<tr>" + r.columns.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
     const body = r.rows.map(row => "<tr>" + row.map(v => v === null ? '<td class="null">NULL</td>' : `<td>${esc(v)}</td>`).join("") + "</tr>").join("");

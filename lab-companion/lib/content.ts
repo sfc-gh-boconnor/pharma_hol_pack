@@ -73,7 +73,18 @@ export type Check = {
 // Architecture: lanes from core/architecture.json, talking points from core/C2_data_product_tour.md
 export type ArchItem = { name: string; detail: string; modules: string[] }
 export type ArchLane = { lane: string; icon: string; summary: string; items: ArchItem[] }
+/** The layered platform view (core/architecture.json `platform`): users, sources, Snowflake layers, Horizon, ecosystem. */
+export type PlatformBox = { name: string; detail?: string; modules?: string[] }
+export type PlatformGroup = { title: string; note: string; items: PlatformBox[] }
+export type Platform = {
+  users: PlatformBox[]
+  sources: PlatformGroup
+  layers: (PlatformGroup & { ice?: number })[]
+  horizon: { note: string; items: PlatformBox[] }
+  ecosystem: PlatformGroup
+}
 export type Architecture = {
+  platform?: Platform
   lanes: ArchLane[]
   governance: { name: string; icon: string; detail: string; modules: string[] }
   intro: string

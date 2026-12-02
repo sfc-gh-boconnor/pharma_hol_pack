@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 11: LOAD THE LAB DATA INSIDE SNOWFLAKE
 --
 -- One procedure loads every lab data set from the lab's Git repository, so
@@ -101,9 +101,18 @@ BEGIN
         -- INDUSTRY LAYER: add one row per seed script / data copy for this industry (see docs/BUILD_A_PACK.md).
         -- Pattern: ARRAY_CONSTRUCT('<name>', 'ALL,PROVISION', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/<nn>_<seed>.sql'),
         -- Data files: ARRAY_CONSTRUCT('<name>', 'ALL,PROVISION', 'COPY FILES INTO @PHARMA_HOL.SEED.<STAGE> FROM ' || repo || 'data/<dir>/'),
+        -- the pharma master data first (data/master/, setup/01a): every other data set reads its studies and sites
+        ARRAY_CONSTRUCT('Pharma master data schema',      'ALL,PROVISION,CLINICAL,COSTING', 'CREATE SCHEMA IF NOT EXISTS PHARMA_HOL.MASTER'),
+        ARRAY_CONSTRUCT('Pharma master data stage',       'ALL,PROVISION,CLINICAL,COSTING', 'CREATE STAGE IF NOT EXISTS PHARMA_HOL.MASTER.FILES'),
+        ARRAY_CONSTRUCT('Pharma master data files',       'ALL,PROVISION,CLINICAL,COSTING', 'COPY FILES INTO @PHARMA_HOL.MASTER.FILES FROM ' || repo || 'data/master/ PATTERN = ''.*[.]csv[.]gz'''),
+        ARRAY_CONSTRUCT('Pharma master data',             'ALL,PROVISION,CLINICAL,COSTING', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/01a_master_data.sql'),
         ARRAY_CONSTRUCT('Industry source data',           'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/01_seed_synthetic_data.sql'),
+        ARRAY_CONSTRUCT('Research registry file',         'ALL,PROVISION',   'COPY FILES INTO @PHARMA_HOL.SEED.REGISTRY_FILES FROM ' || repo || 'data/registry/ PATTERN = ''.*[.]csv[.]gz'''),
+        ARRAY_CONSTRUCT('Research registry and recruitment', 'ALL,PROVISION', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/01b_registry_seed.sql'),
         ARRAY_CONSTRUCT('Publish sources as Iceberg',     'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/02_publish_iceberg.sql'),
+        ARRAY_CONSTRUCT('Describe the research tables',    'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/02b_research_descriptions.sql'),
         ARRAY_CONSTRUCT('Configure research sharing',      'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03_research_sharing.sql'),
+        ARRAY_CONSTRUCT('Research ontology',               'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03c_ontology.sql'),
         ARRAY_CONSTRUCT('Partner data requests',           'ALL,PROVISION',   'EXECUTE IMMEDIATE FROM ' || repo || 'setup/03b_data_requests.sql'),
         ARRAY_CONSTRUCT('Demo: research-sharing tour',    'DEMO,DEMO_PROVISION', 'EXECUTE IMMEDIATE FROM ' || repo || 'setup/12a_demo_research_sharing.sql'),
         -- Optional dbt project object: add a dbt/ folder, then a step running setup/13_lab_objects.sql

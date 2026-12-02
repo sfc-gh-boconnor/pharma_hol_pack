@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react"
 import { PageHeader } from "@/components/page-header"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArchitectureFlow } from "@/components/lab/architecture"
+import { PlatformDiagram } from "@/components/lab/platform-diagram"
 import { getContent } from "@/lib/live-content"
 
 export const dynamic = "force-dynamic"
@@ -19,9 +20,20 @@ export default async function ArchitecturePage() {
         title="One governed platform, end to end"
         description="Everything runs inside Snowflake: open Iceberg storage, elastic compute, AI and apps, all under Snowflake Horizon governance. Module chips open the lab that builds each part."
       />
+      {ARCHITECTURE.platform && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Platform architecture</CardTitle>
+            <CardDescription>Who uses it, where the data comes from, the Snowflake layers it runs on and who reads it from outside.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PlatformDiagram platform={ARCHITECTURE.platform} />
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardHeader>
-          <CardTitle>Platform architecture</CardTitle>
+          <CardTitle>How the data flows</CardTitle>
           <CardDescription>{ARCHITECTURE.intro}</CardDescription>
         </CardHeader>
         <CardContent>

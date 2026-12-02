@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 11b: CATCH-UP RUNNER
 --
 -- Lets an attendee fast-forward past a module they skipped. The Lab Companion's

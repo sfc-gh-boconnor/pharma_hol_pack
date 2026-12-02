@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - GIT REPOSITORY
+-- PHARMA HOL PACK - GIT REPOSITORY
 -- Connects the account to this lab's public GitHub repository so dbt and
 -- attendee Workspaces can run straight from it. Run as ACCOUNTADMIN after
 -- 00_admin_provision.sql (the attendee grants need HOL_PARTICIPANT).

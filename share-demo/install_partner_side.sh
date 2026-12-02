@@ -23,8 +23,8 @@ if [[ -z "$CONN" ]] || ! [[ "$DAYS" =~ ^[0-9]+$ ]] || (( DAYS < 1 || DAYS > 365 
 fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENGINE_TAG=v9
-UI_TAG=v7
+ENGINE_TAG=v10
+UI_TAG=v15
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -119,6 +119,8 @@ if [[ "$(q "DESCRIBE SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_UI ->> SELECT COUNT(*
 else
   run_sql "$HERE/sql/03c_console_spec.sql"
 fi
+
+run_sql "$HERE/sql/07_engine_partner_data.sql"
 
 step "8/8 Waiting for both services, then testing the engine"
 for i in $(seq 1 60); do

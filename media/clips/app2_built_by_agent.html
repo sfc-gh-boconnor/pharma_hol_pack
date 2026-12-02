@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+ APP2 diagram: built by an AI agent. Shown live in the Lab Companion (Media: line in
+     vignettes/app2_how_this_lab_is_built/README.md) in a shadow root: no scripts. Edit this file directly.
+     Figures counted on 2 Dec 2026: 36 commits since the pack was generated on 30 Nov, plus uncommitted work;
+     15 plans; 10 project skills; 14 modules; ~25,600 lines of TypeScript, SQL, Python, JavaScript and shell.
+     Sources: git log and git ls-files in pharma_hol_pack, .cortex/skills/, Cortex Code plan files, lab-companion/lib/checks.ts. Update them when they drift. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<title>Built by an AI agent, not hand-coded</title>
+<style>
+  @font-face { font-family: "Texta"; src: url("/fonts/Texta-Black.otf"); font-weight: 900; }
+  @font-face { font-family: "Texta"; src: url("/fonts/Texta-Bold.otf"); font-weight: 700; }
+  @font-face { font-family: "Lato"; src: url("/fonts/Lato-Regular.ttf"); font-weight: 400; }
+  :root {
+    color-scheme: light dark;
+    --blue: #29b5e8; --mid: light-dark(#11567f, #7fd3f2);
+    --ink: light-dark(#111, #e8eef0); --muted: light-dark(#4a5a60, #a9b8bd);
+    --bg: light-dark(#fff, #0e1b22); --card: light-dark(#fff, #16262e);
+    --line: light-dark(#c9d3d6, #2f4650); --pale: light-dark(#eaf7fc, #10303d);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  h2, b, code { overflow-wrap: anywhere; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 "Lato", system-ui, sans-serif; padding: 4px 2px; overflow: hidden; }
+  header { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  h1 { font: 900 clamp(22px, 3vw, 32px)/1.05 "Texta", sans-serif; text-transform: uppercase; color: var(--mid); }
+  .sub { color: var(--muted); margin-top: 6px; max-width: 72ch; font-size: 15px; }
+  header img { height: 30px; }
+  .hero { margin: 18px 0; border-radius: 14px; padding: 16px 18px; background: var(--mid); color: light-dark(#fff, #0e1b22); display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
+  .hero strong { font: 900 clamp(18px, 2.4vw, 24px) "Texta", sans-serif; text-transform: uppercase; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .stat { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+  .stat b { display: block; font: 900 26px "Texta", sans-serif; color: var(--blue); }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1100px) { .loop { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .loop { grid-template-columns: 1fr; } }
+  .step { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); }
+  .step.agent { border-color: var(--blue); background: var(--pale); }
+  .step .n { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: var(--blue); color: #fff; font: 900 13px "Texta", sans-serif; }
+  .step h2 { font: 900 15px/1.15 "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin: 7px 0 5px; }
+  .step p { font-size: 12.8px; color: var(--muted); }
+  h3 { font: 900 15px "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin: 22px 0 10px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .panel { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--card); }
+  .panel h4 { font: 900 14px "Texta", sans-serif; text-transform: uppercase; color: var(--mid); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 12px ui-monospace, Menlo, monospace; padding: 3px 8px; border-radius: 999px; border: 1.5px solid light-dark(#9fdcf2, #2a6f8a); background: var(--pale); color: var(--mid); }
+  ul { padding-left: 18px; font-size: 13px; color: var(--muted); }
+  li { margin-bottom: 4px; }
+  li b { color: var(--ink); }
+  code { font: 12px ui-monospace, Menlo, monospace; color: var(--mid); }
+  a { color: var(--mid); font-weight: 700; }
+  .quote { margin-top: 18px; border-left: 5px solid var(--blue); padding: 10px 14px; background: var(--pale); border-radius: 0 10px 10px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="hero"><strong>No manual coding</strong><span>The person in the loop asked, approved, tested and gave feedback. The agent did the engineering.</span></div>
+
+<div class="stats">
+  <div class="stat"><b>~25,600</b><span>lines of TypeScript, SQL, Python, JavaScript and shell, all agent-written</span></div>
+  <div class="stat"><b>3 days</b><span>from a generated skeleton on 30 Nov to this pack</span></div>
+  <div class="stat"><b>14</b><span>modules with steps, prompts and live checks</span></div>
+  <div class="stat"><b>15</b><span>plans the agent drafted and the human approved before building</span></div>
+  <div class="stat"><b>10</b><span>project skills the agent follows, from the framework it was generated from</span></div>
+  <div class="stat"><b>200,000</b><span>synthetic registry people, calibrated to public NHS and Census figures</span></div>
+</div>
+
+<h3>How each change was made</h3>
+<div class="loop">
+  <section class="step"><span class="n">1</span><h2>Ask</h2><p>A plain-English request in Cortex Code: "does the sample have any comorbidities?", "should we create an ontology?", "bring in the banking pack's multi-user work".</p></section>
+  <section class="step agent"><span class="n">2</span><h2>Plan</h2><p>The agent explores the repo and the lab account, then writes a plan with tasks and asks the choices that matter, such as "ten times bigger registry?"</p></section>
+  <section class="step agent"><span class="n">3</span><h2>Build</h2><p>It writes the seed data, rules engine, policies, modules and checks, and applies them to a test account as the lab's own roles.</p></section>
+  <section class="step agent"><span class="n">4</span><h2>Prove</h2><p>It runs each answer key and check, compares figures with the public sources, and reports what passed, what failed and what it couldn't test.</p></section>
+  <section class="step"><span class="n">5</span><h2>Review</h2><p>The human reads the result, tries it in the Lab Companion and the partner console, and asks for the next change.</p></section>
+</div>
+
+<h3>Built this way, in this pack</h3>
+<div class="cols">
+  <div class="panel">
+    <h4>The research registry</h4>
+    <ul>
+      <li>Asked for: a UK registry trials recruit from, with personal data that must be protected</li>
+      <li>Built: 200,000 synthetic people from Census 2021, deprivation indices and QOF prevalence, then the recruitment linkage, tags, masking and REG1, GOV4 and GOV5</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>Partner data requests</h4>
+    <ul>
+      <li>Asked for: a partner asks in plain English and the rules decide how detailed the answer can be</li>
+      <li>Built: a request catalogue, eleven checks (small numbers, special category data, differencing), steward approval and a dynamic Iceberg table per answer</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>The research ontology</h4>
+    <ul>
+      <li>Asked for: "should we be creating an ontology?" Business Ontology was in private preview, so the agent proposed a file shaped for it</li>
+      <li>Built: 44 concepts and their synonyms, the semantic view RESEARCH_SV and DA2, generated from one YAML file</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h4>What the agent works with</h4>
+    <div class="chips">
+      <span class="chip">hol-step-layout</span><span class="chip">hol-catchup</span><span class="chip">hol-architecture</span>
+      <span class="chip">hol-new-pack</span><span class="chip">hol-test-profile</span><span class="chip">hol-one-account</span>
+      <span class="chip">pharma-partner-setup</span><span class="chip">hol-step-clips</span><span class="chip">hol-map-clips</span>
+      <span class="chip">hol-module-rename</span>
+    </div>
+    <ul style="margin-top:8px"><li>Project skills in <code>.cortex/skills/</code>, plus built-in Snowflake skills, the Snowflake CLI, sub-agents, plan mode and memory between sessions.</li></ul>
+  </div>
+  <div class="panel">
+    <h4>Cortex Code desktop</h4>
+    <ul>
+      <li><b>A desktop app for macOS and Windows:</b> editor, terminal and notebooks, signed in to Snowflake with your own role</li>
+      <li><b>Plan mode:</b> the agent explores first and writes a plan; you approve it, then it builds</li>
+      <li><b>Models:</b> whichever Cortex models your role can use, or <b>Auto</b>. Recent work on this pack used <code>claude-opus-5-5</code></li>
+      <li><b>Needs</b> the <code>SNOWFLAKE.CORTEX_USER</code> or <code>CORTEX_AGENT_USER</code> database role</li>
+    </ul>
+    <p style="margin-top:8px;font-size:13px"><a href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop">Download Cortex Code desktop</a></p>
+  </div>
+  <div class="panel">
+    <h4>Guard-rails it works inside</h4>
+    <ul>
+      <li><b>Project rules</b> in <code>AGENTS.md</code>: UK spelling, real check ids only, synthetic data only, test as an attendee</li>
+      <li><b>Stop and ask</b> before anything that changes the account, deploys or deletes</li>
+      <li><b>Public sources only</b> for the registry, with each licence recorded beside the data</li>
+    </ul>
+  </div>
+</div>
+
+<p class="quote"><b>The story to tell:</b> a research organisation can build governed sharing the same way. One person who knows the science and the rules, an agent that does the engineering, and everything running inside Snowflake under the organisation's own roles.</p>
+</body>
+</html>

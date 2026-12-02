@@ -23,7 +23,7 @@ CREATE OR REPLACE TABLE PHARMA_DEMO.EXEC.NEXT_STEPS AS
 SELECT 1 AS STEP_NO, 'Curate the research product' AS STEP, 'Keep participant identifiers out of broad partner exports' AS DETAIL
 UNION ALL SELECT 2, 'Connect more open engines', 'Spark, Trino and other Iceberg REST clients'
 UNION ALL SELECT 3, 'Confirm partner identity model', 'Use PAT, OAuth or the partner platform identity provider'
-UNION ALL SELECT 4, 'Extend to Novara domains', 'Clinical operations, biosamples, safety and regulatory research';
+UNION ALL SELECT 4, 'Extend across the business', 'Clinical operations, manufacturing and finance, on the same studies and compounds';
 GRANT USAGE ON DATABASE PHARMA_DEMO TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON SCHEMA PHARMA_DEMO.INSIGHTS TO ROLE HOL_PARTICIPANT;
 GRANT USAGE ON SCHEMA PHARMA_DEMO.EXEC TO ROLE HOL_PARTICIPANT;

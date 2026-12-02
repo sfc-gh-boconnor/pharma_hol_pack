@@ -8,6 +8,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN mkdir -p /opt/jars \
     && curl -fsSL -o /opt/jars/iceberg-spark-runtime-3.5_2.12-1.11.0.jar https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-3.5_2.12/1.11.0/iceberg-spark-runtime-3.5_2.12-1.11.0.jar \
     && curl -fsSL -o /opt/jars/iceberg-aws-bundle-1.11.0.jar https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/1.11.0/iceberg-aws-bundle-1.11.0.jar
-COPY app.py .
+COPY app.py granted_apis.json ./
 EXPOSE 8000
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]

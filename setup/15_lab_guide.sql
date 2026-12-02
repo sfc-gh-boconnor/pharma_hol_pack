@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - LAB GUIDE IN SNOWFLAKE
+-- PHARMA HOL PACK - LAB GUIDE IN SNOWFLAKE
 --
 -- A Streamlit app, PHARMA_HOL.LAB.LAB_GUIDE, that shows the written lab guide
 -- (guide/index.html) straight from the lab Git repository. It runs on a warehouse,

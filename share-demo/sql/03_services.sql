@@ -6,7 +6,7 @@ CREATE SERVICE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE IN COMPUTE POO
 spec:
   containers:
   - name: engine
-    image: /pharma_hol/share_apps/partner_images/partner-engine:v9
+    image: /pharma_hol/share_apps/partner_images/partner-engine:v10
     env:
       HORIZON_HOST: {{HORIZON_HOST}}
     secrets:
@@ -38,7 +38,7 @@ CREATE SERVICE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_UI
 spec:
   containers:
   - name: ui
-    image: /pharma_hol/share_apps/partner_images/partner-ui:v7
+    image: /pharma_hol/share_apps/partner_images/partner-ui:v15
     env:
       ENGINE_URL: http://partner-engine:8000
     readinessProbe: {port: 8080, path: /}

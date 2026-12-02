@@ -23,7 +23,7 @@ const SCOPES = {
   TEXT: { label: "Reset research text data", detail: "Study, participant, laboratory, adverse-event and biosample reference data. About 1 minute." },
   ALL: { label: "Reload all lab data", detail: "Every data set: the synthetic clinical research tables and their Iceberg publication. About 3 minutes." },
   DEMO: { label: "Rebuild the executive demo", detail: "Copies the current lab data into PHARMA_DEMO and rebuilds the research-sharing tour data. About 1 minute. Lab tables and attendee work are not touched." },
-  RESET: { label: "Reset attendee work", detail: "Removes everything attendees have built: dbt models and marts, dynamic tables and tasks, semantic views, agents (including ones published to CoWork), models, apps, search services, governance tables, the DE3 Postgres instance and mirror, and every Check my work tick. Keeps the source data, the Lab Companion, the audit and CoWork packs and the executive demo. Workspaces and personal databases are not touched. This can't be undone." },
+  RESET: { label: "Reset attendee work", detail: "Removes everything attendees have built: de-identified tables, analysis tables, dynamic tables and tasks, semantic views, agents, apps, search services, governance tables, partner data requests and their answers, and every Check my work tick. Keeps the source data, the registry, the partner side, the Lab Companion and the executive demo. Workspaces and personal databases are not touched. This can't be undone." },
 } as const
 type Scope = keyof typeof SCOPES
 // these don't touch the source tables

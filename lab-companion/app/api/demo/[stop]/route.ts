@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ stop: st
     const msg = e instanceof Error ? e.message : "Failed"
     const missing = /does not exist or not authorized/i.test(msg)
     return Response.json(
-      { error: missing ? "The demo data isn't built yet. A facilitator can build it from the Facilitator page (Rebuild the demo)." : msg },
+      { error: missing && stop.startsWith("exec-") ? "The data behind this stop isn't available in this account yet. Costing, clinical and partner-share data are installed with their own modules." : missing ? "The demo data isn't built yet. A facilitator can build it from the Facilitator page (Rebuild the demo)." : msg },
       { status: missing ? 503 : 500 },
     )
   }

@@ -143,6 +143,7 @@ const arch = JSON.parse(readFileSync(join(ROOT, "core/architecture.json"), "utf8
 const c2 = readFileSync(join(ROOT, "core/C2_data_product_tour.md"), "utf8")
 const pointsBlock = c2.split(/^## Talking points\s*$/m)[1]?.split(/^## /m)[0] ?? ""
 const architecture = {
+  platform: arch.platform,
   lanes: arch.lanes,
   governance: arch.governance,
   intro: (c2.split("\n").find((l, i) => i > 0 && l.trim() && !l.startsWith("#") && !l.startsWith("!")) ?? "").trim(),

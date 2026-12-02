@@ -95,7 +95,7 @@ export default async function UseCasePage({ params }: { params: Promise<{ id: st
           {DEMO_ENABLED && u.demo && <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Presentation className="size-4" /> See it finished</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <p className="text-muted-foreground">The executive demo shows this use case already built, on its own copy of the data.</p>
+              <p className="text-muted-foreground">The external sharing demo shows this use case end to end.</p>
               <Button asChild className="w-full"><Link href={`/demo?tour=${u.demo.tour}&stop=${u.demo.stop}`}>Open the demo <ArrowRight className="size-4" /></Link></Button>
             </CardContent>
           </Card>}

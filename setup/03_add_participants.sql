@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 03: ADD ATTENDEES (optional - shared-account events)
 -- Prefer the Lab Companion: choose "Several attendees (multi-user)" the first time you sign in, or
 -- Facilitator > Admin > Add attendees. It uploads a CSV, creates each user with a one-time password

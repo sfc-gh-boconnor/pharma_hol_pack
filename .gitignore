@@ -24,3 +24,13 @@ media/out/
 # your recording account (copy config.example.json)
 media/config.json
 tester-feedback/
+
+# the partner notebook on a laptop: its local token file and venv
+share-demo/external_client/.partner.env
+share-demo/external_client/.venv/
+
+# the earlier costing and clinical apps: out of scope for this pack, and heavy (node_modules, a Python venv)
+apps/
+
+# the source app's original names, sites and branding: on the build machine only (setup/tools reads it if present)
+setup/tools/pharma_private.py

@@ -1,14 +1,18 @@
 {
   "Research Data Steward": {
     "blurb": "Protect participant privacy while making trusted research data reusable by teams and partners.",
-    "modules": ["C0", "C1", "P0", "GOV1", "GOV2", "GOV3"]
+    "modules": ["C0", "C1", "P0", "GOV1", "GOV2", "GOV3", "GOV4", "GOV5", "DA2"]
   },
   "Platform Engineer": {
     "blurb": "Give partners least-privilege access to a governed Iceberg data product, and know what their engines will read.",
-    "modules": ["C0", "C1", "P0", "GOV1", "GOV2", "GOV3", "DE1", "DE2"]
+    "modules": ["C0", "C1", "P0", "GOV1", "GOV2", "GOV3", "DE1", "DE2", "APP2"]
   },
   "Partner Data Scientist": {
     "blurb": "Use familiar open tools to answer research questions from a shared clinical data product.",
     "modules": ["C0", "C1", "P0", "DE1", "DE2", "DA1"]
+  },
+  "Data Protection Officer": {
+    "blurb": "Prove that personal data in the research registry is classified, protected and only ever shared in safe aggregates.",
+    "modules": ["C0", "C1", "GOV4", "GOV1", "GOV3", "GOV5"]
   }
 }

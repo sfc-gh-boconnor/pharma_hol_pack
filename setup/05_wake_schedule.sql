@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 05: WAKE THE LAB COMPANION BEFORE THE LAB STARTS
 --
 -- Lab accounts are provisioned days in advance and the Lab Companion app

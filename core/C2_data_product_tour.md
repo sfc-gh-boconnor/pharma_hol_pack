@@ -11,6 +11,9 @@ flowchart LR
     L1_2["<b>Participants</b><br/>C0"]
     L1_3["<b>Labs and safety</b><br/>C0"]
     L1_4["<b>Biosamples</b><br/>C0"]
+    L1_5["<b>Research registry</b><br/>REG1"]
+    L1_6["<b>Partner research shares</b><br/>C0"]
+    L1_7["<b>Medical history</b><br/>GOV4, GOV5"]
   end
   subgraph L2["2. Open storage"]
     direction TB
@@ -21,6 +24,7 @@ flowchart LR
     L3_1["<b>Masking</b><br/>GOV1"]
     L3_2["<b>Consent filter</b><br/>GOV1"]
     L3_3["<b>De-identified view</b><br/>GOV1"]
+    L3_4["<b>Personal data tags</b><br/>GOV4"]
   end
   subgraph L4["4. Share"]
     direction TB
@@ -28,14 +32,17 @@ flowchart LR
     L4_2["<b>Iceberg REST endpoint</b><br/>GOV2, DE1"]
     L4_3["<b>Partner identity</b><br/>GOV2"]
     L4_4["<b>Data on demand</b><br/>GOV3"]
+    L4_5["<b>Sensitive questions</b><br/>GOV5"]
   end
   subgraph L5["5. Consume"]
     direction TB
     L5_1["<b>Spark</b><br/>DE1"]
     L5_2["<b>Research answers</b><br/>DA1"]
+    L5_3["<b>Research ontology and semantic view</b><br/>DA2"]
+    L5_4["<b>Lab content, search and assistant</b><br/>APP2"]
   end
   L1 --> L2 --> L3 --> L4 --> L5
-  GOV["<b>Govern, across every step</b><br/>GOV1, GOV2, GOV3"]
+  GOV["<b>Govern, across every step</b><br/>GOV1, GOV2, GOV3, GOV4, GOV5"]
   GOV -.- L1
   GOV -.- L2
   GOV -.- L3

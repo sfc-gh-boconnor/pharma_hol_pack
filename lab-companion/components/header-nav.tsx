@@ -13,9 +13,9 @@ const SECTIONS = [
   { href: "/", label: "Labs", match: (p: string) => p === "/" || p.startsWith("/module") || p.startsWith("/usecase") },
   { href: "/architecture", label: "Architecture", match: (p: string) => p.startsWith("/architecture") },
   { href: "/data", label: "Data map", match: (p: string) => p.startsWith("/data") },
-  { href: "/playground", label: "Playground", match: (p: string) => p.startsWith("/playground") },
   { href: "/requests", label: "Requests", match: (p: string) => p.startsWith("/requests") },
-  ...(DEMO_ENABLED ? [{ href: "/demo", label: "Executive demo", match: (p: string) => p.startsWith("/demo") }] : []),
+  { href: "/playground", label: "Partner data", match: (p: string) => p.startsWith("/playground") },
+  ...(DEMO_ENABLED ? [{ href: "/demo", label: "External sharing demo", match: (p: string) => p.startsWith("/demo") }] : []),
 ]
 
 /** HeaderNav: the section tabs in the top bar; the current section is highlighted. */

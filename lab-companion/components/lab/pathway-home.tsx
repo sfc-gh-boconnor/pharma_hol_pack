@@ -99,7 +99,7 @@ export function PathwayHome({
         <CardHeader>
           <CardTitle>Choose your pathway</CardTitle>
           <CardDescription>
-            Most pathways start with C0 and C1; data scientists start with DS0. Each vignette stands alone - if it lists a prerequisite you have not built, run the catch-up script it names.
+            Most pathways start with C0 and C1; partner modules start with P0. Each vignette stands alone - if it lists a prerequisite you have not built, run the catch-up script it names.
             {progress.data?.user && <> Signed in as <strong>{progress.data.user}</strong>.</>}
           </CardDescription>
         </CardHeader>
@@ -198,14 +198,14 @@ function LeaderCard() {
       <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
         <div className="space-y-2">
           <p className="text-xs font-medium uppercase tracking-wider text-primary">For C-level and line-of-business leaders</p>
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">See the finished research-sharing story in minutes, no hands-on needed</h2>
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">See external sharing end to end, no hands-on needed</h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            A click-through tour of sharing governed research data beyond Snowflake: the research estate, one copy served to several engines,
-            privacy that holds outside Snowflake, partner onboarding and next steps. It runs on its own
-            copy of the data, so you can't break anything, and every stop links to the lab module that builds it.
+            One walk-through, live: what is shared, onboarding a partner, a partner request approved by a steward, the partner&apos;s APIs,
+            the partner&apos;s own Spark reading through the Iceberg REST catalogue, and every read on record in Snowflake. Each stage spells out
+            the security in force, Reset puts everything back, and every stop links to the lab module that builds it.
           </p>
         </div>
-        <Button asChild size="lg"><Link href="/demo">Start the tour <ArrowRight className="size-4" /></Link></Button>
+        <Button asChild size="lg"><Link href="/demo">Start the demo <ArrowRight className="size-4" /></Link></Button>
       </div>
     </Card>
   )

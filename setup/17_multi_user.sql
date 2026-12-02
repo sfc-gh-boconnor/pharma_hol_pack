@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 17: MULTI-USER LAB MODE
 --
 -- One account can run the lab two ways. The facilitator picks one in the Lab Companion the first time

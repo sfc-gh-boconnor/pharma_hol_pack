@@ -165,6 +165,20 @@ def architecture_html(arch) -> str:
                         for it in lane["items"])
         lanes.append(f'<div class="arch-lane"><small>Step {i}</small><h4>{esc(lane["lane"])}</h4><p>{esc(lane["summary"])}</p>{items}</div>')
     g = arch["governance"]
+    # the layered platform view (core/architecture.json "platform"), as lanes in the same style
+    p = arch.get("platform")
+    if p:
+        box = lambda b: (f'<div class="arch-item"><b>{esc(b["name"])}</b><span>{esc(b.get("detail", ""))}</span>'
+                         f'<div>{chips(b.get("modules", []))}</div></div>')
+        groups = ([("Who uses it", "", p["users"]), (p["sources"]["title"], p["sources"]["note"], p["sources"]["items"])]
+                  + [(l["title"], l["note"], l["items"]) for l in p["layers"]]
+                  + [("Snowflake Horizon Catalog", p["horizon"]["note"], p["horizon"]["items"]),
+                     (p["ecosystem"]["title"], p["ecosystem"]["note"], p["ecosystem"]["items"])])
+        platform = "".join(f'<div class="arch-lane"><h4>{esc(t)}</h4><p>{esc(n)}</p>{"".join(box(b) for b in bs)}</div>'
+                           for t, n, bs in groups)
+        return (f'<div class="arch"><h4>Platform</h4><div class="arch-lanes">{platform}</div><h4>How the data flows</h4>'
+                f'<div class="arch-lanes">{"".join(lanes)}</div>'
+                f'<div class="arch-gov"><b>{esc(g["name"])}, across every step</b><span>{esc(g["detail"])}</span><div>{chips(g["modules"])}</div></div></div>')
     return (f'<div class="arch"><div class="arch-lanes">{"".join(lanes)}</div>'
             f'<div class="arch-gov"><b>{esc(g["name"])}, across every step</b><span>{esc(g["detail"])}</span><div>{chips(g["modules"])}</div></div></div>')
 
@@ -190,7 +204,7 @@ def main():
                       ROOT / "core" / "C1_explore_iceberg.sql"),
                module("C2", "Data product tour",
                       c2_html(json.loads((ROOT / "core" / "architecture.json").read_text())), None)]
-    order = ["ex", "p", "de", "da", "ds", "ops", "ai", "app", "gov"]
+    order = ["ex", "p", "reg", "de", "da", "ds", "ops", "ai", "app", "gov", "cln", "fin"]
     for d in sorted((ROOT / "vignettes").iterdir(), key=lambda p: (order.index(re.match(r"[a-z]+", p.name).group()), p.name)):
         readme = (d / "README.md").read_text()
         code, title = re.match(r"# (\w+): (.*)", readme).groups()

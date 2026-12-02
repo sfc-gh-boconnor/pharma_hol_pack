@@ -22,6 +22,7 @@ USER = os.environ.get("CUSTOM_USER", "")
 PAT_B = os.environ.get("CUSTOM_PAT_B", "")
 ROLE_B = os.environ.get("CATALOG_ROLE_B", "PARTNER_COLLAB")
 MAX_ROWS = 200
+GRANTED_APIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "granted_apis.json")
 ICEBERG_VERSION = "1.11.0"
 SPARK_MASTER = "local[2]"
 DRIVER_MEMORY = "4g"
@@ -125,10 +126,13 @@ def spark_status() -> dict:
     return info
 
 
-def rest_catalog():
+def rest_catalog(who: str = "a"):
     from pyiceberg.catalog.rest import RestCatalog
+    token, role = (PAT_B, ROLE_B) if who == "b" else (PAT, ROLE)
+    if not token:
+        raise ValueError("Partner B isn't configured on this engine.")
     return RestCatalog(
-        "horizon", uri=CATALOG_URI, warehouse=DB, credential=PAT, scope=f"session:role:{ROLE}",
+        "horizon", uri=CATALOG_URI, warehouse=DB, credential=token, scope=f"session:role:{role}",
         **{"header.X-Iceberg-Access-Delegation": "vended-credentials"},
     )
 
@@ -160,15 +164,29 @@ def health():
 
 
 @app.get("/api/whoami")
-def whoami():
+def whoami(who: str = "a"):
+    if who == "b":
+        return {"user": "PARTNER_COLLAB_SVC", "role": ROLE_B, "catalog": DB, "catalog_uri": CATALOG_URI,
+                "snowflake_ui_login": False, "auth": "programmatic access token"}
     return {"user": USER, "role": ROLE, "catalog": DB, "catalog_uri": CATALOG_URI,
             "snowflake_ui_login": False, "auth": "programmatic access token"}
 
 
+def granted_for(who: str = "a") -> list:
+    with open(GRANTED_APIS) as fh:
+        granted = json.load(fh)
+    return granted["b" if who == "b" else "a"]
+
+
+@app.get("/api/apis")
+def apis(who: str = "a"):
+    return granted_for(who)
+
+
 @app.get("/api/tables")
-def tables():
+def tables(who: str = "a"):
     try:
-        cat = rest_catalog()
+        cat = rest_catalog(who)
         out = {}
         for ns in cat.list_namespaces():
             name = ".".join(ns)
@@ -184,7 +202,7 @@ def query(q: Query):
     label = (("[partner B] " if q.who == "b" else "") + (q.sql or q.table or ""))[:200]
     try:
         if q.engine == "pyiceberg":
-            cat = rest_catalog()
+            cat = rest_catalog(q.who)
             df = cat.load_table(q.table).scan(limit=MAX_ROWS).to_pandas()
         else:
             if not q.sql or not READ_ONLY.match(q.sql):
@@ -212,6 +230,7 @@ class PyReq(BaseModel):
     columns: list[str] | None = None
     limit: int = 10
     filter: str | None = None
+    who: str = "a"
 
 
 TABLE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_]*[.][A-Za-z][A-Za-z0-9_]*$")
@@ -222,7 +241,7 @@ PROTECTED_MESSAGE = ("PyIceberg can't ask the catalogue to apply this table's po
 
 def pyiceberg_call(r: PyReq) -> dict:
     """PyIceberg operations: catalogue listing, table schema and a limited scan. Not SQL."""
-    cat = rest_catalog()
+    cat = rest_catalog(r.who)
     if r.op == "namespaces":
         return {"columns": ["namespace"], "rows": [[".".join(n)] for n in cat.list_namespaces()]}
     if r.op == "tables":
@@ -343,7 +362,7 @@ TABLE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,127}$")
 MASK = "••••"
 
 
-def catalog_call(op: str, name: str | None = None) -> dict:
+def catalog_call(op: str, name: str | None = None, who: str = "a") -> dict:
     """One read-only Horizon REST call, made from inside the partner pool the way PyIceberg makes it.
 
     The PAT is exchanged at the catalogue's OAuth token endpoint for an access token scoped to the partner
@@ -351,19 +370,22 @@ def catalog_call(op: str, name: str | None = None) -> dict:
     """
     if op not in CATALOG_OPS:
         raise ValueError("Unknown operation.")
+    pat, role = (PAT_B, ROLE_B) if who == "b" else (PAT, ROLE)
+    if not pat:
+        raise ValueError("Partner B isn't configured on this engine.")
     token_url = f"{CATALOG_URI}/v1/oauth/tokens"
-    form = {"grant_type": "client_credentials", "client_secret": MASK, "scope": f"session:role:{ROLE}"}
+    form = {"grant_type": "client_credentials", "client_secret": MASK, "scope": f"session:role:{role}"}
     auth_step = {"method": "POST", "url": token_url, "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "form": form}
-    token = requests.post(token_url, data={"grant_type": "client_credentials", "client_secret": PAT, "scope": f"session:role:{ROLE}"},
+    token = requests.post(token_url, data={"grant_type": "client_credentials", "client_secret": pat, "scope": f"session:role:{role}"},
                           headers={"Content-Type": "application/x-www-form-urlencoded"}, timeout=30)
     if token.status_code != 200:
-        return {"auth": {"step": auth_step, "status": token.status_code, "body": token.text.replace(PAT, MASK)}}
+        return {"auth": {"step": auth_step, "status": token.status_code, "body": token.text.replace(pat, MASK)}}
     access = token.json()["access_token"]
     auth = {"step": auth_step, "status": token.status_code, "body": {"token_type": "bearer", "access_token": MASK}}
     shown = {"Authorization": f"Bearer {MASK}", "Accept": "application/json"}
 
     def mask(text: str) -> str:
-        return text.replace(PAT, MASK).replace(access, MASK)
+        return text.replace(pat, MASK).replace(access, MASK)
 
     def get(url):
         r = requests.get(url, headers={"Authorization": f"Bearer {access}", "Accept": "application/json"}, timeout=30)
@@ -404,6 +426,40 @@ def udf_catalog(body: dict):
             out.append([row[0], {"error": str(e)}])
         except Exception as e:
             out.append([row[0], {"error": f"{type(e).__name__}: {str(e)[:300]}"}])
+    return {"data": out}
+
+
+@app.post("/udf/catalog_as")
+def udf_catalog_as(body: dict):
+    out = []
+    for row in body["data"]:
+        try:
+            out.append([row[0], catalog_call(row[2], row[3] if len(row) > 3 else None, str(row[1]).lower())])
+        except ValueError as e:
+            out.append([row[0], {"error": str(e)}])
+        except Exception as e:
+            out.append([row[0], {"error": f"{type(e).__name__}: {str(e)[:300]}"}])
+    return {"data": out}
+
+
+@app.post("/udf/apis")
+def udf_apis(body: dict):
+    return {"data": [[row[0], granted_for(str(row[1]).lower())] for row in body["data"]]}
+
+
+@app.post("/udf/pyiceberg_as")
+def udf_pyiceberg_as(body: dict):
+    out = []
+    for row in body["data"]:
+        try:
+            cols = [c.strip() for c in row[4].split(",") if c.strip()] if len(row) > 4 and row[4] else None
+            req = PyReq(who=str(row[1]).lower(), op=row[2], table=row[3] if len(row) > 3 else None, columns=cols,
+                        limit=int(row[5]) if len(row) > 5 and row[5] else 10, filter=row[6] if len(row) > 6 else None)
+            out.append([row[0], run_pyiceberg(req)])
+        except HTTPException as e:
+            out.append([row[0], {"error": e.detail}])
+        except ValueError as e:
+            out.append([row[0], {"error": str(e)}])
     return {"data": out}
 
 

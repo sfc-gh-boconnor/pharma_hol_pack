@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - FACILITATOR SETUP
+-- PHARMA HOL PACK - FACILITATOR SETUP
 -- STEP 13: THE dbt PROJECT OBJECT
 -- Attendees own and run it (DE2), so it's created as HOL_PARTICIPANT.
 -- Run by LOAD_LAB_DATA('PROVISION') after the lab data has loaded.

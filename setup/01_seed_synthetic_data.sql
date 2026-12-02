@@ -6,31 +6,18 @@ USE ROLE HOL_ADMIN;
 USE WAREHOUSE PHARMA_SETUP_WH;
 CREATE SCHEMA IF NOT EXISTS PHARMA_HOL.SEED;
 CREATE SCHEMA IF NOT EXISTS PHARMA_HOL.RAW_DATA;
+-- the registry file the loader copies from data/registry/ (loaded by 01b_registry_seed.sql)
+CREATE STAGE IF NOT EXISTS PHARMA_HOL.SEED.REGISTRY_FILES COMMENT = 'Synthetic research registry files from the lab repo (data/registry/)';
 
--- Studies: three fictional programmes
+-- Studies and sites come from the pharma master data (01a_master_data.sql): the three studies and twelve sites
+-- shared with research partners, with the same columns as always
 CREATE OR REPLACE TABLE PHARMA_HOL.SEED.STUDY AS
-SELECT * FROM VALUES
-    ('NOVA-101', 'Oral JAK inhibitor in moderate to severe atopic dermatitis',    'Immunology',  'NVX-101', 2, 'Completed'),
-    ('NOVA-202', 'Once-daily SGLT2 inhibitor in type 2 diabetes with CKD',        'Metabolism',  'NVX-202', 3, 'Ongoing'),
-    ('NOVA-303', 'Anti-PD-1 combination in first-line non-small cell lung cancer','Oncology',    'NVX-303', 2, 'Ongoing')
-    AS t(STUDY_ID, STUDY_TITLE, THERAPEUTIC_AREA, INVESTIGATIONAL_PRODUCT, PHASE, STATUS);
+SELECT STUDY_ID, STUDY_TITLE, THERAPEUTIC_AREA, INVESTIGATIONAL_PRODUCT, PHASE, STATUS
+FROM PHARMA_HOL.MASTER.STUDY WHERE IN_RESEARCH_SHARE ORDER BY STUDY_ID;
 
--- Sites: twelve fictional sites across three regions
 CREATE OR REPLACE TABLE PHARMA_HOL.SEED.SITE AS
-SELECT * FROM VALUES
-    ('S01', 'United Kingdom', 'EU',   'Cambridge'),
-    ('S02', 'United Kingdom', 'EU',   'Manchester'),
-    ('S03', 'Sweden',         'EU',   'Gothenburg'),
-    ('S04', 'Germany',        'EU',   'Munich'),
-    ('S05', 'France',         'EU',   'Lyon'),
-    ('S06', 'Spain',          'EU',   'Barcelona'),
-    ('S07', 'United States',  'NA',   'Boston'),
-    ('S08', 'United States',  'NA',   'Houston'),
-    ('S09', 'Canada',         'NA',   'Toronto'),
-    ('S10', 'Japan',          'APAC', 'Osaka'),
-    ('S11', 'Australia',      'APAC', 'Melbourne'),
-    ('S12', 'South Korea',    'APAC', 'Seoul')
-    AS t(SITE_ID, COUNTRY, REGION, CITY);
+SELECT SITE_ID, COUNTRY, REGION, CITY
+FROM PHARMA_HOL.MASTER.SITE WHERE IN_RESEARCH_SHARE ORDER BY SITE_ID;
 
 -- DM: one row per subject. USUBJID is already pseudonymised; BIRTH_DATE is the sensitive column the share masks.
 CREATE OR REPLACE TABLE PHARMA_HOL.SEED.DM AS
@@ -38,7 +25,11 @@ WITH g AS (SELECT SEQ4() + 1 AS n FROM TABLE(GENERATOR(ROWCOUNT => 600)))
 SELECT
     'SUBJ-' || LPAD(n::STRING, 5, '0')                                        AS USUBJID,
     CASE MOD(n, 3) WHEN 0 THEN 'NOVA-101' WHEN 1 THEN 'NOVA-202' ELSE 'NOVA-303' END AS STUDY_ID,
-    'S' || LPAD((MOD(ABS(HASH(n, 'site')), 12) + 1)::STRING, 2, '0')          AS SITE_ID,
+    -- 40% of subjects at the two UK sites (a third Cambridge, two thirds Manchester, matching their registry
+    -- catchments), the rest spread evenly over the other ten. Recruitment from the registry is in 01b.
+    CASE WHEN MOD(ABS(HASH(n, 'site')), 1000) < 133 THEN 'S01'
+         WHEN MOD(ABS(HASH(n, 'site')), 1000) < 400 THEN 'S02'
+         ELSE 'S' || LPAD((3 + MOD(ABS(HASH(n, 'site2')), 10))::STRING, 2, '0') END AS SITE_ID,
     CASE MOD(ABS(HASH(n, 'arm')), 3) WHEN 0 THEN 'Placebo' WHEN 1 THEN 'Low dose' ELSE 'High dose' END AS ARM,
     IFF(MOD(ABS(HASH(n, 'sex')), 2) = 0, 'F', 'M')                            AS SEX,
     DATEADD(DAY, -(MOD(ABS(HASH(n, 'age')), 20000) + 6570), DATE '2025-01-15') AS BIRTH_DATE,

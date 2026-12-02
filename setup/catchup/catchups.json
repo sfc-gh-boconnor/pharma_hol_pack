@@ -2,6 +2,15 @@
   "gov1_deidentified": {
     "label": "De-identified subject table",
     "detail": "Builds the de-identified subject table GOV1 leaves behind: a dynamic Iceberg table with a wide age band instead of a birth date, no site, and every group at least 5 subjects. About 20 seconds.",
-    "modules": ["GOV1"]
+    "modules": [
+      "GOV1"
+    ]
+  },
+  "da2_semantic_view": {
+    "label": "Research semantic view",
+    "detail": "Creates PHARMA_HOL.ANALYTICS.RESEARCH_SV from the research ontology: trial, medical history and recruitment-pool metrics, with synonyms and body systems. About 10 seconds.",
+    "modules": [
+      "DA2"
+    ]
   }
 }

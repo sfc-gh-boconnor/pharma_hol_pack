@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - LAB CONTENT IN SNOWFLAKE, SEARCHABLE
+-- PHARMA HOL PACK - LAB CONTENT IN SNOWFLAKE, SEARCHABLE
 --
 -- The Lab Companion's modules, steps, prompts, answer keys and clips, loaded from the lab
 -- Git repository into PHARMA_HOL.CONTENT, so the app shows new content without a redeploy

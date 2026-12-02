@@ -6,6 +6,11 @@ import { CheckCircle2, Circle, Loader2, XCircle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { useSetupStatus } from "@/components/lab/setup-progress"
+import { DEMO_ENABLED, MODEL_CODES } from "@/lib/pack"
+
+// what keeps building after the lab opens: the executive demo and any reference models (lib/pack.ts)
+const LATER = [DEMO_ENABLED && "the executive demo", MODEL_CODES.length > 0 && `the ${MODEL_CODES.join(" and ")} reference models`].filter(Boolean)
+const AFTER = LATER.length ? `${LATER.join(" and ")} ${LATER.length > 1 ? "carry" : "carries"} on building after that.` : ""
 
 /**
  * Covers the app while the account's background lab setup (LAB.PROVISION_LAB) runs, so attendees
@@ -29,8 +34,8 @@ export function SetupGate({ children }: { children: React.ReactNode }) {
             {failed
               ? "A setup step failed. Ask your facilitator: they can see the error below and restart the setup."
               : summary.STEP_TOTAL === 0
-                ? "Your account is starting to build the lab data and packs inside Snowflake. This page opens the lab when they're in; the executive demo and the DS1/DS4 reference models carry on building after that. You can also follow it in Snowsight with SELECT * FROM PHARMA_HOL.LAB.SETUP_STATUS."
-                : `Your account is building the lab data and packs inside Snowflake (${summary.STEPS_DONE} of ${summary.STEP_TOTAL} steps). This page opens the lab when they're in; the executive demo and the DS1/DS4 reference models carry on building after that. You can also follow it in Snowsight with SELECT * FROM PHARMA_HOL.LAB.SETUP_STATUS.`}
+                ? `Your account is starting to build the lab data and packs inside Snowflake. This page opens the lab when they're in; ${AFTER} You can also follow it in Snowsight with SELECT * FROM PHARMA_HOL.LAB.SETUP_STATUS.`
+                : `Your account is building the lab data and packs inside Snowflake (${summary.STEPS_DONE} of ${summary.STEP_TOTAL} steps). This page opens the lab when they're in; ${AFTER} You can also follow it in Snowsight with SELECT * FROM PHARMA_HOL.LAB.SETUP_STATUS.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

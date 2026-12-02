@@ -25,8 +25,9 @@ export type SetupSummary = {
 export type SetupStatus = { summary: SetupSummary | null; steps: SetupStep[] }
 
 // The models build trains in PHARMA_HOL.ML and clears it when it's done, so work there waits for it
-export const MODEL_CODES = ["DS1", "DS4"]
-export const MODEL_CATCHUPS = ["ds1_model", "ds4_predictions"]
+import { MODEL_CODES, MODEL_CATCHUPS } from "@/lib/pack"
+export { MODEL_CODES, MODEL_CATCHUPS }
+const MODEL_LIST = MODEL_CODES.join(" and ")
 
 const partReady = (s: PartStatus | undefined) => s === undefined || s === "READY"
 
@@ -52,7 +53,7 @@ export function useBackgroundBuild() {
   return {
     labOpen,
     demoReady: partReady(summary?.DEMO_STATUS),
-    modelsReady: partReady(summary?.MODELS_STATUS),
+    modelsReady: MODEL_CODES.length === 0 || partReady(summary?.MODELS_STATUS),
     summary,
   }
 }
@@ -69,7 +70,7 @@ export function BackgroundBuildBanner() {
   if (!summary || !labOpen || (demoReady && modelsReady)) return null
   const parts = [
     !demoReady && `executive demo (${partLabel(summary.DEMO_STATUS, summary.DEMO_STEPS_DONE, summary.DEMO_STEP_TOTAL)})`,
-    !modelsReady && `DS1 and DS4 reference models (${partLabel(summary.MODELS_STATUS)})`,
+    !modelsReady && `${MODEL_LIST} reference models (${partLabel(summary.MODELS_STATUS)})`,
   ].filter(Boolean)
   const failed = summary.DEMO_STATUS === "FAILED" || summary.MODELS_STATUS === "FAILED"
   return (
@@ -79,7 +80,7 @@ export function BackgroundBuildBanner() {
         <span>
           <span className="font-semibold">{failed ? "Part of the setup stopped: " : "Still building in the background: "}</span>
           {parts.join(" and ")}.{" "}
-          {modelsReady ? "Every module can be started now." : "Every module except DS1 and DS4 can be started now."}
+          {modelsReady ? "Every module can be started now." : `Every module except ${MODEL_LIST} can be started now.`}
           {failed ? " Ask your facilitator: they can see the error in PHARMA_HOL.LAB.SETUP_STATUS." : ""}
         </span>
       </p>
@@ -87,7 +88,7 @@ export function BackgroundBuildBanner() {
   )
 }
 
-/** On DS1 and DS4: wait for the reference models, which are training in the same ML schema. */
+/** On the model modules (lib/pack.ts MODEL_CODES): wait for the reference models, which are training in the same ML schema. */
 export function ModelsBuildingNotice({ code }: { code: string }) {
   const { labOpen, modelsReady, summary } = useBackgroundBuild()
   if (!MODEL_CODES.includes(code) || !labOpen || modelsReady) return null
@@ -98,7 +99,7 @@ export function ModelsBuildingNotice({ code }: { code: string }) {
       <p className="mt-1 text-xs">
         {failed
           ? "Your facilitator can see the error in PHARMA_HOL.LAB.SETUP_STATUS and rerun it with CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('MODELS')."
-          : "Your account is still pre-training the DS1 and DS4 models in PHARMA_HOL.ML (about 3 minutes), and it clears that schema when it finishes. Start this module once this note disappears, so nothing you build is removed."}
+          : `Your account is still pre-training the ${MODEL_LIST} models in PHARMA_HOL.ML (about 3 minutes), and it clears that schema when it finishes. Start this module once this note disappears, so nothing you build is removed.`}
       </p>
     </div>
   )

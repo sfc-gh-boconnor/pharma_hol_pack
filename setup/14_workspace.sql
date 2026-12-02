@@ -1,5 +1,5 @@
 -- =====================================================
--- BANKING HOL PACK - THE SHARED LAB WORKSPACE
+-- PHARMA HOL PACK - THE SHARED LAB WORKSPACE
 -- Creates the pharma-hol-pack Workspace and fills it with the lab repo
 -- (notebooks, vignettes, dbt, everything), so attendees open notebooks and
 -- reference files in Snowsight. DataOps events create their own Workspace;

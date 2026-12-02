@@ -12,7 +12,7 @@
       { "code": "DE1", "why": "Prove an external engine can query the data." },
       { "code": "DA1", "why": "Answer a research question from the shared product." }
     ],
-    "demo": { "tour": "research", "stop": "privacy" },
+    "demo": { "tour": "research", "stop": "engine" },
     "addedOn": "2026-11-30"
   }
 ]
