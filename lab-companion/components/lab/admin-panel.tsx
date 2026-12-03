@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton"
 import { AttendeeImport } from "@/components/lab/attendee-import"
 import { ComputeCard } from "@/components/lab/compute-card"
+import { PartnerServicesCard } from "@/components/lab/partner-services-card"
 import { ModeWizard } from "@/components/lab/lab-mode-gate"
 import { ProjectorQr, SpareSeats, WalkInDesk } from "@/components/lab/walk-in-desk"
 import { postJson, useLabMode } from "@/components/lab/use-lab-mode"
@@ -122,6 +123,8 @@ export function AdminPanel() {
       {message && <p className="rounded-md border bg-muted/40 p-3 text-sm">{message}</p>}
 
       {mode.data?.mode === "MULTI" && <ComputeCard />}
+
+      <PartnerServicesCard />
 
       {mode.data?.mode !== "MULTI" && attendees.some((a) => a.STATUS === "ACTIVE") && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">

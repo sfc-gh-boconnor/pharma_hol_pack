@@ -4,8 +4,7 @@
  *                      the warehouse, the last peak-node estimate (LAB.APPLY_CAPACITY) and the lab sessions with
  *                      their scheduled warm-up, settle and sleep tasks (setup/05)
  * POST /api/capacity - { sessions: [{ start, end, warm }] } saves the sessions and schedules their tasks;
- *                      { apps: "SUSPEND" | "RESUME" } suspends or resumes every attendee app;
- *                      { partner: "SUSPEND" | "RESUME" } suspends or starts the partner engine and JupyterLab (facilitators only)
+ *                      { apps: "SUSPEND" | "RESUME" } suspends or resumes every attendee app (facilitators only)
  */
 import { callVariant, isLabAdmin } from "@/lib/lab-mode"
 import { querySnowflake } from "@/lib/snowflake"
@@ -26,7 +25,7 @@ function parse(v: unknown): any {
 export async function GET() {
   if (!(await isLabAdmin())) return Response.json({ error: "Facilitators only" }, { status: 403 })
   try {
-    const [pools, counts, peak, app, wh, sessions, tasks, apps, partner] = await Promise.all([
+    const [pools, counts, peak, app, wh, sessions, tasks, apps] = await Promise.all([
       querySnowflake("SHOW COMPUTE POOLS").catch(() => []),
       querySnowflake(
         "SELECT COALESCE(NOTEBOOK_POOL, 'NOTEBOOK_POOL') AS POOL, COUNT(*) AS N FROM PHARMA_HOL.LAB.ATTENDEES WHERE STATUS = 'ACTIVE' GROUP BY 1",
@@ -39,8 +38,6 @@ export async function GET() {
       ).catch(() => []),
       querySnowflake("SHOW TASKS LIKE 'LAB_%' IN SCHEMA PHARMA_HOL.LAB").catch(() => []),
       callVariant("CALL PHARMA_HOL.LAB.ATTENDEE_APPS('STATUS')", []).catch(() => null),
-      // the partner side (share-demo/sql/09_partner_services.sql); null where it isn't installed
-      callVariant("CALL PHARMA_HOL.SHARE_APPS.PARTNER_SERVICES('STATUS')", []).catch(() => null),
     ])
     const attendees = Object.fromEntries(counts.map((r) => [String(r.POOL), Number(r.N)]))
     const list = pools
@@ -64,7 +61,6 @@ export async function GET() {
       labCompanion: a ? { status: String(a.status), min: Number(a.min_instances), max: Number(a.max_instances), current: Number(a.current_instances) } : null,
       warehouse: w ? { min: Number(w.min_cluster_count ?? 1), max: Number(w.max_cluster_count ?? 1), running: Number(w.started_clusters ?? 0), state: String(w.state) } : null,
       attendeeApps: apps?.counts ?? null,
-      partner: partner?.installed ? { services: partner.services, pool: partner.pool } : null,
       sessions: sessions.map((s) => ({ start: String(s.START_AT), end: String(s.END_AT), warm: Number(s.WARM_FRACTION) })),
       tasks: tasks
         .filter((t) => TASK.test(String(t.name)))
@@ -78,11 +74,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!(await isLabAdmin())) return Response.json({ error: "Facilitators only" }, { status: 403 })
-  const body = (await req.json().catch(() => ({}))) as { sessions?: unknown; apps?: unknown; partner?: unknown }
+  const body = (await req.json().catch(() => ({}))) as { sessions?: unknown; apps?: unknown }
   try {
-    if (body.partner === "SUSPEND" || body.partner === "RESUME") {
-      return Response.json(await callVariant("CALL PHARMA_HOL.SHARE_APPS.PARTNER_SERVICES(?)", [body.partner]))
-    }
     if (body.apps === "SUSPEND" || body.apps === "RESUME") {
       return Response.json(await callVariant("CALL PHARMA_HOL.LAB.ATTENDEE_APPS(?)", [body.apps]))
     }

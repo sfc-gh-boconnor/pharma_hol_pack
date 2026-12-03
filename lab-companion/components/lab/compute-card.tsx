@@ -22,11 +22,7 @@ type Capacity = {
   attendeeApps: Record<string, number> | null
   sessions: Session[]
   tasks: Task[]
-  partner: { services: PartnerService[]; pool: { name: string; state: string; family: string } | null } | null
 }
-type PartnerService = { name: string; label: string; status: string; autoSuspendSecs: number }
-
-const UP = new Set(["RUNNING", "READY", "PENDING", "RESUMING"])
 
 const STEP: Record<string, string> = { WAKE: "Warm up", SETTLE: "Settle", SLEEP: "Sleep" }
 
@@ -94,15 +90,6 @@ export function ComputeCard() {
   const apps_ = (action: "SUSPEND" | "RESUME") => act(async () => {
     const r = await postJson<any>("/api/capacity", { apps: action })
     return `${action === "SUSPEND" ? "Suspended" : "Resumed"} ${r.changed?.length ?? 0} attendee app${r.changed?.length === 1 ? "" : "s"}.${r.failed?.length ? ` ${r.failed.length} couldn't be changed.` : ""}`
-  })
-  const partnerUp = (data.partner?.services ?? []).some((s) => UP.has(s.status))
-  const partner_ = (action: "SUSPEND" | "RESUME") => act(async () => {
-    const r = await postJson<any>("/api/capacity", { partner: action })
-    if (r.error) throw new Error(r.error)
-    const failed = r.failed?.length ? ` ${r.failed.map((f: any) => f.error).join("; ")}` : ""
-    return action === "SUSPEND"
-      ? `Suspending the partner services. The partner pool suspends about 15 minutes after.${failed}`
-      : `Starting the partner services: about 2 minutes, then JupyterLab and the Playground answer again.${failed}`
   })
   const set = (i: number, k: "start" | "end" | "warm", v: string) =>
     setDraft((d) => (d ?? []).map((s, j) => (j === i ? { ...s, [k]: k === "warm" ? Math.min(1, Math.max(0, Number(v) / 100)) : v } : s)))
@@ -224,44 +211,6 @@ export function ComputeCard() {
             )}
           </TableBody>
         </Table>
-
-        {data.partner && (
-          <section className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold">Partner services</h3>
-              {partnerUp
-                ? <Button size="sm" variant="outline" disabled={busy} onClick={() => partner_("SUSPEND")}><Pause className="h-4 w-4" />Suspend both</Button>
-                : <Button size="sm" disabled={busy} onClick={() => partner_("RESUME")}><Play className="h-4 w-4" />Start both</Button>}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              The partner&apos;s Spark engine and JupyterLab, on their own pool. The engine suspends after an idle hour and wakes on its next query (about 15 seconds);
-              JupyterLab runs until you suspend it here or the lab sleeps after a session. Both start again when the lab wakes.
-            </p>
-            <Table bordered>
-              <TableHeader>
-                <TableRow><TableHead>Service</TableHead><TableHead>Runs on</TableHead><TableHead>Idle suspend</TableHead><TableHead>State</TableHead></TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.partner.services.map((s) => (
-                  <TableRow key={s.name}>
-                    <TableCell className="text-xs">{s.label}<div className="font-mono text-muted-foreground">{s.name}</div></TableCell>
-                    <TableCell className="font-mono text-xs">{data.partner?.pool ? `${data.partner.pool.name} (${data.partner.pool.family})` : "-"}</TableCell>
-                    <TableCell className="text-xs">{s.autoSuspendSecs > 0 ? `after ${Math.round(s.autoSuspendSecs / 60)} min` : "off (on the lab schedule)"}</TableCell>
-                    <TableCell><Badge variant={UP.has(s.status) ? "success" : "secondary"}>{s.status.toLowerCase()}</Badge></TableCell>
-                  </TableRow>
-                ))}
-                {data.partner.pool && (
-                  <TableRow>
-                    <TableCell className="text-xs">Partner pool<div className="font-mono text-muted-foreground">{data.partner.pool.name}</div></TableCell>
-                    <TableCell className="font-mono text-xs">{data.partner.pool.family}</TableCell>
-                    <TableCell className="text-xs">15 min after both services stop</TableCell>
-                    <TableCell><Badge variant={data.partner.pool.state === "SUSPENDED" ? "secondary" : "success"}>{data.partner.pool.state.toLowerCase()}</Badge></TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </section>
-        )}
       </CardContent>
     </Card>
   )
