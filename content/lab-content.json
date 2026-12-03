@@ -291,21 +291,21 @@
   },
   {
    "code": "P0",
-   "title": "Set up the partner side from Cortex Code Desktop",
+   "title": "Set up the partner side",
    "persona": "All personas",
-   "minutes": 255,
-   "prerequisites": "Docker running on your laptop, Cortex Code Desktop and the Snowflake CLI",
+   "minutes": 155,
+   "prerequisites": "The base lab is ready; a role that can use `ACCOUNTADMIN` if you install it yourself",
    "optional": "",
    "question": "A partner reads our data from outside Snowflake. What does that partner's side look like, and how does it connect?",
    "build": [
     "The partner engine: a Spark and PyIceberg service that reads your Iceberg tables the way an outside partner would.",
-    "The partner console: the web page you'll use in GOV2, DE1 and DE2 to query as a partner.",
+    "The partner's JupyterLab: notebooks that work as the partner, in Python and R, with only the partner's token.",
     "Two partners with their own service users, roles and tokens: partner A (`PARTNER_READER`) and partner B (`PARTNER_COLLAB`)."
    ],
    "steps": [
     {
      "title": "Check whether the partner side is already set up",
-     "body": "Some events set up the partner side for you. If it's there, you can skip the install.\n1. Press **Check my work** below.\n2. If it passes, skip to **Explore the Playground**.\n3. If it fails, carry on with the next step.\n**Tip:** if you run the setup skill anyway, it finds what's already there and changes nothing.",
+     "body": "Some events set up the partner side for you. If it's there, you can skip the install.\n1. Press **Check my work** below.\n2. If it passes, skip to **Explore the Playground**.\n3. If it fails, carry on with the next step.\n**Tip:** if you run the install anyway, it finds what's already there and changes nothing.",
      "where": "here in the Lab Companion",
      "prompt": "",
      "sql": "",
@@ -314,32 +314,12 @@
      "pasteInto": ""
     },
     {
-     "title": "Check your laptop has the tools",
-     "body": "The partner images are built on your laptop with Docker, then pushed into your Snowflake account.\n1. Start **Docker Desktop** (or Colima) and wait until it says it's running.\n2. Run `docker info` and confirm it prints a **Server Version**.\n3. Run `snow --version`. If it isn't found, install the Snowflake CLI with `brew install snowflake-cli` (Mac) or `pip install snowflake-cli`.\n4. Open **Cortex Code Desktop**.\n**Important:** the first build downloads about 2 GB. Use a fast network if you can.",
-     "where": "a terminal on your laptop",
+     "title": "Install the partner side",
+     "body": "Everything installs inside your account from the lab repository: the images come from GitHub, so nothing is built on your laptop.\n1. Open a new SQL worksheet and choose the role `ACCOUNTADMIN`.\n2. Run `EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;`\n3. Run `CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();` and wait about 10 minutes.\n- What it creates:\n- a compute pool for the partner services\n- two service users, each with a token valid for 14 days\n- a network policy and an external access integration\n- the partner engine and the partner's JupyterLab\n**Tip:** if it stops part way, run the `CALL` again. It keeps everything that's already done.",
+     "where": "a Snowsight worksheet, as `ACCOUNTADMIN`",
      "prompt": "",
      "sql": "",
-     "expect": "Docker shows a server version and `snow` shows a version number.",
-     "checkId": "",
-     "pasteInto": ""
-    },
-    {
-     "title": "Clone the lab repository",
-     "body": "The setup skill lives in the lab's repository, so Cortex Code needs the repository open.\n1. Choose **Clone repository** (or run `git clone https://github.com/sfc-gh-boconnor/pharma_hol_pack` in a terminal).\n2. Open the `pharma_hol_pack` folder in Cortex Code Desktop.",
-     "where": "Cortex Code Desktop",
-     "prompt": "",
-     "sql": "",
-     "expect": "the folder shows `share-demo`, `setup` and `vignettes` in the file explorer.",
-     "checkId": "",
-     "pasteInto": ""
-    },
-    {
-     "title": "Run the partner setup skill",
-     "body": "The skill connects to your lab account, checks what is already installed and builds only what is missing.\n1. Type `/pharma-partner-setup` in the chat and press Enter.\n2. When it asks for a connection, choose **None yet: help me add one** and follow its prompts. Use your lab login from the event page and the role `ACCOUNTADMIN`.\n3. Type your password into the terminal prompt only, never into the chat.\n4. Read what it will create, then approve.\n5. Wait while it works through its eight phases. The image build is the longest step.\n- What it creates:\n- a compute pool for the partner services\n- two service users, each with a token valid for 14 days\n- a network policy and an external access integration\n- the partner engine and partner console services\n**Tip:** if Docker stops during the build, start it again and run the skill again. It keeps everything that's already done.",
-     "where": "Cortex Code Desktop, in the chat panel",
-     "prompt": "",
-     "sql": "",
-     "expect": "\"Partner side ready\", with the partner console URL and both token expiry dates.",
+     "expect": "\"Partner side ready\", with the JupyterLab address and the engine's catalogue test (HTTP 200).",
      "checkId": "",
      "pasteInto": ""
     },
@@ -354,12 +334,12 @@
      "pasteInto": ""
     },
     {
-     "title": "Open the partner console",
-     "body": "The console is the partner's workbench. You open it with your own lab login, but every query in it runs as the partner, with the partner's token and role.\n1. Press **Open the partner console**.\n2. Sign in again with the **same lab username and password**. The console is a separate app, so Snowflake asks again.\n3. Open the **Spark admin** tab and read **Partner connection**: the endpoint, the role, the service user and the token (only its first and last characters show).\n4. On the **Query** tab, run the first example.\n**Important:** you sign in as yourself only to reach the console. Behind it, the partner engine connects as `PARTNER_SVC` with the partner's token, which is why the results differ from what you see in Snowflake.",
+     "title": "Open the partner's JupyterLab",
+     "body": "JupyterLab is the partner's own workspace. You open it with your own lab login, but every notebook in it runs as the partner, with the partner's token and role.\n1. Press **Open the partner's JupyterLab**.\n2. Sign in again with the **same lab username and password**. JupyterLab is a separate app, so Snowflake asks again.\n3. Open `partner_end_to_end.ipynb` and choose **Run > Run All Cells**.\n4. Read the last table: each check of curl, the REST API, PyIceberg and PySpark should pass.\n5. Open `partner_safety_review.ipynb` (Python) or `partner_safety_review_r.ipynb` (R) for a real analysis as the partner.\n**Important:** you sign in as yourself only to reach JupyterLab. Behind it, the notebooks connect as `PARTNER_SVC` with the partner's token, which is why `DM.BIRTH_DATE` is empty and `BIOSAMPLE` shows only consented samples.",
      "where": "the **Playground** tab, then a new window",
      "prompt": "",
      "sql": "",
-     "expect": "the console opens, **Partner connection** shows role `PARTNER_READER`, and the example returns rows.",
+     "expect": "every check in `partner_end_to_end.ipynb` passes.",
      "checkId": "p0_partner_ready",
      "pasteInto": ""
     }
@@ -369,7 +349,7 @@
    "kind": "vignette",
    "track": "Setup",
    "sqlPath": "vignettes/p0_partner-setup/p0.sql",
-   "sql": "-- P0: the setup itself runs from Cortex Code Desktop (skill pharma-partner-setup, script share-demo/install_partner_side.sh).\n-- These read-only queries confirm the partner side is in place.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- The partner console's address\nSELECT VALUE AS PARTNER_CONSOLE_URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL';\n"
+   "sql": "-- P0: the setup runs inside the account: CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE() as ACCOUNTADMIN.\n-- These read-only queries confirm the partner side is in place.\nUSE SECONDARY ROLES NONE;\nUSE ROLE HOL_PARTICIPANT;\nUSE WAREHOUSE PHARMA_WH;\n\n-- The partner's JupyterLab address\nSELECT VALUE AS PARTNER_NOTEBOOK_URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL';\n"
   },
   {
    "code": "DE1",
@@ -1857,7 +1837,7 @@
    {
     "id": "p0_partner_ready",
     "label": "The partner engine reaches the catalogue with a valid token",
-    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run `/pharma-partner-setup` in Cortex Code Desktop and wait for \"Partner side ready\", then check again."
    }
   ],
@@ -2102,7 +2082,7 @@
    {
     "id": "gov2_partner_prerequisite",
     "label": "The partner side is set up (P0)",
-    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."
    }
   ],
@@ -2116,7 +2096,7 @@
    {
     "id": "de1_partner_prerequisite",
     "label": "The partner side is set up (P0)",
-    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."
    }
   ],
@@ -2124,7 +2104,7 @@
    {
     "id": "de2_partner_prerequisite",
     "label": "The partner side is set up (P0)",
-    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."
    }
   ],
@@ -2138,7 +2118,7 @@
    {
     "id": "gov3_partner_prerequisite",
     "label": "The partner side is set up (P0)",
-    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_CONSOLE_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
+    "sql": "SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::INT = 200\n         AND (SELECT MAX(EXPIRES_AT) FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) > CURRENT_TIMESTAMP()\n         AND (SELECT COUNT(*) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL') = 1 AS OK,\n       'catalogue ' || PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR || ', token expires '\n         || COALESCE((SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS), 'never issued') AS DETAIL",
     "hint": "Run the partner setup (P0) first: `/pharma-partner-setup` in Cortex Code Desktop."
    }
   ],

@@ -21,7 +21,7 @@
 #                           views and agents, ahead of the lab
 #   --with-partner-side     (implies --wait-all) then install the partner side of research sharing
 #                           (share-demo/install_partner_side.sh): partner identities, tokens, engine
-#                           and console. Needs Docker on this machine and an AWS account.
+#                           and the partner's JupyterLab. Runs inside the account; needs an AWS account.
 #
 # Wake schedule: set LAB_START and LAB_END (any timestamp with an offset, e.g.
 # '2026-12-01 09:30:00 +00:00'), or the DataOps EVENT_START_DATETIME / EVENT_END_DATETIME.
@@ -146,7 +146,7 @@ if (( REFERENCE_BUILD )); then
 fi
 
 if (( PARTNER_SIDE )); then
-  step "Partner side of research sharing (partner identities, tokens, engine and console)"
+  step "Partner side of research sharing (partner identities, tokens, engine and JupyterLab)"
   bash share-demo/install_partner_side.sh "$CONN" || { echo "FAILED: partner side (see the output above). Re-run: bash share-demo/install_partner_side.sh $CONN"; exit 1; }
 fi
 

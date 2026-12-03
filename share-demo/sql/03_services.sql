@@ -31,19 +31,3 @@ $$;
 
 CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_SELFTEST() RETURNS VARIANT SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/selftest';
 CREATE OR REPLACE FUNCTION PHARMA_HOL.SHARE_APPS.ENGINE_QUERY(engine VARCHAR, sql VARCHAR, tbl VARCHAR) RETURNS VARIANT SERVICE = PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE ENDPOINT = api AS '/udf/query';
-CREATE SERVICE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_UI
-  IN COMPUTE POOL PHARMA_PARTNER_POOL
-  MIN_INSTANCES = 1 MAX_INSTANCES = 1
-  FROM SPECIFICATION $$
-spec:
-  containers:
-  - name: ui
-    image: /pharma_hol/share_apps/partner_images/partner-ui:v15
-    env:
-      ENGINE_URL: http://partner-engine:8000
-    readinessProbe: {port: 8080, path: /}
-  endpoints:
-  - name: ui
-    port: 8080
-    public: true
-$$;

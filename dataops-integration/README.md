@@ -20,6 +20,7 @@ This calls `setup/provision_account.sh` with the DataOps event times:
 | `EVENT_END_DATETIME` | `LAB_END` | `2026-12-01 13:30:00 +00:00` |
 | `LAB_WAKE_LEAD_MINUTES` (optional) | minutes before start to wake the app | `30` |
 | `REFERENCE_BUILD` (optional) | `true` adds `--with-reference-build` | `true` |
+| `PARTNER_SIDE` (optional, default `true`) | `--with-partner-side`: the partner engine and the partner's JupyterLab, installed inside the account after the lab is ready (about 10 minutes; AWS accounts only) | `false` |
 
 Times need an explicit UTC offset; the schedule is computed in UTC.
 

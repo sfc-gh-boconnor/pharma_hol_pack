@@ -1,4 +1,5 @@
 import { partnerApis, partnerCatalog, partnerPyIceberg, partnerQuery, partnerStatus, type Who } from "@/lib/partner-engine"
+import { querySnowflake } from "@/lib/snowflake"
 
 export const dynamic = "force-dynamic"
 
@@ -49,6 +50,12 @@ export async function GET(req: Request) {
   const op = p.get("op") ?? "status"
   try {
     if (op === "status") return Response.json(await partnerStatus())
+    // the partner's JupyterLab, recorded by INSTALL_PARTNER_SIDE (share-demo/sql/install_partner_side.sql)
+    if (op === "notebook") {
+      const [row] = await querySnowflake("SELECT MAX(VALUE) AS URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL'")
+      const url = String(row?.URL ?? "")
+      return Response.json({ url: /^https:\/\/[a-z0-9.-]+$/.test(url) ? url : null })
+    }
     if (op === "apis") return Response.json(await partnerApis(who(p.get("who"))))
     if (op === "catalog") {
       const cop = p.get("cop") ?? "tables"

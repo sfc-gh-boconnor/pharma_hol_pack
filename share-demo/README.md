@@ -8,23 +8,23 @@ Simulates a research partner reading governed Iceberg tables without a Snowflake
 - `PARTNER_SVC` (service user, role `PARTNER_READER`) reads through the Horizon Iceberg REST catalogue with a programmatic access token (PAT).
 
 ## Build order
-Run the skill `/pharma-partner-setup` in Cortex Code Desktop (module P0), or the script it runs:
+Everything installs inside the account from the lab repository, so no Docker or laptop build is needed. `setup/provision_account.sh <connection> --with-partner-side` runs it after the base lab (DataOps does this by default; `PARTNER_SIDE=false` skips it). To run it yourself as ACCOUNTADMIN once the base lab is READY:
 
-```bash
-bash share-demo/install_partner_side.sh <connection> [--days 1-365] [--rotate]
+```sql
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;
+CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();          -- 14-day tokens, kept while valid
+CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE(30, TRUE);  -- issue new 30-day tokens
 ```
 
-- It needs Docker on your machine and a connection that can use ACCOUNTADMIN, after the base lab is READY.
-- It reads the account's host, S3 region and image registry from the account, so the SQL files hold `{{HORIZON_HOST}}` and `{{S3_REGION}}` placeholders. Run them through the script, not directly.
-- Running it again keeps what exists. It rebuilds an image only if its tag is missing, and issues a token only if the current one expires within a day (or with `--rotate`).
+or `bash share-demo/install_partner_side.sh <connection> [--days 1-365] [--rotate]`, which does the same. Running it again keeps what exists.
 
-What it runs, in order:
+What `INSTALL_PARTNER_SIDE` runs, in order, with the account's host and S3 region filled into the `{{HORIZON_HOST}}` and `{{S3_REGION}}` placeholders:
 1. `sql/01_governance.sql`: partner A's role, service user and the image repository. The base lab owns the policies.
 2. `sql/02_network_pool_egress.sql`: the compute pool, the network policy and the egress.
-3. Builds and pushes `engine/` (`partner-engine:v8`) and `ui/` (`partner-ui:v4`) to `PHARMA_HOL.SHARE_APPS.PARTNER_IMAGES`.
-4. `rotate_partner_pat.sh` for partner A, then `sql/03_services.sql` and `sql/03b_engine_catalog.sql`.
-5. `sql/06_partner_b.sql`, partner B's token, then `sql/06b_engine_partner_b.sql`.
-6. `sql/05_console_link.sql` once both services are running, then a catalogue test.
+3. `sql/00_copy_images.sql`: `COPY_LAB_IMAGES` copies `partner-engine` (built by `.github/workflows/partner-engine-image.yml`) and `lab-notebook` (from [spcs-lab-engines](https://github.com/sfc-gh-boconnor/spcs-lab-engines)) from GitHub Container Registry, in a job on Snowflake's own container runtime image.
+4. Partner A's token, then `sql/03_services.sql` and `sql/03b_engine_catalog.sql` (the engine).
+5. `sql/06_partner_b.sql`, partner B's token, then `sql/06b_engine_partner_b.sql` and `sql/07_engine_partner_data.sql`.
+6. `sql/08_partner_notebook.sql`: copies `notebooks/` into the `LAB_CONTENT` stage and starts the partner's JupyterLab (Python and R kernels). Its address goes into `SETUP_CONFIG` as `PARTNER_NOTEBOOK_URL`, and the Lab Companion's Playground links to it.
 
 `external_client/partner_query.py` runs the same read from a laptop.
 

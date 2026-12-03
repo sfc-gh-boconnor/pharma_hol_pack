@@ -1,20 +1,20 @@
-# P0: Set up the partner side from Cortex Code Desktop
+# P0: Set up the partner side
 
 | | |
 |---|---|
 | **Persona** | All personas |
-| **Time** | ~25 min, or ~5 min if it's already set up |
-| **Prerequisites** | Docker running on your laptop, Cortex Code Desktop and the Snowflake CLI |
+| **Time** | ~15 min, or ~5 min if it's already set up |
+| **Prerequisites** | The base lab is ready; a role that can use `ACCOUNTADMIN` if you install it yourself |
 
 ## Business question
 > A partner reads our data from outside Snowflake. What does that partner's side look like, and how does it connect?
 
 ## What you'll build
 - The partner engine: a Spark and PyIceberg service that reads your Iceberg tables the way an outside partner would.
-- The partner console: the web page you'll use in GOV2, DE1 and DE2 to query as a partner.
+- The partner's JupyterLab: notebooks that work as the partner, in Python and R, with only the partner's token.
 - Two partners with their own service users, roles and tokens: partner A (`PARTNER_READER`) and partner B (`PARTNER_COLLAB`).
 
-**Important:** the partner engine and console run in Snowpark Container Services inside your own account, so you can see both sides of the share. They simulate an outside partner: they connect only through the public Iceberg REST endpoint with a partner token, exactly as a partner's own Spark cluster would.
+**Important:** the partner engine and JupyterLab run in Snowpark Container Services inside your own account, so you can see both sides of the share. They simulate an outside partner: they connect only through the public Iceberg REST endpoint with a partner token, exactly as a partner's own Spark cluster would.
 
 ## Steps
 ### Check whether the partner side is already set up
@@ -23,41 +23,22 @@ Some events set up the partner side for you. If it's there, you can skip the ins
 1. Press **Check my work** below.
 2. If it passes, skip to **Explore the Playground**.
 3. If it fails, carry on with the next step.
-**Tip:** if you run the setup skill anyway, it finds what's already there and changes nothing.
+**Tip:** if you run the install anyway, it finds what's already there and changes nothing.
 Check: p0_partner_ready
 
-### Check your laptop has the tools
-Where: a terminal on your laptop
-The partner images are built on your laptop with Docker, then pushed into your Snowflake account.
-1. Start **Docker Desktop** (or Colima) and wait until it says it's running.
-2. Run `docker info` and confirm it prints a **Server Version**.
-3. Run `snow --version`. If it isn't found, install the Snowflake CLI with `brew install snowflake-cli` (Mac) or `pip install snowflake-cli`.
-4. Open **Cortex Code Desktop**.
-**Important:** the first build downloads about 2 GB. Use a fast network if you can.
-Expect: Docker shows a server version and `snow` shows a version number.
-
-### Clone the lab repository
-Where: Cortex Code Desktop
-The setup skill lives in the lab's repository, so Cortex Code needs the repository open.
-1. Choose **Clone repository** (or run `git clone https://github.com/sfc-gh-boconnor/pharma_hol_pack` in a terminal).
-2. Open the `pharma_hol_pack` folder in Cortex Code Desktop.
-Expect: the folder shows `share-demo`, `setup` and `vignettes` in the file explorer.
-
-### Run the partner setup skill
-Where: Cortex Code Desktop, in the chat panel
-The skill connects to your lab account, checks what is already installed and builds only what is missing.
-1. Type `/pharma-partner-setup` in the chat and press Enter.
-2. When it asks for a connection, choose **None yet: help me add one** and follow its prompts. Use your lab login from the event page and the role `ACCOUNTADMIN`.
-3. Type your password into the terminal prompt only, never into the chat.
-4. Read what it will create, then approve.
-5. Wait while it works through its eight phases. The image build is the longest step.
+### Install the partner side
+Where: a Snowsight worksheet, as `ACCOUNTADMIN`
+Everything installs inside your account from the lab repository: the images come from GitHub, so nothing is built on your laptop.
+1. Open a new SQL worksheet and choose the role `ACCOUNTADMIN`.
+2. Run `EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;`
+3. Run `CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();` and wait about 10 minutes.
 - What it creates:
   - a compute pool for the partner services
   - two service users, each with a token valid for 14 days
   - a network policy and an external access integration
-  - the partner engine and partner console services
-**Tip:** if Docker stops during the build, start it again and run the skill again. It keeps everything that's already done.
-Expect: "Partner side ready", with the partner console URL and both token expiry dates.
+  - the partner engine and the partner's JupyterLab
+**Tip:** if it stops part way, run the `CALL` again. It keeps everything that's already done.
+Expect: "Partner side ready", with the JupyterLab address and the engine's catalogue test (HTTP 200).
 
 ### Explore the Playground
 Where: the Lab Companion, the **Playground** tab
@@ -71,15 +52,16 @@ The Playground shows how a partner connects before you use the partner's own too
 - The token shows as dots: it stays inside the partner engine and never reaches your browser.
 Expect: each call returns HTTP 200, and **tables** lists the seven research tables.
 
-### Open the partner console
+### Open the partner's JupyterLab
 Where: the **Playground** tab, then a new window
-The console is the partner's workbench. You open it with your own lab login, but every query in it runs as the partner, with the partner's token and role.
-1. Press **Open the partner console**.
-2. Sign in again with the **same lab username and password**. The console is a separate app, so Snowflake asks again.
-3. Open the **Spark admin** tab and read **Partner connection**: the endpoint, the role, the service user and the token (only its first and last characters show).
-4. On the **Query** tab, run the first example.
-**Important:** you sign in as yourself only to reach the console. Behind it, the partner engine connects as `PARTNER_SVC` with the partner's token, which is why the results differ from what you see in Snowflake.
-Expect: the console opens, **Partner connection** shows role `PARTNER_READER`, and the example returns rows.
+JupyterLab is the partner's own workspace. You open it with your own lab login, but every notebook in it runs as the partner, with the partner's token and role.
+1. Press **Open the partner's JupyterLab**.
+2. Sign in again with the **same lab username and password**. JupyterLab is a separate app, so Snowflake asks again.
+3. Open `partner_end_to_end.ipynb` and choose **Run > Run All Cells**.
+4. Read the last table: each check of curl, the REST API, PyIceberg and PySpark should pass.
+5. Open `partner_safety_review.ipynb` (Python) or `partner_safety_review_r.ipynb` (R) for a real analysis as the partner.
+**Important:** you sign in as yourself only to reach JupyterLab. Behind it, the notebooks connect as `PARTNER_SVC` with the partner's token, which is why `DM.BIRTH_DATE` is empty and `BIOSAMPLE` shows only consented samples.
+Expect: every check in `partner_end_to_end.ipynb` passes.
 Check: p0_partner_ready
 
 ## Check your work
