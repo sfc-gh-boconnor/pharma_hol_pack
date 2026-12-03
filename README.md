@@ -96,6 +96,14 @@ SELECT STATE, ERROR_MESSAGE FROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.TASK_HISTOR
 CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();    -- as ACCOUNTADMIN: run it now; it keeps what is already in place
 ```
 
+## Remove the lab
+
+[`teardown/teardown.sql`](teardown/teardown.sql) removes everything the install created: the lab and executive demo databases, the partner side (services, partner users and their tokens, network policy, integrations), the Lab Companion, the compute pools, warehouses, integrations and roles, plus the optional app packs if they're there. Paste it into a Snowsight worksheet as `ACCOUNTADMIN` and choose **Run All**, or run `snow sql -c <connection> -f teardown/teardown.sql`.
+
+- It can't be undone, and it's safe to run again. If the last results list a compute pool, it was still stopping: run it again a minute later.
+- Users whose default role was a lab role (including you, after `INSTALL.sql`) are set to `PUBLIC`, so they can still sign in. Set your own default role back afterwards.
+- It keeps what the account or the event platform owns: `NOTEBOOK_POOL`, the `SNOWFLAKE_INTELLIGENCE` database, the cross-region AI setting and any test attendee you created by hand.
+
 ## The framework
 
 The pack is built on the industry HOL pack framework, first extracted from the [banking HOL pack](https://github.com/sfc-gh-boconnor/banking_hol_pack): one engine, many industries. See [docs/BUILD_A_PACK.md](docs/BUILD_A_PACK.md) for how the engine and the industry layer fit together.
