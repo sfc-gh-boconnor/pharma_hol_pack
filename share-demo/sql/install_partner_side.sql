@@ -19,15 +19,36 @@ AS
 $$
 import datetime
 import time
+import uuid
 
 REPO = "@PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/"
 APPS = "PHARMA_HOL.SHARE_APPS"
 IMAGES = {"partner-engine": "v11", "lab-notebook": "v1"}
 GHCR = "ghcr.io/sfc-gh-boconnor"
+# The Lab Companion's setup progress shows these (LAB.DATA_LOAD_LOG, SCOPE PARTNER, part "Partner side")
+STEPS = ["Partner identities, pool and network", "Copy the partner images from GitHub", "Partner tokens and the Spark engine",
+         "Partner B", "Partner JupyterLab and notebooks", "Start the partner services", "Test the partner engine"]
+LOG = "PHARMA_HOL.LAB.DATA_LOAD_LOG"
 PARTNERS = {  # partner: (user, role, secret, status table)
     "a": ("PARTNER_SVC", "PARTNER_READER", "PARTNER_PAT", "PARTNER_PAT_STATUS"),
     "b": ("PARTNER_COLLAB_SVC", "PARTNER_COLLAB", "PARTNER_COLLAB_PAT", "PARTNER_COLLAB_PAT_STATUS"),
 }
+
+
+def plan(session, steps):
+    """A new progress run with every step PENDING; replaces the 'scheduled' row install_partner_side_task.sql adds."""
+    run_id = "PARTNER_" + uuid.uuid4().hex[:12]
+    session.sql(f"DELETE FROM {LOG} WHERE SCOPE = 'PARTNER' AND RUN_ID = 'PARTNER_SCHEDULED'").collect()
+    for i, name in enumerate(steps, 1):
+        session.sql(f"INSERT INTO {LOG} (RUN_ID, SCOPE, STEP_NO, STEP_TOTAL, STEP_NAME, STATUS) VALUES (?, 'PARTNER', ?, ?, ?, 'PENDING')",
+                    params=[run_id, i, len(steps), name]).collect()
+    return run_id
+
+
+def mark(session, run_id, step_no, status, error=None):
+    timing = "STARTED_AT = CURRENT_TIMESTAMP()" if status == "RUNNING" else "FINISHED_AT = CURRENT_TIMESTAMP()"
+    session.sql(f"UPDATE {LOG} SET STATUS = ?, {timing}, ERROR_MESSAGE = ? WHERE RUN_ID = ? AND STEP_NO = ?",
+                params=[status, (error or None) and str(error)[:1000], run_id, step_no]).collect()
 
 
 def run(session, days, rotate):
@@ -44,7 +65,30 @@ def run(session, days, rotate):
         raise RuntimeError(f"The base lab isn't ready (status {status}); run this once SETUP_SUMMARY shows READY")
     region = one("SELECT CURRENT_REGION()")
     if not region.startswith("AWS_"):
+        run_id = plan(session, ["Partner side: not available here (it needs an AWS account)"])
+        mark(session, run_id, 1, "RUNNING")
+        mark(session, run_id, 1, "DONE")
         return f"Skipped: the partner side needs an AWS account (this one is {region})"
+    run_id = plan(session, STEPS)
+    current = [0]
+
+    def begin(n):
+        if current[0]:
+            mark(session, run_id, current[0], "DONE")
+        current[0] = n
+        mark(session, run_id, n, "RUNNING")
+
+    try:
+        result = install(session, days, rotate, region, log, one, begin)
+        mark(session, run_id, current[0], "DONE")
+        return result
+    except Exception as e:
+        mark(session, run_id, current[0] or 1, "FAILED", e)
+        raise
+
+
+def install(session, days, rotate, region, log, one, begin):
+    say = lambda m: log.append(f"{datetime.datetime.utcnow():%H:%M:%S} {m}")
     host = one("SELECT LOWER(REPLACE(CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME(), '_', '-'))") + ".snowflakecomputing.com"
     s3 = region[4:].lower().replace("_", "-")
     say(f"account host {host}, S3 region {s3}")
@@ -84,13 +128,14 @@ def run(session, days, rotate):
         say(f"issued {name} for partner {who.upper()} ({days} days)")
         return True
 
-    session.sql("ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH").collect()
-
     # 1. Identities, pool, network policy and egress
+    begin(1)
+    session.sql("ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH").collect()
     file("01_governance.sql")
     file("02_network_pool_egress.sql")
 
     # 2. Images from GitHub, only the tags not already here
+    begin(2)
     file("00_copy_images.sql", templated=False)
     try:
         have = {(r["image_name"], r["tags"]) for r in session.sql(f"SHOW IMAGES IN IMAGE REPOSITORY {APPS}.PARTNER_IMAGES").collect()}
@@ -104,10 +149,12 @@ def run(session, days, rotate):
         say("images already in PARTNER_IMAGES")
 
     # 3. Tokens and the engine (partner A, then partner B)
+    begin(3)
     new_a = token("a")
     if not exists("SERVICES", "PARTNER_ENGINE"):
         file("03_services.sql")
         file("03b_engine_catalog.sql")
+    begin(4)
     file("06_partner_b.sql")
     new_b = token("b")
     engine_tag = f"partner-engine:{IMAGES['partner-engine']}"
@@ -121,6 +168,7 @@ def run(session, days, rotate):
     file("07_engine_partner_data.sql")
 
     # 4. JupyterLab with the lab's notebooks
+    begin(5)
     notebook_new = not exists("SERVICES", "PARTNER_NOTEBOOK")
     file("08_partner_notebook.sql")
     file("09_partner_services.sql", templated=False)
@@ -130,6 +178,7 @@ def run(session, days, rotate):
         say("restarted JupyterLab for the new token")
 
     # 5. Wait for both services and JupyterLab's address, then record it for the Lab Companion
+    begin(6)
     url = None
     for _ in range(90):
         states = {r["name"]: r["status"] for r in session.sql(f"SHOW SERVICES IN SCHEMA {APPS}").collect()}
@@ -147,6 +196,7 @@ def run(session, days, rotate):
     session.sql("INSERT INTO PHARMA_HOL.LAB.SETUP_CONFIG (KEY, VALUE) SELECT 'PARTNER_NOTEBOOK_URL', ?", params=[url]).collect()
     say(f"partner JupyterLab: {url}")
 
+    begin(7)
     catalog = one(f"SELECT {APPS}.ENGINE_CATALOG('config', ''):status::VARCHAR")
     say(f"engine catalogue test: HTTP {catalog}")
     # The engine suspends after an idle hour and wakes on the next call (about 15 seconds). JupyterLab can't:

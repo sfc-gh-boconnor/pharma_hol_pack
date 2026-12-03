@@ -27,3 +27,9 @@ BEGIN
 END;
 $$;
 ALTER TASK PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE_TASK RESUME;
+
+-- The Lab Companion's setup progress waits for the partner side from now on: this row stands in until
+-- INSTALL_PARTNER_SIDE starts and logs its own steps (it replaces this row).
+DELETE FROM PHARMA_HOL.LAB.DATA_LOAD_LOG WHERE SCOPE = 'PARTNER' AND RUN_ID = 'PARTNER_SCHEDULED';
+INSERT INTO PHARMA_HOL.LAB.DATA_LOAD_LOG (RUN_ID, SCOPE, STEP_NO, STEP_TOTAL, STEP_NAME, STATUS)
+    VALUES ('PARTNER_SCHEDULED', 'PARTNER', 1, 1, 'Partner engine and JupyterLab: start once the lab data is in', 'PENDING');

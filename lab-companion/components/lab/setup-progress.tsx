@@ -20,6 +20,11 @@ export type SetupSummary = {
   DEMO_ERROR?: string | null
   MODELS_STATUS?: PartStatus
   MODELS_ERROR?: string | null
+  // the partner engine and JupyterLab (share-demo/): installed by a task once the lab is ready
+  PARTNER_STATUS?: PartStatus
+  PARTNER_STEPS_DONE?: number
+  PARTNER_STEP_TOTAL?: number
+  PARTNER_ERROR?: string | null
   ALL_READY?: boolean
 }
 export type SetupStatus = { summary: SetupSummary | null; steps: SetupStep[] }
@@ -38,7 +43,7 @@ export function useSetupStatus() {
     queryFn: async () => (await fetch("/api/setup-status")).json(),
     refetchInterval: (q) => {
       const s = q.state.data?.summary
-      if (s?.STATUS === "RUNNING" || s?.STATUS === "FAILED") return 5_000
+      if (s?.STATUS === "RUNNING" || s?.STATUS === "FAILED" || s?.PARTNER_STATUS === "RUNNING") return 5_000
       if (s && s.ALL_READY === false) return 15_000
       return false
     },
@@ -46,10 +51,13 @@ export function useSetupStatus() {
   })
 }
 
+/** The partner side is still starting (it holds the setup screen); FAILED lets the lab open, with a banner. */
+export const partnerBusy = (s: SetupSummary | null | undefined) => s?.PARTNER_STATUS === "WAITING" || s?.PARTNER_STATUS === "RUNNING"
+
 /** What's still building once the lab is open: the demo, the reference models, or nothing. */
 export function useBackgroundBuild() {
   const summary = useSetupStatus().data?.summary ?? null
-  const labOpen = !summary || summary.STATUS === "READY" || summary.STATUS === "NOT_STARTED"
+  const labOpen = !summary || ((summary.STATUS === "READY" || summary.STATUS === "NOT_STARTED") && !partnerBusy(summary))
   return {
     labOpen,
     demoReady: partReady(summary?.DEMO_STATUS),
@@ -67,12 +75,14 @@ function partLabel(status: PartStatus | undefined, done?: number, total?: number
 /** A slim bar under the header while the demo or the reference models are still building. */
 export function BackgroundBuildBanner() {
   const { labOpen, demoReady, modelsReady, summary } = useBackgroundBuild()
-  if (!summary || !labOpen || (demoReady && modelsReady)) return null
+  const partnerFailed = summary?.PARTNER_STATUS === "FAILED"
+  if (!summary || !labOpen || (demoReady && modelsReady && !partnerFailed)) return null
   const parts = [
     !demoReady && `executive demo (${partLabel(summary.DEMO_STATUS, summary.DEMO_STEPS_DONE, summary.DEMO_STEP_TOTAL)})`,
     !modelsReady && `${MODEL_LIST} reference models (${partLabel(summary.MODELS_STATUS)})`,
+    partnerFailed && "partner engine and JupyterLab (stopped: P0, GOV2, DE1 and DE2 need them)",
   ].filter(Boolean)
-  const failed = summary.DEMO_STATUS === "FAILED" || summary.MODELS_STATUS === "FAILED"
+  const failed = summary.DEMO_STATUS === "FAILED" || summary.MODELS_STATUS === "FAILED" || partnerFailed
   return (
     <div className={failed ? "border-b border-destructive/30 bg-destructive/10" : "border-b border-primary/20 bg-primary/5"}>
       <p className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2 text-xs sm:px-6 lg:px-8">

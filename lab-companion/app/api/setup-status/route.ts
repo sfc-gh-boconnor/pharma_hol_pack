@@ -14,8 +14,10 @@ export async function GET() {
       // SELECT *: views from before the demo and models split lack DEMO_STATUS, MODELS_STATUS and ALL_READY
       `SELECT * EXCLUDE (STARTED_AT, APP_URL), STARTED_AT::VARCHAR AS STARTED_AT FROM PHARMA_HOL.LAB.SETUP_SUMMARY`,
     )
+    // the lab's steps while it loads, then the partner side's while its engine and JupyterLab start
+    const partnerBusy = summary && ["WAITING", "RUNNING", "FAILED"].includes(String(summary.PARTNER_STATUS ?? ""))
     const steps =
-      summary && summary.STATUS !== "NOT_STARTED" && summary.STATUS !== "READY"
+      summary && ((summary.STATUS !== "NOT_STARTED" && summary.STATUS !== "READY") || partnerBusy)
         ? await querySnowflake(
             `SELECT * EXCLUDE (STARTED_AT, FINISHED_AT) FROM PHARMA_HOL.LAB.SETUP_STATUS`,
           )

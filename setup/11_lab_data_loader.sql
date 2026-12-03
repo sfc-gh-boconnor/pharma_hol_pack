@@ -496,21 +496,27 @@ WITH lab AS (
      GROUP BY l.RUN_ID, l.SCOPE
     HAVING MIN(l.STARTED_AT) IS NULL OR MIN(l.STARTED_AT) >= MAX(lab.AT)
     QUALIFY ROW_NUMBER() OVER (PARTITION BY l.SCOPE ORDER BY MAX(l.STARTED_AT) DESC NULLS LAST) = 1
+), partner AS (
+    -- the partner side (share-demo/sql/install_partner_side.sql): its latest run, or the row that says it's scheduled
+    SELECT RUN_ID FROM PHARMA_HOL.LAB.DATA_LOAD_LOG WHERE SCOPE = 'PARTNER'
+    GROUP BY RUN_ID ORDER BY MAX(STARTED_AT) DESC NULLS FIRST LIMIT 1
 ), runs AS (
-    SELECT RUN_ID FROM lab UNION ALL SELECT RUN_ID FROM after_lab
+    SELECT RUN_ID FROM lab UNION ALL SELECT RUN_ID FROM after_lab UNION ALL SELECT RUN_ID FROM partner
 )
 SELECT CASE WHEN l.SCOPE = 'MODELS' THEN 'Reference models'
+            WHEN l.SCOPE = 'PARTNER' THEN 'Partner side'
             WHEN l.STEP_NAME LIKE 'Demo:%' THEN 'Executive demo'
             ELSE 'Lab' END AS PART,
        l.SCOPE, l.STEP_NO, l.STEP_TOTAL, l.STEP_NAME, l.STATUS, l.STARTED_AT, l.FINISHED_AT,
        ROUND(DATEDIFF('second', l.STARTED_AT, COALESCE(l.FINISHED_AT, CURRENT_TIMESTAMP())) / 60, 1) AS MINUTES,
        l.ERROR_MESSAGE
   FROM PHARMA_HOL.LAB.DATA_LOAD_LOG l JOIN runs USING (RUN_ID)
- ORDER BY DECODE(PART, 'Lab', 1, 'Executive demo', 2, 3), l.STEP_NO;
+ ORDER BY DECODE(PART, 'Lab', 1, 'Executive demo', 2, 'Reference models', 3, 4), l.STEP_NO;
 
 -- One row. STATUS is the lab itself: READY, RUNNING, FAILED or NOT_STARTED, and the Lab Companion
 -- opens on READY. The executive demo and the reference models build after it, side by side:
--- DEMO_STATUS and MODELS_STATUS are WAITING, RUNNING, READY or FAILED, and ALL_READY is everything.
+-- DEMO_STATUS, MODELS_STATUS and PARTNER_STATUS (the partner engine and JupyterLab) are WAITING, RUNNING, READY or
+-- FAILED, and ALL_READY is everything.
 -- provision_account.sh records SETUP_REQUESTED_AT before it builds the app, so between then and the
 -- task's first logged step the account reads RUNNING ('Starting the lab setup'), not NOT_STARTED
 -- (which the Lab Companion treats as an older account and opens straight away).
@@ -539,6 +545,11 @@ WITH requested AS (
            COUNT_IF(PART = 'Reference models' AND STATUS = 'DONE')     AS MODELS_DONE,
            COUNT_IF(PART = 'Reference models' AND STATUS = 'FAILED')   AS MODELS_FAILED,
            MAX(IFF(PART = 'Reference models' AND STATUS = 'FAILED', ERROR_MESSAGE, NULL)) AS MODELS_ERROR,
+           COUNT_IF(PART = 'Partner side')                             AS PARTNER_TOTAL,
+           COUNT_IF(PART = 'Partner side' AND STATUS = 'DONE')         AS PARTNER_DONE,
+           COUNT_IF(PART = 'Partner side' AND STATUS = 'FAILED')       AS PARTNER_FAILED,
+           COUNT_IF(PART = 'Partner side' AND STATUS <> 'PENDING')     AS PARTNER_STARTED,
+           MAX(IFF(PART = 'Partner side' AND STATUS = 'FAILED', ERROR_MESSAGE, NULL)) AS PARTNER_ERROR,
            -- set up before the split: the demo was in the lab run and the models were built outside it
            COUNT_IF(SCOPE = 'PROVISION' AND PART = 'Executive demo') > 0 AS ONE_RUN
       FROM PHARMA_HOL.LAB.SETUP_STATUS
@@ -560,7 +571,14 @@ WITH requested AS (
                 WHEN s.MODELS_TOTAL > 0 THEN 'RUNNING'
                 WHEN s.STATUS = 'READY' THEN 'READY'  -- this pack trains no reference models, so nothing to wait for
                 WHEN s.STATUS = 'NOT_STARTED' OR s.ONE_RUN THEN 'READY'
-                ELSE 'WAITING' END AS MODELS_STATUS
+                ELSE 'WAITING' END AS MODELS_STATUS,
+           -- no partner rows: the partner side isn't scheduled in this account, so nothing to wait for
+           CASE WHEN s.PARTNER_TOTAL = 0 THEN 'READY'
+                WHEN s.RESTARTING THEN 'WAITING'
+                WHEN s.PARTNER_FAILED > 0 THEN 'FAILED'
+                WHEN s.PARTNER_DONE = s.PARTNER_TOTAL THEN 'READY'
+                WHEN s.PARTNER_STARTED > 0 THEN 'RUNNING'
+                ELSE 'WAITING' END AS PARTNER_STATUS
       FROM summary s
 )
 SELECT IFF(RESTARTING, 'RUNNING', STATUS)                 AS STATUS,
@@ -577,8 +595,12 @@ SELECT IFF(RESTARTING, 'RUNNING', STATUS)                 AS STATUS,
        MODELS_STATUS = 'READY'                            AS MODELS_READY,
        MODELS_STATUS,
        MODELS_ERROR,
+       PARTNER_STATUS,
+       IFF(RESTARTING, 0, PARTNER_DONE)                   AS PARTNER_STEPS_DONE,
+       PARTNER_TOTAL                                      AS PARTNER_STEP_TOTAL,
+       PARTNER_ERROR,
        NOT RESTARTING AND STATUS IN ('READY', 'NOT_STARTED')
-           AND DEMO_STATUS = 'READY' AND MODELS_STATUS = 'READY' AS ALL_READY,
+           AND DEMO_STATUS = 'READY' AND MODELS_STATUS = 'READY' AND PARTNER_STATUS = 'READY' AS ALL_READY,
        (SELECT MAX(VALUE) FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'APP_URL') AS APP_URL
   FROM parts_status;
 
