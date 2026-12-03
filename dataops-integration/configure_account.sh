@@ -11,8 +11,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 ARGS=("$CONN")
 [[ "${REFERENCE_BUILD:-false}" == "true" ]] && ARGS+=("--with-reference-build")
-# the partner side (engine and JupyterLab) installs inside the account from the repo; PARTNER_SIDE=false skips it
-[[ "${PARTNER_SIDE:-true}" == "true" ]] && ARGS+=("--with-partner-side")
 
 # INSTALL_MODE=DATAOPS: attendees get their own users, so the Lab Companion hides "do the lab as yourself"
 INSTALL_MODE=DATAOPS LAB_START="$EVENT_START_DATETIME" LAB_END="$EVENT_END_DATETIME" \

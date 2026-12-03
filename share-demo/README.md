@@ -8,7 +8,7 @@ Simulates a research partner reading governed Iceberg tables without a Snowflake
 - `PARTNER_SVC` (service user, role `PARTNER_READER`) reads through the Horizon Iceberg REST catalogue with a programmatic access token (PAT).
 
 ## Build order
-Everything installs inside the account from the lab repository, so no Docker or laptop build is needed. `setup/provision_account.sh <connection> --with-partner-side` runs it after the base lab (DataOps does this by default; `PARTNER_SIDE=false` skips it). To run it yourself as ACCOUNTADMIN once the base lab is READY:
+Everything installs inside the account from the lab repository, so no Docker or laptop build is needed. `setup/provision_account.sh` (and so every DataOps account) schedules it: `sql/install_partner_side_task.sql` checks every 5 minutes, runs it once the base lab is READY, then suspends itself. `HOL_PARTNER_SIDE=0` leaves it out; `--with-partner-side` waits for it. To run it yourself as ACCOUNTADMIN once the base lab is READY:
 
 ```sql
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;

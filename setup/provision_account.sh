@@ -19,9 +19,10 @@
 #   --wait-all              also wait for the whole setup (demo and models too) to finish
 #   --with-reference-build  (implies --wait-all) then pre-build the analytics layer, semantic
 #                           views and agents, ahead of the lab
-#   --with-partner-side     (implies --wait-all) then install the partner side of research sharing
-#                           (share-demo/install_partner_side.sh): partner identities, tokens, engine
-#                           and the partner's JupyterLab. Runs inside the account; needs an AWS account.
+#   --with-partner-side     (implies --wait-all) then wait for the partner side of research sharing:
+#                           partner identities, tokens, engine and the partner's JupyterLab. It installs
+#                           inside the account on its own once the lab is ready (an AWS account only);
+#                           HOL_PARTNER_SIDE=0 leaves it out.
 #
 # Wake schedule: set LAB_START and LAB_END (any timestamp with an offset, e.g.
 # '2026-12-01 09:30:00 +00:00'), or the DataOps EVENT_START_DATETIME / EVENT_END_DATETIME.
@@ -93,6 +94,13 @@ run_sql setup/04_lab_companion.sql
 run_sql setup/17_multi_user.sql
 run_sql setup/18_packs.sql
 run_sql setup/05_wake_schedule.sql
+# The partner side (engine and JupyterLab) installs on its own once the lab is READY: a task checks every
+# 5 minutes, runs INSTALL_PARTNER_SIDE once, then suspends itself. HOL_PARTNER_SIDE=0 leaves it out.
+if [[ "${HOL_PARTNER_SIDE:-1}" == "1" ]]; then
+  run_sql share-demo/sql/install_partner_side.sql
+  run_sql share-demo/sql/install_partner_side_task.sql
+  echo "  Partner side scheduled: installs inside the account once the lab is ready (PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE_TASK)"
+fi
 
 step "4/5 Record the lab settings (the app shows 'Setting up your lab' from now on)"
 LAB_START="${LAB_START:-${EVENT_START_DATETIME:-}}"
@@ -146,8 +154,14 @@ if (( REFERENCE_BUILD )); then
 fi
 
 if (( PARTNER_SIDE )); then
-  step "Partner side of research sharing (partner identities, tokens, engine and JupyterLab)"
-  bash share-demo/install_partner_side.sh "$CONN" || { echo "FAILED: partner side (see the output above). Re-run: bash share-demo/install_partner_side.sh $CONN"; exit 1; }
+  step "Waiting for the partner side (identities, tokens, engine and JupyterLab; about 10 minutes)"
+  t0=$SECONDS
+  until NB=$(snow sql -c "$CONN" --format json -q "SELECT MAX(VALUE) AS V FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL'" 2>/dev/null \
+             | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['V'] or '')" 2>/dev/null) && [[ -n "$NB" ]]; do
+    (( SECONDS - t0 > 2400 )) && { echo "FAILED: no partner side after 40 minutes. See TASK_HISTORY for INSTALL_PARTNER_SIDE_TASK, or run bash share-demo/install_partner_side.sh $CONN"; exit 1; }
+    sleep 30
+  done
+  echo "  Partner JupyterLab: $NB"
 fi
 
 printf '\nDone. Lab Companion: %s\n' "$URL"
