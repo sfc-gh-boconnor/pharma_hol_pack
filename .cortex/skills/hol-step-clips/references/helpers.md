@@ -36,7 +36,7 @@ All in `media/`. `lib.mjs` opens the browser and highlights; `snowsight.mjs` has
 | `coworkRun(agent, question, { deepResearch })` | CoWork > pick agent > optional + > Deep Research > question (record with `--cowork`) |
 | `dashboardShareRun(fileBase)` | Open a dashboard > Publish artifact > add role > highlight, close |
 | `coworkArtifactRun(title, question)` | CoWork > Artifacts > title > fill a follow-up question (record with `--cowork`) |
-| `nextjsAppRun({ file, prompt, button, show })` | APP1: My Workspace > `fraud_investigator` > file > paste a step prompt and/or highlight Preview/Deploy, then `show(previewFrame, page)` the result fullscreen in the running preview (reads only). Setup opens the preview before `mark()`. Per-step `show` helpers: `scripts/app1_shared.mjs` |
+| `nextjsAppRun({ file, prompt, button, show })` | App Builder: My Workspace > `<app folder>` > file > paste a step prompt and/or highlight Preview/Deploy, then `show(previewFrame, page)` the result fullscreen in the running preview (reads only). Setup opens the preview before `mark()`. Per-step `show` helpers: `scripts/app1_shared.mjs` |
 | `notebookServiceRun(name)` (`notebook_service.mjs`) | Open a starter notebook > create its service; cancels |
 
 After-steps for `navRun` / `workspaceAddRun`: `nameAfter(base)`, `dashboardAfter(base)`, `streamlitForm(title)`, `analystDatabase`, `analystOpenDialog`, `compareRuns`, `marketplaceSearch(text)`.

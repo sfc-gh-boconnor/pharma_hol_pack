@@ -1,9 +1,9 @@
 ---
 name: hol-step-layout
-description: "Lay out and rewrite Payments HOL module steps (core/C1_README.md, vignettes/*/README.md) so they're easy to read in the Lab Companion: short sentences, bullets, numbered actions, spacing, no walls of text. Use when writing or editing any lab step, when a step feels dense, compact or overwhelming, or when asked to tidy, simplify or format a module. Triggers: too much text, hard to read, bullet this, tidy the steps, format the module, make it easier to read."
+description: "Lay out and rewrite HOL pack module steps (core/C1_README.md, vignettes/*/README.md) so they're easy to read in the Lab Companion: short sentences, bullets, numbered actions, spacing, no walls of text. Use when writing or editing any lab step, when a step feels dense, compact or overwhelming, or when asked to tidy, simplify or format a module. Triggers: too much text, hard to read, bullet this, tidy the steps, format the module, make it easier to read."
 ---
 
-# Payments HOL: step layout
+# HOL pack: step layout
 
 Attendees read steps beside Snowsight, often mid-click. Every step must be scannable in a few seconds: **what to do** first, the background second, and none of it in long paragraphs.
 

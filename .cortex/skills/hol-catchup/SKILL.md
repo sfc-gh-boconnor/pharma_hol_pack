@@ -38,9 +38,9 @@ When a catch-up builds exactly what a module's answer key builds, generate it ra
 
 Never make an attendee wait for training. Anything slow is trained **once at provisioning** and copied by the catch-up.
 
-- `setup/10c_ml_reference.sql` (the `MODELS` scope of `LOAD_LAB_DATA`, run by the `PROVISION_MODELS` task after the lab data; the app holds DS1, DS4 and their Fast-forwards until it's done, because it trains in `PHARMA_HOL.ML`) trains with the module's own answer key and snapshots the result into `PHARMA_HOL.ML_REFERENCE`: models (`MODEL_VERSIONS` lists the versions and which catch-up hands them out), result tables, and experiment runs (`EXPERIMENT_RUNS`). It then empties `PHARMA_HOL.ML` so attendees start clean.
+- `setup/10c_ml_reference.sql` (the `MODELS` scope of `LOAD_LAB_DATA`, run by the `PROVISION_MODELS` task after the lab data; the app holds the pack's model modules (`MODEL_CODES` in `lab-companion/lib/pack.ts`) and their Fast-forwards until it's done, because it trains in `PHARMA_HOL.ML`) trains with the module's own answer key and snapshots the result into `PHARMA_HOL.ML_REFERENCE`: models (`MODEL_VERSIONS` lists the versions and which catch-up hands them out), result tables, and experiment runs (`EXPERIMENT_RUNS`). It then empties `PHARMA_HOL.ML` so attendees start clean.
 - The training scripts live in `setup/ml_reference/train_*.sql`, not in `setup/catchup/` (that folder is what the app lists).
-- The catch-up copies with `CREATE MODEL ... WITH VERSION v FROM MODEL ML_REFERENCE...` and `ALTER MODEL ... ADD VERSION`, copies the tables with CTAS, and re-logs experiment runs with `setup/ml_reference/restore_runs.py` (runs cannot be copied; DS3 reads them).
+- The catch-up copies with `CREATE MODEL ... WITH VERSION v FROM MODEL ML_REFERENCE...` and `ALTER MODEL ... ADD VERSION`, copies the tables with CTAS, and re-logs experiment runs with `setup/ml_reference/restore_runs.py` (runs cannot be copied).
 - `HOL_PARTICIPANT` must own the reference models: Snowflake only lets a model's owner copy it.
 - If the account has no reference, the catch-up falls back to the train script, so older accounts still work. That fallback trains into `PHARMA_HOL.ML`, so in a multi-user lab the catch-up stops with a message to run `LOAD_LAB_DATA('MODELS')` instead.
 - To add a module: train it in `10c`, call `ML_REFERENCE.SNAPSHOT('<catchup>')` after it, and write a copy-only catch-up.
@@ -51,7 +51,7 @@ Never make an attendee wait for training. Anything slow is trained **once at pro
 1. Add the name to the allow-list in **both** places, which must match:
    - `setup/11b_catchup_runner.sql`, in `RUN_CATCHUP` (`NAME NOT IN (...)`)
    - `setup/catchup/catchups.json`: its label, what it builds (with a time estimate) and the `modules` it completes (and `needs`, if any). The app reads the list from the lab content, so run `sync-content` after editing.
-2. If it depends on another catch-up, add the dependency check to `RUN_CATCHUP` as `ds4_predictions` does.
+2. If it depends on another catch-up, add the dependency check to `RUN_CATCHUP` (the banking pack's `ds4_predictions` is an example).
 3. Reinstall the runner on the test account (`snow sql --connection <conn> --enable-templating NONE -f setup/11b_catchup_runner.sql`).
 
 ## Test

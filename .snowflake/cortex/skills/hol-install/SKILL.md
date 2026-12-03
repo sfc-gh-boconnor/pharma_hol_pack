@@ -69,7 +69,7 @@ Then tell the user, in plain words:
 - This installs the lab into this account: roles (HOL_ADMIN, HOL_PARTICIPANT, HOL_RESTRICTED), the PHARMA_HOL databases, the PHARMA_WH warehouse, compute pools, the lab data, the Lab Companion app, the notebooks Workspace, the dbt project and the executive demo.
 - It sets cross-region inference to `ANY_REGION` so every model is available.
 - It takes about 25 minutes and uses the account's credits.
-- Accounts without external network access (trials) skip DE3, GOV3 and DA3's map app; the Lab Companion says so on those modules.
+- Accounts without external network access (trials) skip the modules that need it; the Lab Companion says so on those modules.
 - The test attendee gets a one-time password they must change at first sign-in.
 
 **Stop** until the user explicitly approves.
@@ -85,11 +85,11 @@ The last statement prints the next step: the Lab Companion URL, or the written l
 
 ### 4. Wait for the setup
 
-`EXECUTE TASK PHARMA_HOL.LAB.PROVISION_LAB` starts a background task graph: the lab data first (about 4 minutes), then the executive demo and the DS1/DS4 reference models side by side (about 10 minutes more). Nothing to run by hand. Check progress when the user asks, or every few minutes:
+`EXECUTE TASK PHARMA_HOL.LAB.PROVISION_LAB` starts a background task graph: the lab data first (about 4 minutes), then the executive demo and any reference models side by side (about 10 minutes more). Nothing to run by hand. Check progress when the user asks, or every few minutes:
 ```sql
 SELECT STATUS, STEPS_DONE, STEP_TOTAL, CURRENT_STEP, DEMO_STATUS, MODELS_STATUS, ALL_READY, ERROR_MESSAGE, DEMO_ERROR, MODELS_ERROR FROM PHARMA_HOL.LAB.SETUP_SUMMARY;
 ```
-- `STATUS` `READY` means the lab is open: tell the user they can start (except DS1 and DS4, until `MODELS_STATUS` is `READY`). The Lab Companion shows what is still building.
+- `STATUS` `READY` means the lab is open: tell the user they can start (except the pack's model modules, `MODEL_CODES` in `lab-companion/lib/pack.ts`, until `MODELS_STATUS` is `READY`). The Lab Companion shows what is still building.
 - Carry on to step 6 when `ALL_READY` is true. You can create the attendee earlier.
 - If anything is `FAILED`, show `SELECT PART, STEP_NO, STEP_NAME, STATUS, ERROR_MESSAGE FROM PHARMA_HOL.LAB.SETUP_STATUS WHERE STATUS <> 'DONE';`, and stop. Once the cause is fixed: the lab is `EXECUTE TASK PHARMA_HOL.LAB.PROVISION_LAB;` (reruns everything), the demo alone is `CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('DEMO_PROVISION');` and the models alone are `CALL PHARMA_HOL.LAB.LOAD_LAB_DATA('MODELS');`.
 
@@ -98,7 +98,7 @@ SELECT STATUS, STEPS_DONE, STEP_TOTAL, CURRENT_STEP, DEMO_STATUS, MODELS_STATUS,
 ```sql
 SELECT COUNT(*) AS REFERENCE_MODELS FROM PHARMA_HOL.INFORMATION_SCHEMA.MODEL_VERSIONS WHERE SCHEMA_NAME = 'ML_REFERENCE';
 ```
-It should be 1 or more. If it's 0, say so: the lab still works, but DS1 and DS4 Fast-forwards train a model, which is slower.
+If the pack has model modules (`MODEL_CODES` is not empty), it should be 1 or more. If it's 0, say so: the lab still works, but those Fast-forwards train a model, which is slower. Skip this step when `MODEL_CODES` is empty.
 
 ### 6. Create the test attendee
 
@@ -130,7 +130,7 @@ Then ask the user to set a one-time password themselves:
 - The Lab Companion URL (from `SETUP_CONFIG`, key `APP_URL`), or the lab guide location.
 - `SETUP_SUMMARY` status, and the number of reference models.
 - The test attendee's username, and that they sign in with a private browser window and change the password.
-- Any module that's unavailable on this account (no external access: DE3, GOV3, DA3's map app).
+- Any module that's unavailable on this account (for example, modules that need external access).
 
 ## Stopping points
 
