@@ -123,6 +123,7 @@ def run(session, days, rotate):
     # 4. JupyterLab with the lab's notebooks
     notebook_new = not exists("SERVICES", "PARTNER_NOTEBOOK")
     file("08_partner_notebook.sql")
+    file("09_partner_services.sql", templated=False)
     if not notebook_new and new_a:
         session.sql(f"ALTER SERVICE {APPS}.PARTNER_NOTEBOOK SUSPEND").collect()
         session.sql(f"ALTER SERVICE {APPS}.PARTNER_NOTEBOOK RESUME").collect()
