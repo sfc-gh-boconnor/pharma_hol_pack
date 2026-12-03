@@ -3,6 +3,9 @@
 USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS PARTNER_READER COMMENT = 'Read-only partner role for Horizon IRC research sharing';
 GRANT ROLE PARTNER_READER TO ROLE HOL_ADMIN;
+-- partner B (share-demo/sql/06_partner_b.sql gives it its user and grants); 03_research_sharing.sql revokes MH from it
+CREATE ROLE IF NOT EXISTS PARTNER_COLLAB COMMENT = 'Partner B, a research collaborator: same tables as partner A, birth date as a year only';
+GRANT ROLE PARTNER_COLLAB TO ROLE HOL_ADMIN;
 GRANT APPLY MASKING POLICY ON ACCOUNT TO ROLE HOL_ADMIN;
 GRANT APPLY ROW ACCESS POLICY ON ACCOUNT TO ROLE HOL_ADMIN;
 -- the research registry: the PERSONAL_DATA tag is applied by 03_research_sharing.sql as HOL_ADMIN, and only the
