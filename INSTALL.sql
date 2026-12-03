@@ -43,6 +43,7 @@ ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH;
 -- 2. Roles, warehouse, database and the setup procedures
 -- -----------------------------------------------------
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/00_admin_provision.sql;
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/03a_research_sharing_admin.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/git_repo.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/11_lab_data_loader.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/11b_catchup_runner.sql;
@@ -50,6 +51,12 @@ EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/17_
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/18_packs.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/04_lab_companion.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/05_wake_schedule.sql;
+-- The partner side (partner identities and tokens, the Spark engine and the partner's JupyterLab) installs on its
+-- own once the lab is ready: this task checks every 5 minutes, runs INSTALL_PARTNER_SIDE once, then suspends itself.
+-- Needs an AWS account with external access: on other accounts the task stops after 3 failed runs or skips itself.
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side_task.sql;
+USE ROLE ACCOUNTADMIN;
 
 -- -----------------------------------------------------
 -- 3. Switch on AI (models from any region, as DataOps events do), then check it
