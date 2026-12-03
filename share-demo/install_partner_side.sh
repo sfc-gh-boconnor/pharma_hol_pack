@@ -23,7 +23,7 @@ if [[ -z "$CONN" ]] || ! [[ "$DAYS" =~ ^[0-9]+$ ]] || (( DAYS < 1 || DAYS > 365 
 fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENGINE_TAG=v10
+ENGINE_TAG=v11
 UI_TAG=v15
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
