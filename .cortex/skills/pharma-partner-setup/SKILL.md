@@ -1,110 +1,109 @@
 ---
 name: pharma-partner-setup
-description: "Set up the research-sharing lab's partner side from Cortex Code Desktop: the partner engine (Spark), the partner console, partners A and B and their tokens, with the images built by the attendee's local Docker. Installs the whole lab first if the account doesn't have it yet. Use when an attendee is on module P0, or asks to install the lab, the partner console or the partner engine."
+description: "Set up the research-sharing lab's partner side (module P0) with SQL only, from Cortex Code in Snowsight or Cortex Code Desktop: partners A and B and their tokens, the partner's Spark engine and the partner's JupyterLab (Python and R notebooks). The container images are copied from GitHub inside Snowflake, so no Docker, laptop build or CLI is needed. Use when an attendee is on module P0, or asks to install the partner side, the partner engine or the partner's JupyterLab."
 ---
 
 # Research-sharing lab: partner setup (P0)
 
-Builds everything the partner side of the lab needs in **the attendee's own account**:
-- the partner engine (Spark and PyIceberg) and the partner console, as two services;
-- partner A (`PARTNER_SVC`, role `PARTNER_READER`) and partner B (`PARTNER_COLLAB_SVC`, role `PARTNER_COLLAB`), each with a token;
-- the compute pool, network policy and egress the partner side uses.
+Builds the partner side in **the account you are signed in to**, with SQL only:
+- partner A (`PARTNER_SVC`, role `PARTNER_READER`) and partner B (`PARTNER_COLLAB_SVC`, role `PARTNER_COLLAB`), each with a 14-day token;
+- the partner's Spark engine (`PARTNER_ENGINE`) and the partner's JupyterLab (`PARTNER_NOTEBOOK`), on their own compute pool;
+- the network policy and egress the partner side uses.
 
-If the account has no lab yet (not a DataOps event), it installs the whole lab first.
+The images come from GitHub Container Registry, copied by a job inside Snowflake (`share-demo/sql/00_copy_images.sql`). Most accounts already have all of this: the lab install adds it on its own once the lab is ready.
 
 ## Rules
 
-- Run from the root of the cloned `pharma_hol_pack` repository. Run scripts with `bash`.
-- Never print, paste or ask for a token or password. The scripts store tokens as Snowflake secrets without showing them.
-- Never pick the connection for the user. Ask, even if one is active.
+- Run SQL with the SQL tool only, one statement at a time, and check each result before the next.
+- Never print, paste or ask for a token or password. The install stores the tokens as Snowflake secrets without showing them.
 - Stop at every **Stop** until the user answers.
 
 ## Workflow
 
-### 1. Check this machine
+### 1. Check the role and the lab
 
-Run each and report the results in one short table (tool, version or "missing"):
-```bash
-docker info --format '{{.ServerVersion}}'
-docker buildx version
-snow --version
-git rev-parse --show-toplevel
+```sql
+SELECT CURRENT_ROLE() AS ROLE_NAME, CURRENT_REGION() AS REGION;
 ```
-- Docker not running or missing: tell the user to install and start **Docker Desktop** (or Colima), then run the skill again. **Stop.**
-- `snow` missing: tell them to install the Snowflake CLI (`brew install snowflake-cli` on a Mac, or `pip install snowflake-cli`). **Stop.**
-- Not in the repo: ask them to clone `https://github.com/sfc-gh-boconnor/pharma_hol_pack` and open that folder. **Stop.**
+- The role must be **ACCOUNTADMIN**: the partner side creates users, tokens, a network policy and an integration. If it isn't, ask the user to switch role (role selector at the bottom left of Snowsight), or to ask the facilitator. **Stop.**
+- The region must start with `AWS_`. Otherwise the partner side can't run here: say so and **Stop**.
 
-### 2. Choose the connection
-
-1. Run `snow connection list` and show the names with their accounts.
-2. Ask with `ask_user_question` (header "Account"): "Which connection is your lab account?" List each connection, plus **None yet: help me add one**.
-3. **None yet:** ask the user to run `! snow connection add` in this chat and answer the prompts:
-   - name: for example `pharma_lab`;
-   - account: the account part of the lab's Snowflake URL (shown on the event page), for example `sfsehol-test_pharma_iceberg_share_abcd12`;
-   - user and password: the lab login from the event page;
-   - role: `ACCOUNTADMIN`;
-   - authenticator: `username_password_mfa`, because lab logins use MFA. It caches the MFA approval, so the user approves once instead of on every command.
-   The user types the password into the prompt themselves, never into the chat.
-   - If the test asks for a passcode, the user adds `--mfa-passcode <code from their authenticator app>` to the test command.
-   - If the account doesn't allow MFA token caching (each command asks again), set `ALTER ACCOUNT SET ALLOW_CLIENT_MFA_CACHING = TRUE` as ACCOUNTADMIN in Snowsight.
-4. Run `snow connection test -c <connection>` and show the account, user and role.
-5. Check the role can be used:
-   ```bash
-   snow sql -c <connection> -q "USE ROLE ACCOUNTADMIN; SELECT CURRENT_ROLE()"
-   ```
-   If it fails, the login can't use ACCOUNTADMIN: tell the user to ask the facilitator. **Stop.**
-
-### 3. Work out what the account already has
-
-```bash
-snow sql -c <connection> -q "USE ROLE ACCOUNTADMIN; SELECT STATUS, ALL_READY FROM PHARMA_HOL.LAB.SETUP_SUMMARY"
-snow sql -c <connection> -q "USE ROLE ACCOUNTADMIN; SHOW SERVICES IN SCHEMA PHARMA_HOL.SHARE_APPS"
+```sql
+SELECT STATUS, ALL_READY FROM PHARMA_HOL.LAB.SETUP_SUMMARY;
 ```
 | What you find | What to do |
 |---|---|
-| `PHARMA_HOL` doesn't exist | Step 4a, then 4b |
-| `STATUS` is `RUNNING` | The lab is still loading (a DataOps event does this for you). Check again every 2 minutes until `READY`, then 4b |
-| `STATUS` is `FAILED` | Show `SELECT PART, STEP_NAME, ERROR_MESSAGE FROM PHARMA_HOL.LAB.SETUP_STATUS WHERE STATUS <> 'DONE'` and **Stop** |
-| `STATUS` is `READY` | Step 4b. If `PARTNER_ENGINE` and `PARTNER_UI` are both `RUNNING`, say the partner side is already there: 4b only checks it |
+| `PHARMA_HOL` doesn't exist | The lab isn't installed. Use the `hol-install` skill (Snowsight) or `INSTALL.sql` first; it adds the partner side too. **Stop.** |
+| `STATUS` is `RUNNING` | The lab is still loading. Check again every 2 minutes until `READY` |
+| `STATUS` is `FAILED` | Show `SELECT PART, STEP_NAME, ERROR_MESSAGE FROM PHARMA_HOL.LAB.SETUP_STATUS WHERE STATUS <> 'DONE';` and **Stop** |
+| `STATUS` is `READY` | Step 2 |
 
-### 4. Get approval, then install
+### 2. Is the partner side already there?
+
+```sql
+SELECT VALUE AS PARTNER_NOTEBOOK_URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL';
+```
+```sql
+CALL PHARMA_HOL.SHARE_APPS.PARTNER_SERVICES('STATUS');
+```
+- A URL and both services listed: it's installed. If a service shows `SUSPENDED`, start both with `CALL PHARMA_HOL.SHARE_APPS.PARTNER_SERVICES('RESUME');` (about 2 minutes). Go to step 5.
+- No URL, or the procedure doesn't exist: step 3.
+- If the install task is running now, wait for it instead of starting another:
+  ```sql
+  SELECT STATE, SCHEDULED_TIME, LEFT(ERROR_MESSAGE, 400) AS ERROR_MESSAGE FROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.TASK_HISTORY(TASK_NAME => 'INSTALL_PARTNER_SIDE_TASK')) ORDER BY SCHEDULED_TIME DESC LIMIT 3;
+  ```
+  `EXECUTING`: check again every 2 minutes, then go back to the start of step 2.
+
+### 3. Get approval
 
 Tell the user in plain words what will happen, then **Stop** until they approve:
-- **4a only:** the whole lab goes into this account first: roles, the PHARMA_HOL databases, a warehouse, the lab data, the Lab Companion and the executive demo. About 25 minutes.
-- **4b:** two service users with tokens valid for 14 days, a compute pool, a network policy and an external access integration. Docker builds two images on this machine (the first build downloads about 2 GB, which is slow on conference Wi-Fi) and pushes them to the account. About 15 to 25 minutes.
+- two partner service users, each with a token valid for 14 days;
+- a compute pool (one CPU_X64_M node), a network policy and an external access integration to GitHub and this account's own host;
+- the partner's Spark engine and JupyterLab, with their images copied from GitHub inside Snowflake;
+- about 10 minutes, using the account's credits. The engine suspends after an idle hour; JupyterLab suspends after each lab session, or from **Facilitator > Admin > Partner services**.
 
-#### 4a. The whole lab (only when PHARMA_HOL doesn't exist)
+### 4. Install
 
-```bash
-bash setup/provision_account.sh <connection> --wait-all
+Create the installer and its task from the lab repository, then start the task. It runs inside Snowflake, so this session doesn't wait for it:
+```sql
+ALTER GIT REPOSITORY PHARMA_HOL_SETUP.PUBLIC.HOL_REPO FETCH;
 ```
-If it fails, show the error and **Stop**. When it finishes, continue with 4b.
-
-#### 4b. The partner side
-
-```bash
-bash share-demo/install_partner_side.sh <connection>
+```sql
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side.sql;
 ```
-It works in eight numbered phases and prints each one. It's safe to run again: anything already in place is kept.
-- If it stops with an error, show the last lines and **Stop**. Common causes:
-  - "Docker is not running": start Docker and run it again.
-  - a `docker buildx` push error mentioning authentication: run `snow spcs image-registry login -c <connection>`, then run it again.
-  - "did not start within 15 minutes": show `SHOW SERVICE CONTAINERS IN SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE`.
-- Don't pass `--rotate` unless the user asks for new tokens.
+```sql
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/share-demo/sql/install_partner_side_task.sql;
+```
+```sql
+EXECUTE TASK PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE_TASK;
+```
+Then check every 2 minutes with the `TASK_HISTORY` query from step 2:
+- `SUCCEEDED`: step 5.
+- `FAILED`: show the error and **Stop**. Common causes:
+  - "needs an AWS account" or an external access error: the account can't run the partner side.
+  - "did not start within 15 minutes": show `SHOW SERVICE CONTAINERS IN SERVICE PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE;`
+- Running it again is safe: it keeps everything already in place. Pass `CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE(14, TRUE);` only if the user asks for new tokens.
 
 ### 5. Report
 
-From the script's last lines:
-- the partner console URL, and that it opens with the same lab login;
-- the two token expiry dates;
-- that the catalogue test returned status 200.
-
-Then tell the user to go back to the Lab Companion, open **P0** and press **Check my work**. GOV2, DE1 and DE2 open once it passes.
+```sql
+SELECT VALUE AS PARTNER_NOTEBOOK_URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL';
+```
+```sql
+SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR AS CATALOG_HTTP;
+```
+```sql
+SELECT (SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_PAT_STATUS) AS PARTNER_A_TOKEN_EXPIRES,
+       (SELECT TO_VARCHAR(MAX(EXPIRES_AT), 'YYYY-MM-DD') FROM PHARMA_HOL.SHARE_APPS.PARTNER_COLLAB_PAT_STATUS) AS PARTNER_B_TOKEN_EXPIRES;
+```
+Tell the user:
+- the partner's JupyterLab address, and that it opens with the same lab login (Snowflake asks again because it's a separate app);
+- the engine's catalogue test (it should be 200) and the two token expiry dates;
+- to go back to the Lab Companion, open **P0** and press **Check my work**. GOV2, DE1 and DE2 open once it passes.
 
 ## Stopping points
 
-- Docker, the CLI or the repo is missing (step 1).
-- The connection can't use ACCOUNTADMIN (step 2).
-- The lab setup failed (step 3).
-- Before installing anything: explicit approval (step 4).
-- Any failed command (step 4).
+- The role isn't ACCOUNTADMIN, or the account isn't on AWS (step 1).
+- The lab isn't installed, or its setup failed (step 1).
+- Before installing anything: explicit approval (step 3).
+- A failed install (step 4).

@@ -11,6 +11,7 @@ Everything installs inside the Snowflake account from this repository. Nothing i
 | Route | How | Use it for |
 |---|---|---|
 | Snowsight only | Paste [`INSTALL.sql`](INSTALL.sql) into a SQL worksheet as `ACCOUNTADMIN` and choose **Run All** | any account, including a trial |
+| Cortex Code in Snowsight | Create a Workspace from this repository, open Cortex Code in it and type `/hol-install` ([the skill](.snowflake/cortex/skills/hol-install/SKILL.md)); it runs `INSTALL.sql` step by step and checks each part, the partner side included | a guided install with checks |
 | From a laptop | `bash setup/provision_account.sh <snow connection>` | your own test accounts |
 | DataOps event | the event's configure pipeline runs `setup/provision_account.sh` for every account | events ([dataops-integration/](dataops-integration/README.md)) |
 
@@ -41,7 +42,7 @@ Options for `provision_account.sh`:
 
 ## The partner side
 
-A simulated research partner, so attendees see both sides of the share in one account. It installs inside the account with `PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE` ([share-demo/README.md](share-demo/README.md)). A task, `INSTALL_PARTNER_SIDE_TASK`, runs it once the lab is ready and then suspends itself.
+A simulated research partner, so attendees see both sides of the share in one account. It installs inside the account with `PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE` ([share-demo/README.md](share-demo/README.md)). A task, `INSTALL_PARTNER_SIDE_TASK`, runs it once the lab is ready and then suspends itself. To check it or install it by hand from Cortex Code (Snowsight or Desktop), use `/pharma-partner-setup`.
 
 | Part | What it is |
 |---|---|

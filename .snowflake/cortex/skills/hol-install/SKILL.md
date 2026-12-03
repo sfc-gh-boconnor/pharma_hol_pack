@@ -1,6 +1,6 @@
 ---
 name: hol-install
-description: "Install the Pharma research data sharing HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, pre-trains the reference models and creates a test attendee. Use when someone asks to install or set up the hands-on lab from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
+description: "Install the Pharma research data sharing HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop, Docker or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, the reference models and the partner side (partner engine and the partner's JupyterLab, with their images copied from GitHub inside Snowflake), and creates a test attendee. Use when someone asks to install or set up the hands-on lab from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
 ---
 
 # Pharma research data sharing HOL: install from Cortex Code in Snowsight
@@ -67,9 +67,10 @@ Ask, one question each:
 
 Then tell the user, in plain words:
 - This installs the lab into this account: roles (HOL_ADMIN, HOL_PARTICIPANT, HOL_RESTRICTED), the PHARMA_HOL databases, the PHARMA_WH warehouse, compute pools, the lab data, the Lab Companion app, the notebooks Workspace, the dbt project and the executive demo.
+- Once the lab is ready it adds the partner side on its own: two partner service users with 14-day tokens, a network policy, an external access integration to GitHub and the account's own host, a CPU_X64_M compute pool, the partner's Spark engine and the partner's JupyterLab. Their container images are copied from GitHub Container Registry by a job inside Snowflake: nothing is built or downloaded on a laptop.
 - It sets cross-region inference to `ANY_REGION` so every model is available.
-- It takes about 25 minutes and uses the account's credits.
-- Accounts without external network access (trials) skip the modules that need it; the Lab Companion says so on those modules.
+- It takes about 25 minutes, plus about 10 for the partner side, and uses the account's credits.
+- Accounts without external network access (trials) skip the modules that need it, including the partner side; the Lab Companion says so on those modules.
 - The test attendee gets a one-time password they must change at first sign-in.
 
 **Stop** until the user explicitly approves.
@@ -125,10 +126,25 @@ Then ask the user to set a one-time password themselves:
 3. Turn on **Force user to change password on first sign-in**, then **Save**.
 4. Share the password with the attendee outside the chat.
 
-### 7. Report
+### 7. The partner side
+
+`INSTALL.sql` created `PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE_TASK`. About 10 minutes after `STATUS` is `READY` it copies the images, issues the partner tokens, starts the engine and JupyterLab, then suspends itself. Nothing to run by hand. Check it, every few minutes once the lab is ready:
+```sql
+SELECT VALUE AS PARTNER_NOTEBOOK_URL FROM PHARMA_HOL.LAB.SETUP_CONFIG WHERE KEY = 'PARTNER_NOTEBOOK_URL';
+```
+```sql
+SELECT STATE, SCHEDULED_TIME, LEFT(ERROR_MESSAGE, 400) AS ERROR_MESSAGE FROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.TASK_HISTORY(TASK_NAME => 'INSTALL_PARTNER_SIDE_TASK')) ORDER BY SCHEDULED_TIME DESC LIMIT 3;
+```
+- A URL means it's done. Check the engine reaches the catalogue (it returns 200): `SELECT PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG('config', ''):status::VARCHAR AS CATALOG_HTTP;`
+- `FAILED` on a trial or an account without external access is expected: say the partner modules (P0, GOV2, DE1, DE2) aren't available here.
+- `FAILED` anywhere else: show the error and **Stop**. Once the cause is fixed, `CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();` reruns it and keeps what is in place.
+- Where it finished, the Lab Companion's **Playground** shows **Open the partner's JupyterLab**, and **Facilitator > Admin > Partner services** starts and suspends both services.
+
+### 8. Report
 
 - The Lab Companion URL (from `SETUP_CONFIG`, key `APP_URL`), or the lab guide location.
 - `SETUP_SUMMARY` status, and the number of reference models.
+- The partner side (step 7): the partner JupyterLab address, or why it isn't there.
 - The test attendee's username, and that they sign in with a private browser window and change the password.
 - Any module that's unavailable on this account (for example, modules that need external access).
 
@@ -138,3 +154,4 @@ Then ask the user to set a one-time password themselves:
 - Lab already installed (step 1).
 - Before installing: explicit approval (step 2).
 - Any failed statement or a `FAILED` setup (steps 3 and 4).
+- The partner side failed on an account that has external access (step 7).
