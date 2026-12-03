@@ -11,9 +11,25 @@ Everything installs inside the Snowflake account from this repository. Nothing i
 | Route | How | Use it for |
 |---|---|---|
 | Snowsight only | Paste [`INSTALL.sql`](INSTALL.sql) into a SQL worksheet as `ACCOUNTADMIN` and choose **Run All** | any account, including a trial |
-| Cortex Code in Snowsight | Create a Workspace from this repository, open Cortex Code in it and type `/hol-install` ([the skill](.snowflake/cortex/skills/hol-install/SKILL.md)); it runs `INSTALL.sql` step by step and checks each part, the partner side included | a guided install with checks |
+| Cortex Code in Snowsight | From the Snowsight home page, or a Workspace created from this repository: ask Cortex Code to install the lab (prompt below); it follows [the hol-install skill](.snowflake/cortex/skills/hol-install/SKILL.md), runs `INSTALL.sql` step by step and checks each part, the partner side included | a guided install with checks |
 | From a laptop | `bash setup/provision_account.sh <snow connection>` | your own test accounts |
 | DataOps event | the event's configure pipeline runs `setup/provision_account.sh` for every account | events ([dataops-integration/](dataops-integration/README.md)) |
+
+### From the Cortex Code interface in Snowsight
+
+1. In Snowsight go to **AI & ML > CoCo Admin > GitHub**, choose **Enable**, then **USAGE grants > Manage** and grant it to `ACCOUNTADMIN`.
+2. Switch your role to `ACCOUNTADMIN` and open Cortex Code from the home page.
+3. Paste this prompt. Connect your GitHub account when Cortex Code asks.
+
+```
+Install the Pharma research data sharing hands-on lab into this account. Follow the skill
+.snowflake/cortex/skills/hol-install/SKILL.md in https://github.com/sfc-gh-boconnor/pharma_hol_pack
+step by step, including the partner side.
+```
+
+It checks the account, asks for approval and a test attendee, then installs and checks the lab, the reference models and the partner side, images included.
+
+**Tip:** if Cortex Code can't read the repository, use **Install on GitHub** in the connector, or the Workspace route: run `START_IN_SNOWSIGHT.sql`, create a Workspace from this repository and type `/hol-install` in its Cortex Code.
 
 What happens:
 1. About a minute of setup SQL: roles, the `PHARMA_HOL` databases, warehouses, compute pools and the lab's Git repository.
