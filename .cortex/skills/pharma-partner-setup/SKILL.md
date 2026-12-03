@@ -1,6 +1,6 @@
 ---
 name: pharma-partner-setup
-description: "Set up the research-sharing lab's partner side (module P0) with SQL only, from Cortex Code in Snowsight or Cortex Code Desktop: partners A and B and their tokens, the partner's Spark engine and the partner's JupyterLab (Python and R notebooks). The container images are copied from GitHub inside Snowflake, so no Docker, laptop build or CLI is needed. Use when an attendee is on module P0, or asks to install the partner side, the partner engine or the partner's JupyterLab."
+description: "Set up the research-sharing lab's partner side (module P0) with SQL only, from Cortex Code in Snowsight or Cortex Code Desktop: partners A and B and their tokens, the partner's Spark engine and the partner's JupyterLab (Python and R notebooks). The container images are copied from GitHub inside Snowflake, so no Docker, laptop build or CLI is needed. Use when the lab is already installed and an attendee is on module P0, or asks to check, start or install only the partner side, the partner engine or the partner's JupyterLab. To install the lab itself (with or without the partner side) use hol-install instead."
 ---
 
 # Research-sharing lab: partner setup (P0)
@@ -33,7 +33,7 @@ SELECT STATUS, ALL_READY FROM PHARMA_HOL.LAB.SETUP_SUMMARY;
 ```
 | What you find | What to do |
 |---|---|
-| `PHARMA_HOL` doesn't exist | The lab isn't installed. Use the `hol-install` skill (Snowsight) or `INSTALL.sql` first; it adds the partner side too. **Stop.** |
+| `PHARMA_HOL` doesn't exist | The lab isn't installed, and installing it adds the partner side too. Say so in one sentence, then follow the `hol-install` skill (`.snowflake/cortex/skills/hol-install/SKILL.md`) from its step 1, including its partner step. Don't ask whether to switch: its own approval step covers it. |
 | `STATUS` is `RUNNING` | The lab is still loading. Check again every 2 minutes until `READY` |
 | `STATUS` is `FAILED` | Show `SELECT PART, STEP_NAME, ERROR_MESSAGE FROM PHARMA_HOL.LAB.SETUP_STATUS WHERE STATUS <> 'DONE';` and **Stop** |
 | `STATUS` is `READY` | Step 2 |
@@ -104,6 +104,6 @@ Tell the user:
 ## Stopping points
 
 - The role isn't ACCOUNTADMIN, or the account isn't on AWS (step 1).
-- The lab isn't installed, or its setup failed (step 1).
+- The lab's setup failed (step 1).
 - Before installing anything: explicit approval (step 3).
 - A failed install (step 4).

@@ -22,9 +22,9 @@ Everything installs inside the Snowflake account from this repository. Nothing i
 3. Paste this prompt. Connect your GitHub account when Cortex Code asks.
 
 ```
-Install the Pharma research data sharing hands-on lab into this account. Follow the skill
-.snowflake/cortex/skills/hol-install/SKILL.md in https://github.com/sfc-gh-boconnor/pharma_hol_pack
-step by step, including the partner side.
+Install the Pharma research data sharing hands-on lab into this account using the hol-install skill:
+.snowflake/cortex/skills/hol-install/SKILL.md in https://github.com/sfc-gh-boconnor/pharma_hol_pack.
+Follow it step by step, through to its last step.
 ```
 
 It checks the account, asks for approval and a test attendee, then installs and checks the lab, the reference models and the partner side, images included.

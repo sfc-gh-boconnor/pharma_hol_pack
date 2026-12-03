@@ -1,6 +1,6 @@
 ---
 name: hol-install
-description: "Install the Pharma research data sharing HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop, Docker or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, the reference models and the partner side (partner engine and the partner's JupyterLab, with their images copied from GitHub inside Snowflake), and creates a test attendee. Use when someone asks to install or set up the hands-on lab from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
+description: "Install the Pharma research data sharing HOL lab into the Snowflake account you are signed in to, from Cortex Code in Snowsight (no CLI, laptop, Docker or DataOps). Checks the role and AI, gets approval, runs INSTALL.sql, waits for the lab data, the reference models and the partner side (partner engine and the partner's JupyterLab, with their images copied from GitHub inside Snowflake), and creates a test attendee. Use for any request to install or set up the hands-on lab, including requests that mention the partner side, Spark engine or JupyterLab, when PHARMA_HOL isn't installed yet; from Snowsight, either from the home page with the GitHub connector or from a Workspace created from the pharma_hol_pack repository."
 ---
 
 # Pharma research data sharing HOL: install from Cortex Code in Snowsight
