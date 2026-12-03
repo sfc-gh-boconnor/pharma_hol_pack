@@ -79,7 +79,12 @@ if [[ "$NEED_ENGINE" == "1" && "$NEED_UI" == "1" ]]; then
 else
   snow spcs image-registry login -c "$CONN" > /dev/null
   if [[ "$NEED_ENGINE" != "1" ]]; then
-    docker buildx build --platform linux/amd64 -t "$REGISTRY/partner-engine:$ENGINE_TAG" --push "$HERE/engine"
+    if crane copy "ghcr.io/sfc-gh-boconnor/partner-engine:$ENGINE_TAG" "$REGISTRY/partner-engine:$ENGINE_TAG" > /dev/null 2>&1; then
+      echo "  partner-engine:$ENGINE_TAG copied from GitHub Container Registry"
+    else
+      echo "  GitHub copy not available; building partner-engine:$ENGINE_TAG locally"
+      docker buildx build --platform linux/amd64 -t "$REGISTRY/partner-engine:$ENGINE_TAG" --push "$HERE/engine"
+    fi
   fi
   if [[ "$NEED_UI" != "1" ]]; then
     docker buildx build --platform linux/amd64 -t "$REGISTRY/partner-ui:$UI_TAG" --push "$HERE/ui"

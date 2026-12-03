@@ -1,0 +1,59 @@
+name: partner-engine-image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "share-demo/engine/**"
+      - ".github/workflows/partner-engine-image.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to publish, for example v11"
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-copy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/partner-engine
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the tag
+        id: tag
+        run: echo "value=${{ github.event.inputs.tag || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build linux/amd64 and push to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: share-demo/engine
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.value }}
+
+      - uses: imjasonh/setup-crane@v0.4
+
+      - name: Copy to the Snowflake image repository
+        env:
+          SNOWFLAKE_REGISTRY_HOST: ${{ vars.SNOWFLAKE_REGISTRY_HOST }}
+          SNOWFLAKE_REGISTRY_USER: ${{ secrets.SNOWFLAKE_REGISTRY_USER }}
+          SNOWFLAKE_REGISTRY_TOKEN: ${{ secrets.SNOWFLAKE_REGISTRY_TOKEN }}
+          TAG: ${{ steps.tag.outputs.value }}
+        run: |
+          echo "$SNOWFLAKE_REGISTRY_TOKEN" | crane auth login "$SNOWFLAKE_REGISTRY_HOST" -u "$SNOWFLAKE_REGISTRY_USER" --password-stdin
+          crane copy "$IMAGE:$TAG" "$SNOWFLAKE_REGISTRY_HOST/pharma_hol/share_apps/partner_images/partner-engine:$TAG"
+          echo "GHCR digest:      $(crane digest "$IMAGE:$TAG")"
+          echo "Snowflake digest: $(crane digest "$SNOWFLAKE_REGISTRY_HOST/pharma_hol/share_apps/partner_images/partner-engine:$TAG")"
