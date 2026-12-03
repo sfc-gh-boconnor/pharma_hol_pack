@@ -40,3 +40,32 @@ What `INSTALL_PARTNER_SIDE` runs, in order, with the account's host and S3 regio
 - Use the OAuth token exchange, not the PAT as a bearer token: `POST /v1/oauth/tokens` with `grant_type=client_credentials`, `client_secret=<PAT>` and `scope=session:role:PARTNER_READER`, then call the catalogue with the access token. Sending the PAT directly returns 401 with an empty body. With the exchange, a laptop outside the partner pool gets 200 (tested 2026-11-30), so the `PARTNER_SVC` network policy, which lists only the partner pool, is not blocking that path; verify it before relying on it. The research playground still makes its calls through `PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG`, so they come from the partner side.
 - The engine reads the PAT when its container starts. `rotate_partner_pat.sh <days>` issues a new token with the chosen lifetime and restarts the engine.
 - Spark runs single node (`local[2]`), not a cluster.
+
+## The partner catalogue returns 403 (account network policy)
+
+Symptom: the Lab Companion's partner catalogue shows an HTTP error, and `CALL` on `PHARMA_HOL.SHARE_APPS.ENGINE_CATALOG_AS('a', 'tables', NULL)` returns `403 Incoming request with IP/Token <ip> is not allowed to access Snowflake`.
+
+Cause: the engine's token request (`/polaris/api/catalog/v1/oauth/tokens`) is checked against the account-level network policy. The user-level policy `PARTNER_SVC_POLICY` (partner pool only) is not applied to that request. If the account has an account-level policy that doesn't list the engine's address, the request is refused. Accounts without an account-level policy aren't affected.
+
+Check:
+1. `SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN ACCOUNT;` If it returns a policy, continue. If it's empty, this isn't the cause.
+2. Run the catalogue call above and note the `<ip>` in the 403 message.
+3. `SELECT value:"ipv4_prefix"::VARCHAR AS range FROM TABLE(FLATTEN(INPUT => PARSE_JSON(SYSTEM$GET_SNOWFLAKE_EGRESS_IP_RANGES())));` The `<ip>` should fall inside one of these ranges. Those are the account's Snowflake egress ranges.
+
+Fix (account-wide: any traffic from the range can reach the account, so confirm this with the account owner first):
+
+```sql
+USE ROLE ACCOUNTADMIN;
+CREATE NETWORK RULE IF NOT EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_SF_EGRESS_INGRESS
+  TYPE = IPV4 MODE = INGRESS
+  VALUE_LIST = ('<range from step 3>');
+ALTER NETWORK POLICY <account policy name>
+  ADD ALLOWED_NETWORK_RULE_LIST = ('PHARMA_HOL.SHARE_APPS.PARTNER_SF_EGRESS_INGRESS');
+```
+
+Then run the catalogue call again and expect `"status": 200` with namespaces.
+
+Notes:
+- Use the range from step 3, not a range copied from another account. Egress ranges are per account and expire (the `expires` column). Re-check after the expiry date.
+- A compute pool rule (`TYPE = COMPUTE_POOL`, `PARTNER_POOL_INGRESS`) added to the account policy did not unblock the catalogue on DEMO810 (tested 2026-12-03). Use the IP range.
+- Test account: DEMO810 (2026-12-03). Its account policy `ACCOUNT_VPN_POLICY_SE` allowed the range `153.45.59.0/24`, which is in the account's egress list.

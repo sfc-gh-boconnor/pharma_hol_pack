@@ -98,6 +98,10 @@ SELECT STATE, ERROR_MESSAGE FROM TABLE(PHARMA_HOL.INFORMATION_SCHEMA.TASK_HISTOR
 CALL PHARMA_HOL.SHARE_APPS.INSTALL_PARTNER_SIDE();    -- as ACCOUNTADMIN: run it now; it keeps what is already in place
 ```
 
+### If the partner catalogue shows an HTTP 403
+
+The catalogue returns `403 ... IP/Token <ip> is not allowed` when the account has an account-level network policy that doesn't list the partner engine's egress range. The fix, and how to confirm the range, are in [share-demo/README.md](share-demo/README.md#the-partner-catalogue-returns-403-account-network-policy).
+
 ## Remove the lab
 
 [`teardown/teardown.sql`](teardown/teardown.sql) removes everything the install created: the lab and executive demo databases, the partner side (services, partner users and their tokens, network policy, integrations), the Lab Companion, the compute pools, warehouses, integrations and roles, plus the optional app packs if they're there. Paste it into a Snowsight worksheet as `ACCOUNTADMIN` and choose **Run All**, or run `snow sql -c <connection> -f teardown/teardown.sql`.
