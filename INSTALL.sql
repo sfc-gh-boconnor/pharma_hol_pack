@@ -47,9 +47,10 @@ EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/03a
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/git_repo.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/11_lab_data_loader.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/11b_catchup_runner.sql;
+-- 04 before 17 and 18: they grant on its tables (LAB_PROGRESS), the same order as setup/provision_account.sh
+EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/04_lab_companion.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/17_multi_user.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/18_packs.sql;
-EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/04_lab_companion.sql;
 EXECUTE IMMEDIATE FROM @PHARMA_HOL_SETUP.PUBLIC.HOL_REPO/branches/main/setup/05_wake_schedule.sql;
 -- The partner side (partner identities and tokens, the Spark engine and the partner's JupyterLab) installs on its
 -- own once the lab is ready: this task checks every 5 minutes, runs INSTALL_PARTNER_SIDE once, then suspends itself.
