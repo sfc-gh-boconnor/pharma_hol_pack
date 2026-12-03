@@ -164,6 +164,13 @@ if (( PARTNER_SIDE )); then
   echo "  Partner JupyterLab: $NB"
 fi
 
+# The installer becomes the facilitator, as INSTALL.sql does: default role HOL_ADMIN, secondary roles ALL. The apps
+# refuse ACCOUNTADMIN as a default role but accept it as a secondary role. The previous default is saved for reference.
+snow sql -c "$CONN" --role ACCOUNTADMIN -q "CALL PHARMA_HOL.LAB.MY_LAB_DEFAULTS(CURRENT_USER(), 'facilitator')" > /tmp/hol_facilitator.log 2>&1 \
+  && ! grep -q "─ Error" /tmp/hol_facilitator.log \
+  && echo "  Your default role is now HOL_ADMIN with your other roles on (ACCOUNTADMIN stays as a secondary role)" \
+  || echo "  (could not make you the facilitator: see /tmp/hol_facilitator.log. The apps may refuse ACCOUNTADMIN as a default role.)"
+
 printf '\nDone. Lab Companion: %s\n' "$URL"
 (( WAIT_ALL )) || printf 'The lab setup carries on inside the account: SELECT * FROM PHARMA_HOL.LAB.SETUP_SUMMARY;\n'
 printf 'Attendees: grant HOL_PARTICIPANT to each user (setup/03_add_participants.sql).\n'
