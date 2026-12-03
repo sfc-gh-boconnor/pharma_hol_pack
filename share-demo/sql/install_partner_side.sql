@@ -92,7 +92,10 @@ def run(session, days, rotate):
 
     # 2. Images from GitHub, only the tags not already here
     file("00_copy_images.sql", templated=False)
-    have = {(r["image_name"], r["tags"]) for r in session.sql(f"SHOW IMAGES IN IMAGE REPOSITORY {APPS}.PARTNER_IMAGES").collect()}
+    try:
+        have = {(r["image_name"], r["tags"]) for r in session.sql(f"SHOW IMAGES IN IMAGE REPOSITORY {APPS}.PARTNER_IMAGES").collect()}
+    except Exception:  # a task's session can't list images (registry login 401); copying again is quick and harmless
+        have = set()
     missing = [f"{GHCR}/{name}:{tag}" for name, tag in IMAGES.items() if (name, tag) not in have]
     if missing:
         copied = one("CALL " + APPS + ".COPY_LAB_IMAGES(ARRAY_CONSTRUCT(" + ", ".join(f"'{m}'" for m in missing) + "))")
