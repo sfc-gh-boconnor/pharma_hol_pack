@@ -68,4 +68,6 @@ Then run the catalogue call again and expect `"status": 200` with namespaces.
 Notes:
 - Use the range from step 3, not a range copied from another account. Egress ranges are per account and expire (the `expires` column). Re-check after the expiry date.
 - A compute pool rule (`TYPE = COMPUTE_POOL`, `PARTNER_POOL_INGRESS`) added to the account policy did not unblock the catalogue on DEMO810 (tested 2026-12-03). Use the IP range.
-- Test account: DEMO810 (2026-12-03). Its account policy `ACCOUNT_VPN_POLICY_SE` allowed the range `153.45.59.0/24`, which is in the account's egress list.
+- Why this is needed: the engine and JupyterLab talk to each other over Snowflake's internal service DNS (`*.svc.spcs.internal`), which the account network policy doesn't check. The blocked call is the engine's token request to the account's public host (`/polaris/api/catalog/v1/oauth/tokens`), which leaves SPCS and reaches Snowflake as inbound traffic. That's the only call the policy checks, so the rule has to allow the address that call arrives from.
+- The range can't be narrowed to one address: on DEMO810 the blocked source moved across `153.45.59.128`–`153.45.59.172` between calls. The compute pool rule (`PARTNER_POOL_INGRESS`) didn't unblock the request (tested 2026-12-03).
+- Test account: DEMO810. The `153.45.59.0/24` rule was added to `ACCOUNT_VPN_POLICY_SE` for a test and then removed (2026-12-03), because it widens an account-wide VPN policy. Add it only with the account owner's agreement, and remove it after the demo.
