@@ -34,15 +34,16 @@ export function PartnerServicesCard() {
   if (!data?.installed) return null
   const up = data.services.some((s) => UP.has(s.status))
 
-  async function toggle(action: "SUSPEND" | "RESUME") {
+  async function toggle(action: "SUSPEND" | "RESUME", service?: string) {
     setBusy(true); setNote(null)
     try {
-      const r = await postJson<any>("/api/partner-services", { action })
+      const r = await postJson<any>("/api/partner-services", service ? { action, service } : { action })
       if (r.error) throw new Error(r.error)
       const failed = r.failed?.length ? ` ${r.failed.map((f: { error: string }) => f.error).join("; ")}` : ""
+      const which = service ? (service === "PARTNER_ENGINE" ? "the Spark engine" : "JupyterLab") : "the partner services"
       setNote(action === "SUSPEND"
-        ? `Suspending the partner services. The partner pool suspends about 15 minutes after.${failed}`
-        : `Starting the partner services: about 2 minutes, then JupyterLab and the Playground answer again.${failed}`)
+        ? `Suspending ${which}. The partner pool suspends about 15 minutes after.${failed}`
+        : `Starting ${which}: about 2 minutes${service === "PARTNER_ENGINE" ? "" : ", then JupyterLab answers again"}.${failed}`)
     } catch (e) {
       setNote(e instanceof Error ? e.message : String(e))
     } finally {
@@ -69,7 +70,7 @@ export function PartnerServicesCard() {
         {note && <p className="rounded-md border bg-muted/40 p-3 text-sm" role="status">{note}</p>}
         <Table bordered>
           <TableHeader>
-            <TableRow><TableHead>Service</TableHead><TableHead>Runs on</TableHead><TableHead>Idle suspend</TableHead><TableHead>State</TableHead></TableRow>
+            <TableRow><TableHead>Service</TableHead><TableHead>Runs on</TableHead><TableHead>Idle suspend</TableHead><TableHead>State</TableHead><TableHead>Switch</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             {data.services.map((s) => (
@@ -78,6 +79,11 @@ export function PartnerServicesCard() {
                 <TableCell className="font-mono text-xs">{data.pool?.name ?? "-"}</TableCell>
                 <TableCell className="text-xs">{s.autoSuspendSecs > 0 ? `after ${Math.round(s.autoSuspendSecs / 60)} min` : "off (lab schedule)"}</TableCell>
                 <TableCell><Badge variant={UP.has(s.status) ? "success" : "secondary"}>{s.status.toLowerCase()}</Badge></TableCell>
+                <TableCell>
+                  {UP.has(s.status)
+                    ? <Button size="sm" variant="outline" disabled={busy || MOVING.has(s.status)} onClick={() => toggle("SUSPEND", s.name)}><Pause className="h-4 w-4" />Stop</Button>
+                    : <Button size="sm" disabled={busy || MOVING.has(s.status)} onClick={() => toggle("RESUME", s.name)}><Play className="h-4 w-4" />Start</Button>}
+                </TableCell>
               </TableRow>
             ))}
             {data.pool && (
@@ -86,6 +92,7 @@ export function PartnerServicesCard() {
                 <TableCell className="font-mono text-xs">{data.pool.family}</TableCell>
                 <TableCell className="text-xs">15 min after both services stop</TableCell>
                 <TableCell><Badge variant={data.pool.state === "SUSPENDED" ? "secondary" : "success"}>{data.pool.state.toLowerCase()}</Badge></TableCell>
+                <TableCell />
               </TableRow>
             )}
           </TableBody>

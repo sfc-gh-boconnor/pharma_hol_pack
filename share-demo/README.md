@@ -25,7 +25,7 @@ What `INSTALL_PARTNER_SIDE` runs, in order, with the account's host and S3 regio
 4. Partner A's token, then `sql/03_services.sql` and `sql/03b_engine_catalog.sql` (the engine).
 5. `sql/06_partner_b.sql`, partner B's token, then `sql/06b_engine_partner_b.sql` and `sql/07_engine_partner_data.sql`.
 6. `sql/08_partner_notebook.sql`: copies `notebooks/` into the `LAB_CONTENT` stage and starts the partner's JupyterLab (Python and R kernels). Its address goes into `SETUP_CONFIG` as `PARTNER_NOTEBOOK_URL`, and the Lab Companion's Playground links to it.
-7. `sql/09_partner_services.sql`: `PARTNER_SERVICES('STATUS' | 'RESUME' | 'SUSPEND')`, which the Lab Companion's **Facilitator > Admin > Compute** uses to show both services and start or suspend them. The engine also suspends after an idle hour and wakes on its next call; JupyterLab can't auto-suspend (Snowflake doesn't allow it with a public endpoint), so `SLEEP_LAB` suspends it after each session and `WAKE_LAB` starts both before the next.
+7. `sql/09_partner_services.sql`: `PARTNER_SERVICES('STATUS' | 'RESUME' | 'SUSPEND', 'ALL' | 'PARTNER_ENGINE' | 'PARTNER_NOTEBOOK')`, the second argument starting or stopping one service, which the Lab Companion's **Facilitator > Admin > Compute** uses to show both services and start or suspend them. The engine also suspends after an idle hour and wakes on its next call; JupyterLab can't auto-suspend (Snowflake doesn't allow it with a public endpoint), so `SLEEP_LAB` suspends it after each session and `WAKE_LAB` starts both before the next.
 
 `external_client/partner_query.py` runs the same read from a laptop.
 
