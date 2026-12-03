@@ -109,7 +109,7 @@ DROP INTEGRATION IF EXISTS PYPI_ACCESS_INTEGRATION;
 DROP INTEGRATION IF EXISTS HOL_PG_SECRET_INTEGRATION;
 DROP NETWORK POLICY IF EXISTS HOL_PG_POLICY;
 
--- 9. Users whose default role is a lab role (INSTALL.sql makes the installer an attendee) go back to PUBLIC, so
+-- 9. Users whose default role is a lab role (INSTALL.sql makes the installer the facilitator, HOL_ADMIN) go back to PUBLIC, so
 -- they can still sign in once the roles are gone. Set your own back afterwards, for example:
 --   ALTER USER <you> SET DEFAULT_ROLE = <your usual role>, DEFAULT_SECONDARY_ROLES = ('ALL');
 EXECUTE IMMEDIATE $$

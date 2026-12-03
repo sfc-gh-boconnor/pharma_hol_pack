@@ -1,7 +1,7 @@
 /**
  * GET  /api/my-defaults - whether the signed-in user can "do the lab as themselves" (self-installed
  *      accounts only, for whoever has HOL_ADMIN) and whether they already sign in as an attendee.
- * POST { action: "attendee" | "restore" } - switch their defaults, through LAB.MY_LAB_DEFAULTS
+ * POST { action: "facilitator" | "attendee" | "restore" } - switch their defaults, through LAB.MY_LAB_DEFAULTS
  *      (owner's rights). Always for the signed-in user, never a user named by the browser.
  */
 import { currentUser } from "@/lib/lab"
@@ -9,7 +9,7 @@ import { querySnowflake } from "@/lib/snowflake"
 
 export const dynamic = "force-dynamic"
 
-async function call(action: "status" | "attendee" | "restore") {
+async function call(action: "status" | "facilitator" | "attendee" | "restore") {
   const [row] = await querySnowflake("CALL PHARMA_HOL.LAB.MY_LAB_DEFAULTS(?, ?)", { binds: [await currentUser(), action] })
   const raw = row ? Object.values(row)[0] : null
   return typeof raw === "string" ? JSON.parse(raw) : raw
@@ -32,7 +32,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const { action } = await req.json().catch(() => ({}))
-  if (action !== "attendee" && action !== "restore") return Response.json({ error: "Unknown action" }, { status: 400 })
+  if (action !== "facilitator" && action !== "attendee" && action !== "restore") return Response.json({ error: "Unknown action" }, { status: 400 })
   try {
     return Response.json({ ...(await call(action)), snowsight: await snowsightUrl() })
   } catch (e) {

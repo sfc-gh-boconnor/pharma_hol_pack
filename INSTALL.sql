@@ -133,12 +133,13 @@ EXCEPTION
 END;
 $$;
 
--- You do the lab yourself: make your user an attendee (default role HOL_PARTICIPANT, no secondary
--- roles). This session keeps ACCOUNTADMIN. Switch back any time from the Lab Companion home page.
+-- You run the lab: your user becomes the facilitator (default role HOL_ADMIN, secondary roles ALL), so the Lab
+-- Companion and the partner's JupyterLab open (they refuse ACCOUNTADMIN as a default role) and ACCOUNTADMIN still
+-- works in Snowsight. To see the lab as an attendee does, use Make me an attendee on the Lab Companion home page.
 EXECUTE IMMEDIATE $$
 BEGIN
-    CALL PHARMA_HOL.LAB.MY_LAB_DEFAULTS(CURRENT_USER(), 'attendee');
-    RETURN 'Your default role is now HOL_PARTICIPANT. In Snowsight, switch role to HOL_PARTICIPANT (it keeps the role you last picked).';
+    CALL PHARMA_HOL.LAB.MY_LAB_DEFAULTS(CURRENT_USER(), 'facilitator');
+    RETURN 'Your default role is now HOL_ADMIN with your other roles on, so the lab apps open and ACCOUNTADMIN still works. To do the lab as an attendee, use Make me an attendee on the Lab Companion home page.';
 EXCEPTION
     WHEN OTHER THEN RETURN 'Your defaults were not changed: ' || SQLERRM;
 END;

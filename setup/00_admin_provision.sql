@@ -526,10 +526,11 @@ GRANT USAGE ON PROCEDURE PHARMA_HOL.LAB.ENSURE_EXTERNAL_ACCESS() TO ROLE HOL_ADM
 CALL PHARMA_HOL.LAB.ENSURE_EXTERNAL_ACCESS();
 
 -- -----------------------------------------------------
--- 0.9 Do the lab as yourself (accounts not provisioned by DataOps)
--- On a trial or a self-installed account, one person installs and does the lab. This sets their
--- user up as an attendee: default role HOL_PARTICIPANT, PHARMA_WH, PHARMA_HOL and no secondary
--- roles (so masking shows what attendees see), and remembers their old defaults for "switch back".
+-- 0.9 The installer's own defaults (accounts not provisioned by DataOps)
+-- On a trial or a self-installed account, one person installs and runs the lab. INSTALL.sql makes them the
+-- facilitator: default role HOL_ADMIN with secondary roles ALL, because the lab's apps refuse a privileged default
+-- role (ACCOUNTADMIN) but accept it as a secondary role. They can switch to attendee (HOL_PARTICIPANT, no secondary
+-- roles, so masking shows what attendees see) and back; their old defaults are remembered for "switch back".
 -- The Lab Companion calls it for the signed-in user. Only INSTALL_MODE = SELF accounts qualify, so
 -- DataOps events and older accounts never show it; service users are refused too. Owner's rights, as ACCOUNTADMIN, because it alters users.
 -- -----------------------------------------------------
@@ -541,7 +542,7 @@ CREATE TABLE IF NOT EXISTS PHARMA_HOL.LAB.USER_DEFAULTS_BACKUP (
 CREATE OR REPLACE PROCEDURE PHARMA_HOL.LAB.MY_LAB_DEFAULTS(FOR_USER VARCHAR, ACTION VARCHAR)
   RETURNS VARIANT LANGUAGE PYTHON RUNTIME_VERSION = '3.11' PACKAGES = ('snowflake-snowpark-python')
   HANDLER = 'run'
-  COMMENT = 'status | attendee | restore: make the signed-in installer a lab attendee, or switch back'
+  COMMENT = 'status | facilitator | attendee | restore: the signed-in installer as the lab facilitator or an attendee, or switch back'
   EXECUTE AS OWNER
 AS $$
 import json
@@ -549,6 +550,9 @@ import re
 
 TABLE = "PHARMA_HOL.LAB.USER_DEFAULTS_BACKUP"
 ATTENDEE = {"DEFAULT_ROLE": "HOL_PARTICIPANT", "DEFAULT_WAREHOUSE": "PHARMA_WH", "DEFAULT_NAMESPACE": "PHARMA_HOL"}
+# Service endpoints (the Lab Companion, the partner's JupyterLab) refuse a privileged default role, but accept it as a
+# secondary role: a facilitator signs in as HOL_ADMIN and keeps ACCOUNTADMIN's privileges in Snowsight.
+PRIVILEGED = {"ACCOUNTADMIN", "SECURITYADMIN", "ORGADMIN", "GLOBALORGADMIN"}
 
 
 def ident(name):
@@ -582,8 +586,13 @@ def run(session, for_user, action):
     # only installs that recorded INSTALL_MODE = SELF: DataOps events (and older accounts) never qualify
     eligible = mode == "SELF" and admin and not is_service
     attendee = (desc.get("DEFAULT_ROLE") or "").upper() == "HOL_PARTICIPANT"
-    saved = session.sql(f"SELECT COUNT(*) FROM {TABLE} WHERE USER_NAME = ?", params=[user]).collect()[0][0] > 0
-    status = {"eligible": eligible, "attendee": attendee, "can_restore": saved,
+    facilitator = (desc.get("DEFAULT_ROLE") or "").upper() == "HOL_ADMIN"
+    saved_rows = session.sql(f"SELECT DEFAULT_ROLE FROM {TABLE} WHERE USER_NAME = ? ORDER BY SAVED_AT LIMIT 1", params=[user]).collect()
+    saved = bool(saved_rows)
+    saved_role = (saved_rows[0][0] or "").upper() if saved_rows else ""
+    status = {"eligible": eligible, "attendee": attendee, "facilitator": facilitator,
+              # switching back to a privileged default would lock the user out of the apps: they go to facilitator instead
+              "can_restore": saved and saved_role not in PRIVILEGED and saved_role not in ("HOL_PARTICIPANT", "HOL_ADMIN"),
               "default_role": desc.get("DEFAULT_ROLE"), "user": user}
 
     if action == "status":
@@ -591,14 +600,21 @@ def run(session, for_user, action):
     if not eligible:
         raise ValueError("Only the person who installed the lab can change this, and not on a DataOps event")
 
-    if action == "attendee":
+    if action in ("attendee", "facilitator"):
         if not saved:
             session.sql(f"INSERT INTO {TABLE} (USER_NAME, DEFAULT_ROLE, DEFAULT_WAREHOUSE, DEFAULT_NAMESPACE, DEFAULT_SECONDARY_ROLES) VALUES (?, ?, ?, ?, ?)",
                         params=[user, desc.get("DEFAULT_ROLE"), desc.get("DEFAULT_WAREHOUSE"), desc.get("DEFAULT_NAMESPACE"), desc.get("DEFAULT_SECONDARY_ROLES")]).collect()
         session.sql(f"GRANT ROLE HOL_PARTICIPANT TO USER {ident(user)}").collect()
-        session.sql(f"ALTER USER {ident(user)} SET DEFAULT_ROLE = HOL_PARTICIPANT DEFAULT_WAREHOUSE = PHARMA_WH "
-                    f"DEFAULT_NAMESPACE = PHARMA_HOL DEFAULT_SECONDARY_ROLES = ()").collect()
+        if action == "attendee":
+            session.sql(f"ALTER USER {ident(user)} SET DEFAULT_ROLE = HOL_PARTICIPANT DEFAULT_WAREHOUSE = PHARMA_WH "
+                        f"DEFAULT_NAMESPACE = PHARMA_HOL DEFAULT_SECONDARY_ROLES = ()").collect()
+        else:
+            session.sql(f"GRANT ROLE HOL_ADMIN TO USER {ident(user)}").collect()
+            session.sql(f"ALTER USER {ident(user)} SET DEFAULT_ROLE = HOL_ADMIN DEFAULT_WAREHOUSE = PHARMA_WH "
+                        f"DEFAULT_NAMESPACE = PHARMA_HOL DEFAULT_SECONDARY_ROLES = ('ALL')").collect()
     elif action == "restore":
+        if not status["can_restore"]:
+            raise ValueError("Your old default role can't open the lab's apps; use facilitator instead")
         rows = session.sql(f"SELECT DEFAULT_ROLE, DEFAULT_WAREHOUSE, DEFAULT_NAMESPACE, DEFAULT_SECONDARY_ROLES FROM {TABLE} WHERE USER_NAME = ? ORDER BY SAVED_AT LIMIT 1", params=[user]).collect()
         if not rows:
             raise ValueError("No saved defaults to switch back to")

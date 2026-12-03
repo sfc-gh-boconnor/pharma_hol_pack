@@ -55,6 +55,8 @@ Options for `provision_account.sh`:
 
 - A browser, and the Snowflake login from their event page (or one you create).
 - Attendees work as `HOL_PARTICIPANT`. Facilitators also need `HOL_ADMIN` for the facilitator pages.
+- Whoever installs with `INSTALL.sql` or `/hol-install` becomes the facilitator: default role `HOL_ADMIN` with secondary roles `ALL`. The Lab Companion and JupyterLab open, and ACCOUNTADMIN still works in Snowsight without switching role. **Make me an attendee** on the Lab Companion home page switches them to the attendee view, and **Back to facilitator** switches back.
+- **Important:** don't leave ACCOUNTADMIN as anyone's default role. Snowflake refuses it at the apps' sign-in ("invalid consent request"); as a secondary role it's fine.
 
 ## The partner side
 
