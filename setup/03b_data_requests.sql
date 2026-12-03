@@ -12,7 +12,7 @@ CREATE SCHEMA IF NOT EXISTS PHARMA_HOL.PARTNER_PRODUCTS COMMENT = 'Answers to ap
 GRANT USAGE ON SCHEMA PHARMA_HOL.PARTNER_PRODUCTS TO ROLE PARTNER_READER;
 -- partner B's role only exists once the partner side is installed (share-demo/sql/06_partner_b.sql grants it there)
 GRANT USAGE ON SCHEMA PHARMA_HOL.PARTNER_PRODUCTS TO ROLE HOL_PARTICIPANT;
-GRANT SELECT ON FUTURE DYNAMIC TABLES IN SCHEMA PHARMA_HOL.PARTNER_PRODUCTS TO ROLE HOL_PARTICIPANT;
+-- the future grant on its dynamic tables needs MANAGE GRANTS, so setup/03a_research_sharing_admin.sql makes it
 
 -- What a partner can ask for, per partner role. SITE_ID is the breakdown most likely to identify someone, so only the
 -- research collaborator may ask for it, and even then the small-group rule usually removes it.
