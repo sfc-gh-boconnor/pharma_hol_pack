@@ -8,6 +8,12 @@
 -- It can't be undone. Safe to run again: everything is IF EXISTS, and a pool that is still stopping is left for
 -- the next run (run it again a minute later if the last result lists one).
 --
+-- Shared with other labs: if another HOL lab is still in the account on this account (BANKING_HOL, BANKING_DEMO,
+-- BARCLAYS_HOL, or any other database owned by HOL_ADMIN), the teardown keeps the objects those labs share: the
+-- HOL_ADMIN and HOL_PARTICIPANT roles and the other HOL roles, the shared compute pools, the shared integrations and
+-- the lab default-role reset. Everything pharma-specific is still removed. Remove the other lab first if you want
+-- those shared objects gone too.
+--
 -- Kept, because the account or the event platform owns them:
 --   - NOTEBOOK_POOL and the event's own database and Workspace (DataOps events create them)
 --   - the SNOWFLAKE_INTELLIGENCE database
@@ -60,15 +66,25 @@ DROP INTEGRATION IF EXISTS LAB_IMAGE_COPY_EAI;
 -- 4. The Lab Companion
 DROP APPLICATION SERVICE IF EXISTS PHARMA_HOL.LAB.LAB_COMPANION;
 
--- 5. Compute pools the lab created (NOTEBOOK_POOL belongs to the event platform and stays)
+-- 5. Compute pools the lab created (NOTEBOOK_POOL belongs to the event platform and stays).
+-- The shared pools and the multi-user notebook pools are kept while another lab is in the account.
 EXECUTE IMMEDIATE $$
 DECLARE
-    pools ARRAY DEFAULT ARRAY_CONSTRUCT('PHARMA_PARTNER_POOL', 'LAB_IMAGE_COPY_POOL', 'DS_TRAINING_POOL', 'HOL_COMPUTE_POOL_CPU');
+    pools ARRAY DEFAULT ARRAY_CONSTRUCT('PHARMA_PARTNER_POOL', 'LAB_IMAGE_COPY_POOL');
+    keep INTEGER DEFAULT 0;
     left_over VARCHAR DEFAULT '';
 BEGIN
-    FOR i IN 2 TO 20 DO
-        pools := ARRAY_APPEND(pools, 'NOTEBOOK_POOL_' || i);     -- multi-user labs: one more per 100 attendees
-    END FOR;
+    SHOW DATABASES;
+    keep := (SELECT COUNT(*) FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+             WHERE ("name" IN ('BANKING_HOL', 'BANKING_DEMO', 'BANKING_HOL_SETUP', 'BARCLAYS_HOL', 'BARCLAYS_HOL_SETUP')
+                    OR "owner" = 'HOL_ADMIN')
+               AND "name" NOT IN ('PHARMA_HOL', 'PHARMA_DEMO', 'PHARMA_HOL_SETUP'));
+    IF (keep = 0) THEN
+        pools := ARRAY_CAT(pools, ARRAY_CONSTRUCT('DS_TRAINING_POOL', 'HOL_COMPUTE_POOL_CPU'));
+        FOR i IN 2 TO 20 DO
+            pools := ARRAY_APPEND(pools, 'NOTEBOOK_POOL_' || i);     -- multi-user labs: one more per 100 attendees
+        END FOR;
+    END IF;
     FOR i IN 0 TO ARRAY_SIZE(pools) - 1 DO
         BEGIN
             EXECUTE IMMEDIATE 'ALTER COMPUTE POOL IF EXISTS ' || pools[i] || ' STOP ALL';
@@ -77,9 +93,11 @@ BEGIN
             WHEN OTHER THEN left_over := left_over || ' ' || pools[i];   -- still stopping
         END;
     END FOR;
-    FOR i IN 2 TO 20 DO
-        EXECUTE IMMEDIATE 'DROP ROLE IF EXISTS HOL_NB_' || i;
-    END FOR;
+    IF (keep = 0) THEN
+        FOR i IN 2 TO 20 DO
+            EXECUTE IMMEDIATE 'DROP ROLE IF EXISTS HOL_NB_' || i;
+        END FOR;
+    END IF;
     RETURN IFF(left_over = '', 'compute pools removed', 'still stopping, run teardown again in a minute:' || left_over);
 END;
 $$;
@@ -99,24 +117,49 @@ DROP INTEGRATION IF EXISTS TIP_SF_API_EAI;
 DROP INTEGRATION IF EXISTS CRM_WEB_FETCH_EAI;
 DROP INTEGRATION IF EXISTS CLINICAL_CRM_EMAIL;
 
--- 8. Warehouses and account-level integrations
+-- 8. Warehouses, the pharma integrations, and the integrations other labs share (kept while another lab is in the account)
 DROP WAREHOUSE IF EXISTS PHARMA_WH;
 DROP WAREHOUSE IF EXISTS PHARMA_SETUP_WH;
 DROP INTEGRATION IF EXISTS PHARMA_HOL_GITHUB;
-DROP INTEGRATION IF EXISTS BASEMAP_ACCESS_INTEGRATION;
-DROP INTEGRATION IF EXISTS HOL_NOTEBOOK_ACCESS_INTEGRATION;
-DROP INTEGRATION IF EXISTS PYPI_ACCESS_INTEGRATION;
-DROP INTEGRATION IF EXISTS HOL_PG_SECRET_INTEGRATION;
-DROP NETWORK POLICY IF EXISTS HOL_PG_POLICY;
+
+EXECUTE IMMEDIATE $$
+DECLARE
+    keep INTEGER DEFAULT 0;
+BEGIN
+    SHOW DATABASES;
+    keep := (SELECT COUNT(*) FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+             WHERE ("name" IN ('BANKING_HOL', 'BANKING_DEMO', 'BANKING_HOL_SETUP', 'BARCLAYS_HOL', 'BARCLAYS_HOL_SETUP')
+                    OR "owner" = 'HOL_ADMIN')
+               AND "name" NOT IN ('PHARMA_HOL', 'PHARMA_DEMO', 'PHARMA_HOL_SETUP'));
+    IF (keep = 0) THEN
+        DROP INTEGRATION IF EXISTS BASEMAP_ACCESS_INTEGRATION;
+        DROP INTEGRATION IF EXISTS HOL_NOTEBOOK_ACCESS_INTEGRATION;
+        DROP INTEGRATION IF EXISTS PYPI_ACCESS_INTEGRATION;
+        DROP INTEGRATION IF EXISTS HOL_PG_SECRET_INTEGRATION;
+        DROP NETWORK POLICY IF EXISTS HOL_PG_POLICY;
+    END IF;
+    RETURN IFF(keep = 0, 'shared integrations removed', 'shared integrations kept: another HOL lab is in this account');
+END;
+$$;
 
 -- 9. Users whose default role is a lab role (INSTALL.sql makes the installer the facilitator, HOL_ADMIN) go back to PUBLIC, so
--- they can still sign in once the roles are gone. Set your own back afterwards, for example:
+-- they can still sign in once the roles are gone. Skipped while another HOL lab is in the account, as its users need those roles.
+-- Set your own back afterwards, for example:
 --   ALTER USER <you> SET DEFAULT_ROLE = <your usual role>, DEFAULT_SECONDARY_ROLES = ('ALL');
 EXECUTE IMMEDIATE $$
 DECLARE
     moved VARCHAR DEFAULT '';
+    keep INTEGER DEFAULT 0;
     rs RESULTSET;
 BEGIN
+    SHOW DATABASES;
+    keep := (SELECT COUNT(*) FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+             WHERE ("name" IN ('BANKING_HOL', 'BANKING_DEMO', 'BANKING_HOL_SETUP', 'BARCLAYS_HOL', 'BARCLAYS_HOL_SETUP')
+                    OR "owner" = 'HOL_ADMIN')
+               AND "name" NOT IN ('PHARMA_HOL', 'PHARMA_DEMO', 'PHARMA_HOL_SETUP'));
+    IF (keep > 0) THEN
+        RETURN 'default roles kept: another HOL lab is in this account';
+    END IF;
     SHOW USERS;
     rs := (SELECT "name" AS NAME FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
            WHERE "default_role" IN ('HOL_PARTICIPANT', 'HOL_ADMIN', 'HOL_RESTRICTED', 'HOL_HELPER', 'HOL_LAB_OPS', 'PARTNER_READER', 'PARTNER_COLLAB', 'REGISTRY_STEWARD'));
@@ -128,17 +171,32 @@ BEGIN
 END;
 $$;
 
--- 10. Roles
+-- 10. Roles. The HOL roles are shared with other labs, so they're kept while another lab is in the account.
 DROP ROLE IF EXISTS PARTNER_READER;
 DROP ROLE IF EXISTS PARTNER_COLLAB;
 DROP ROLE IF EXISTS REGISTRY_STEWARD;
-DROP ROLE IF EXISTS HOL_RESTRICTED;
-DROP ROLE IF EXISTS HOL_HELPER;
-DROP ROLE IF EXISTS HOL_LAB_OPS;
-DROP ROLE IF EXISTS HOL_PARTICIPANT;
-DROP ROLE IF EXISTS HOL_ADMIN;
 
--- What's left: each query should return no rows (a pool still stopping: run teardown again in a minute)
+EXECUTE IMMEDIATE $$
+DECLARE
+    keep INTEGER DEFAULT 0;
+BEGIN
+    SHOW DATABASES;
+    keep := (SELECT COUNT(*) FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+             WHERE ("name" IN ('BANKING_HOL', 'BANKING_DEMO', 'BANKING_HOL_SETUP', 'BARCLAYS_HOL', 'BARCLAYS_HOL_SETUP')
+                    OR "owner" = 'HOL_ADMIN')
+               AND "name" NOT IN ('PHARMA_HOL', 'PHARMA_DEMO', 'PHARMA_HOL_SETUP'));
+    IF (keep = 0) THEN
+        DROP ROLE IF EXISTS HOL_RESTRICTED;
+        DROP ROLE IF EXISTS HOL_HELPER;
+        DROP ROLE IF EXISTS HOL_LAB_OPS;
+        DROP ROLE IF EXISTS HOL_PARTICIPANT;
+        DROP ROLE IF EXISTS HOL_ADMIN;
+    END IF;
+    RETURN IFF(keep = 0, 'HOL roles removed', 'HOL roles kept: another HOL lab is in this account');
+END;
+$$;
+
+-- What's left: each query should return no rows, except the HOL roles and shared pools and integrations while another lab is in the account (a pool still stopping: run teardown again in a minute)
 SHOW DATABASES;
 SELECT "name" AS DATABASE_LEFT FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
     WHERE "name" IN ('PHARMA_HOL', 'PHARMA_DEMO', 'PHARMA_HOL_SETUP', 'SNOWFLAKE_DOCS_CKE', 'PHARMA_COSTING', 'CLINICAL_CRM', 'CLINICAL_TRIAL_DATA');
