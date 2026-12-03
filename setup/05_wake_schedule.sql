@@ -58,7 +58,7 @@ $$;
 CREATE OR REPLACE PROCEDURE WAKE_LAB()
 RETURNS STRING
 LANGUAGE SQL
-COMMENT = 'Resume the Lab Companion app and lab warehouse, keep the app awake for the lab, and warm the notebook pools'
+COMMENT = 'Resume the Lab Companion app, lab warehouse and partner services, keep the app awake for the lab, and warm the notebook pools'
 EXECUTE AS OWNER
 AS
 $$
@@ -73,6 +73,15 @@ BEGIN
     SELECT COALESCE(MAX(WARM_FRACTION), 0.33) INTO :fraction FROM PHARMA_HOL.LAB.LAB_SESSIONS
         WHERE END_AT >= CURRENT_TIMESTAMP() AND START_AT <= DATEADD('hour', 3, CURRENT_TIMESTAMP());
     CALL PHARMA_HOL.LAB.POOL_WARMTH('WARM', :fraction) INTO :pools;
+    -- the partner side, where it's installed: no cold start in the room
+    BEGIN
+        ALTER SERVICE IF EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE RESUME;
+    EXCEPTION WHEN OTHER THEN NULL;
+    END;
+    BEGIN
+        ALTER SERVICE IF EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_NOTEBOOK RESUME;
+    EXCEPTION WHEN OTHER THEN NULL;
+    END;
     RETURN 'Lab awake at ' || CURRENT_TIMESTAMP()::STRING || '; ' || pools;
 END;
 $$;
@@ -95,7 +104,7 @@ $$;
 CREATE OR REPLACE PROCEDURE SLEEP_LAB(IDLE_SECS NUMBER DEFAULT 1800)
 RETURNS STRING
 LANGUAGE SQL
-COMMENT = 'After a session: auto-suspend back on for the Lab Companion and the pools, and attendees'' apps suspended'
+COMMENT = 'After a session: auto-suspend back on for the Lab Companion and the pools, attendees'' apps and the partner services suspended'
 EXECUTE AS OWNER
 AS
 $$
@@ -111,6 +120,15 @@ BEGIN
         apps := 'attendee apps suspended';
     EXCEPTION
         WHEN OTHER THEN apps := 'attendee apps not suspended: ' || LEFT(SQLERRM, 100);
+    END;
+    -- the partner engine and JupyterLab hold a CPU_X64_M node; JupyterLab can't auto-suspend (public endpoint)
+    BEGIN
+        ALTER SERVICE IF EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_NOTEBOOK SUSPEND;
+    EXCEPTION WHEN OTHER THEN NULL;
+    END;
+    BEGIN
+        ALTER SERVICE IF EXISTS PHARMA_HOL.SHARE_APPS.PARTNER_ENGINE SUSPEND;
+    EXCEPTION WHEN OTHER THEN NULL;
     END;
     RETURN 'Auto-suspend set to ' || :IDLE_SECS || 's at ' || CURRENT_TIMESTAMP()::STRING || '; ' || pools || '; ' || apps;
 END;

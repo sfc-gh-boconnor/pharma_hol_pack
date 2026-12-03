@@ -148,5 +148,9 @@ def run(session, days, rotate):
 
     catalog = one(f"SELECT {APPS}.ENGINE_CATALOG('config', ''):status::VARCHAR")
     say(f"engine catalogue test: HTTP {catalog}")
+    # The engine suspends after an idle hour and wakes on the next call (about 15 seconds). JupyterLab can't:
+    # Snowflake doesn't auto-suspend services with a public endpoint, so the lab schedule suspends it (SLEEP_LAB).
+    session.sql(f"ALTER SERVICE {APPS}.PARTNER_ENGINE SET AUTO_SUSPEND_SECS = 3600").collect()
+    say("engine auto-suspend: 1 hour idle")
     return "Partner side ready\n" + "\n".join(log)
 $$;
